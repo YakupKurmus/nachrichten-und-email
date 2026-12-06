@@ -1660,16 +1660,51 @@ window.TextEngine = (() => {
     throw lastErr || new Error('Gemini API nicht erreichbar');
   }
 
+  let cachedFastSpec = null;
+
+  async function fetchWithTimeout(url, opts, timeoutMs = 7500) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    let timer = null;
+    const parentSignal = opts.signal;
+    const onParentAbort = () => { if (ctrl) ctrl.abort(); };
+
+    if (parentSignal) {
+      if (parentSignal.aborted) {
+        const err = new Error('Aborted');
+        err.name = 'AbortError';
+        throw err;
+      }
+      parentSignal.addEventListener('abort', onParentAbort, { once: true });
+    }
+    if (ctrl) {
+      timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    }
+
+    try {
+      return await fetch(url, ctrl ? { ...opts, signal: ctrl.signal } : opts);
+    } catch (e) {
+      if (parentSignal && parentSignal.aborted) {
+        const err = new Error('Aborted');
+        err.name = 'AbortError';
+        throw err;
+      }
+      if (e && e.name === 'AbortError') {
+        throw new Error('Zeitüberschreitung bei Gemini API');
+      }
+      throw e;
+    } finally {
+      if (timer) clearTimeout(timer);
+      if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
+    }
+  }
+
   async function generateWithGemini(options, apiKey, signal = null) {
     const cleanKey = String(apiKey || '').trim();
     if (!cleanKey) throw new Error('Kein Gemini API-Schlüssel hinterlegt');
 
     const activeTones = options.tones && options.tones.length ? options.tones : ['formell'];
     const toneList = activeTones
-      .map((id) => {
-        const t = TONES.find((x) => x.id === id);
-        return t ? `${t.label} (${t.desc})` : id;
-      })
+      .map((id) => TONES.find((x) => x.id === id)?.label || id)
       .join(', ');
 
     const salInfo = extractExistingSalutation(options.rawText || '');
@@ -1680,7 +1715,7 @@ window.TextEngine = (() => {
     const salMap = { herr: 'Herr', frau: 'Frau', neutral: 'Neutral', 'damen-herren': 'Damen und Herren' };
     const recipient =
       options.salutation === 'neutral' || options.salutation === 'damen-herren' || !effRecipient
-        ? (options.formality === 'sie' ? 'neutrale Anrede (z. B. "Guten Tag," oder "Sehr geehrte Damen und Herren,")' : 'neutrale Anrede (z. B. "Hallo,")')
+        ? (options.formality === 'sie' ? 'neutral (z. B. Guten Tag, / Sehr geehrte Damen und Herren,)' : 'neutral (z. B. Hallo,)')
         : `${salMap[options.salutation] || 'Frau'} ${effRecipient}`;
 
     const langObj = LANGUAGES.find((l) => l.code === (options.targetLanguage || 'de')) || LANGUAGES[0];
@@ -1688,38 +1723,32 @@ window.TextEngine = (() => {
     const prev = (options.previousText || '').trim();
 
     const prompt = [
-      'Du bist ein erstklassiger professioneller Texter und Stil-Experte.',
-      `AUFGABE: Formuliere den GESAMTEN Ausgangstext des Nutzers vollständig in flüssige, zusammenhängende, natürlich klingende Sätze als ${
-        options.mode === 'email' ? 'E-Mail' : 'Kurznachricht'
-      }${isTranslated ? ` auf ${langObj.label} (${langObj.native})` : ' auf Deutsch'} neu.`,
-      'WICHTIGSTE REGEL — VOLLSTÄNDIGE NEUFORMULIERUNG:',
-      '- Übernimm den Ausgangstext NIEMALS wörtlich und lass KEINE Stichpunkte, Fragmente oder holprigen Formulierungen stehen!',
-      '- Verbinde Stichpunkte und kurze Zeilen zu einem eleganten, flüssigen Fließtext mit stimmigen Übergängen.',
-      '- Stimme Wortwahl, Satzbau, Höflichkeitsgrad und Ausdruck im GESAMTEN Text spürbar auf diese Tonalität(en) ab: ' + toneList + '.',
-      '- Behalte alle Fakten, Namen, Daten, Zeiträume und Informationen vollständig bei, erfinde aber keine fremden Fakten hinzu.',
-      'WEITERE REGELN:',
-      '- Erzeuge GENAU EINE optimal ausformulierte Version.',
-      `- Modus: ${options.mode === 'email' ? 'E-Mail mit genau EINER passenden Anrede, ausformuliertem Haupttext und genau EINER passenden Grußformel' : 'Kurznachricht (Chat/SMS), kein Betreff, keine förmliche Grußformel nötig'}.`,
-      `- Ansprache: konsequent "${options.formality === 'sie' ? 'Sie (Sie/Ihnen/Ihr großgeschrieben)' : 'du (du/dir/dein)'}".`,
+      `Formuliere den gesamten Text als ${options.mode === 'email' ? 'E-Mail' : 'Kurznachricht'} auf ${langObj.label} komplett neu (keine wörtliche Übernahme, Stichpunkte zu flüssigem Text verbinden, perfekte Rechtschreibung/Grammatik, alle Fakten bewahren, keine neuen Fakten erfinden).`,
+      `Tonalität: ${toneList}. Ansprache: ${options.formality === 'sie' ? 'Sie' : 'Du'}.`,
       options.mode === 'email'
-        ? `- Anrede: ${recipient}. Betreff: ${options.customSubject && options.customSubject.trim() ? `basiert auf "${options.customSubject.trim()}", sinnvoll ausformuliert` : 'schlage einen prägnanten, passenden Betreff vor (NICHT einfach die ersten Wörter des Textes abschneiden!)'}.`
-        : '',
-      effSender ? `- Absendername: ${effSender}.` : '- Kein Absendername vorgegeben (keinen Platzhalter erfinden).',
-      '- Prüfe ob im Ausgangstext schon Anrede oder Gruß stehen, damit es KEINE doppelten Anreden, KEINE doppelten Grüße und KEINE Satzwiederholungen gibt.',
-      options.includeEmojis ? '- Füge sparsam passende Emojis ein.' : '- Verwende KEINE Emojis.',
-      isTranslated
-        ? `- Übersetze den gesamten Text (inkl. Betreff, Anrede und Gruß) idiomatisch und fehlerfrei auf ${langObj.label}.`
-        : '- Korrigiere ausnahmslos alle Rechtschreib-, Grammatik- und Zeichensetzungsfehler nach Duden.',
-      prev ? `- NEU GENERIEREN (Versuch #${(options.variant || 1) + 1}): Formuliere spürbar ANDERS mit neuem Satzbau und frischer Wortwahl als diese vorherige Version:\n"""${prev.slice(0, 600)}"""` : '',
-      'Antworte ausschließlich als valides JSON im Format: {"subject":"...","body":"..."}. Bei Nachrichten ist subject = "".',
-      '',
-      `Ausgangstext:\n"""${options.rawText}"""`
-    ]
-      .filter(Boolean)
-      .join('\n');
+        ? `Anrede: ${recipient}. Betreff: ${options.customSubject && options.customSubject.trim() ? options.customSubject.trim() : 'kurz & passend vorschlagen'}.`
+        : 'Kein Betreff (subject=""), keine förmliche Grußformel nötig.',
+      effSender ? `Absender: ${effSender}.` : 'Kein Absender-Platzhalter.',
+      `Genau 1 Anrede, höchstens 1 Gruß (keine Doppelungen). ${options.includeEmojis ? 'Sparsam passende Emojis.' : 'Keine Emojis.'}`,
+      prev ? `Neu formulieren (anderer Satzbau/Wortwahl als vorher): """${prev.slice(0, 350)}"""` : '',
+      'Nur JSON: {"subject":"...","body":"..."}',
+      `Text:\n"""${options.rawText}"""`
+    ].filter(Boolean).join('\n');
 
-    const schemaConfig = {
+    const baseSpecs = [
+      { id: 'gemini-3.5-flash-lite', thinkingConfig: { thinkingLevel: 'MINIMAL' } },
+      { id: 'gemini-2.5-flash-lite', thinkingConfig: { thinkingBudget: 0 } },
+      { id: 'gemini-2.5-flash', thinkingConfig: { thinkingBudget: 0 } },
+      { id: 'gemini-2.0-flash', thinkingConfig: null }
+    ];
+
+    const specs = cachedFastSpec
+      ? [cachedFastSpec, ...baseSpecs.filter((s) => s.id !== cachedFastSpec.id)]
+      : baseSpecs;
+
+    const baseGenConfig = {
       responseMimeType: 'application/json',
+      maxOutputTokens: 700,
       responseSchema: {
         type: 'OBJECT',
         properties: {
@@ -1730,13 +1759,16 @@ window.TextEngine = (() => {
       }
     };
 
-    const models = ['gemini-2.5-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-2.0-flash'];
     let lastErr = null;
 
-    for (const model of models) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+    for (const spec of specs) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${spec.id}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+      const primaryConfig = spec.thinkingConfig
+        ? { ...baseGenConfig, thinkingConfig: spec.thinkingConfig }
+        : baseGenConfig;
+      const configs = spec.thinkingConfig ? [primaryConfig, { responseMimeType: 'application/json', maxOutputTokens: 700 }] : [primaryConfig];
 
-      for (const genConfig of [schemaConfig, { responseMimeType: 'application/json' }]) {
+      for (const genConfig of configs) {
         const fetchOpts = {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1749,10 +1781,10 @@ window.TextEngine = (() => {
 
         let res;
         try {
-          res = await fetch(url, fetchOpts);
+          res = await fetchWithTimeout(url, fetchOpts, 7500);
         } catch (netErr) {
           if (netErr && netErr.name === 'AbortError') throw netErr;
-          lastErr = new Error('Netzwerkfehler bei Gemini API');
+          lastErr = netErr instanceof Error ? netErr : new Error('Netzwerkfehler bei Gemini API');
           break;
         }
 
@@ -1764,14 +1796,14 @@ window.TextEngine = (() => {
           } catch (_) {}
           lastErr = new Error(`Gemini Fehler (${res.status})${detail}`);
           if (res.status === 401 || res.status === 403) throw lastErr;
-          if (res.status === 400 && genConfig === schemaConfig) continue;
+          if (res.status === 400 && genConfig === primaryConfig && configs.length > 1) continue;
           break;
         }
 
         const data = await res.json();
         const rawJson = extractGeminiJsonText(data);
         if (!rawJson) {
-          lastErr = new Error(`Leere Antwort von ${model}`);
+          lastErr = new Error(`Leere Antwort von ${spec.id}`);
           continue;
         }
 
@@ -1780,29 +1812,34 @@ window.TextEngine = (() => {
           const m = rawJson.match(/\{[\s\S]*\}/);
           parsed = JSON.parse(m ? m[0] : rawJson);
         } catch (_) {
-          lastErr = new Error(`Ungültiges JSON von ${model}`);
+          lastErr = new Error(`Ungültiges JSON von ${spec.id}`);
           continue;
         }
 
-        const fallback = generateLocal(options);
         const body = String(parsed.body || parsed.text || '').trim();
         if (!body) {
-          lastErr = new Error(`Leerer Text von ${model}`);
+          lastErr = new Error(`Leerer Text von ${spec.id}`);
           continue;
         }
 
+        cachedFastSpec = spec;
+        const fallbackSubject = options.mode === 'email'
+          ? ((options.customSubject || '').trim() || suggestSubject(options.rawText, activeTones, options.variant || 0))
+          : '';
+
         return {
-          subject: options.mode === 'email' ? String(parsed.subject || fallback.subject).trim() : '',
-          salutation: fallback.salutation,
+          subject: options.mode === 'email' ? String(parsed.subject || fallbackSubject).trim() : '',
+          salutation: '',
           text: body,
           corrections: 0,
-          previewEmojis: fallback.previewEmojis,
+          previewEmojis: [],
           engine: 'gemini',
-          model
+          model: spec.id
         };
       }
     }
 
+    cachedFastSpec = null;
     throw lastErr || new Error('Gemini API nicht erreichbar');
   }
 
