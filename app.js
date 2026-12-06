@@ -85,6 +85,7 @@
     proofreadBadge: $('proofread-badge'),
     checkboxEmojis: $('checkbox-emojis'),
     emojiPreviewStrip: $('emoji-preview-strip'),
+    aiEngineBadge: $('ai-engine-badge'),
 
     // Reiter 5: Vorlagen & Entwürfe
     templatesList: $('templates-list'),
@@ -103,6 +104,8 @@
     btnGenerateLabel: $('btn-generate-label'),
 
     // Vorschau (Fokus Text)
+    aiStatusPill: $('ai-status-pill'),
+    aiStatusText: $('ai-status-text'),
     previewSubjectRow: $('preview-subject-row'),
     mailPreviewSubject: $('mail-preview-subject'),
     outputText: $('output-text'),
@@ -134,6 +137,9 @@
   let toastTimer = null;
   let recognition = null;
   let dictationBaseText = '';
+  let autoRewriteTimer = null;
+  let activeAbortController = null;
+  let lastAIKey = '';
 
   /* =========================================================
      Initialisierung
@@ -424,7 +430,7 @@
     }
     renderToneChips();
     syncAllUI();
-    updateOutput(false);
+    scheduleAutoRewrite(350);
   }
 
   function renderTemplates() {
@@ -459,9 +465,9 @@
 
     renderToneChips();
     syncAllUI();
-    updateOutput(false);
     closeDrawer();
     if (isMobileViewport()) setMobileTab('compose');
+    scheduleAutoRewrite(250);
     showToast(`Vorlage „${tpl.label}“ geladen`);
   }
 
@@ -516,13 +522,13 @@
     el.inputRecipientName.addEventListener('input', (e) => {
       state.recipientName = e.target.value;
       syncAllUI();
-      updateOutput(false);
+      scheduleAutoRewrite(800);
     });
 
     el.inputSenderName.addEventListener('input', (e) => {
       state.senderName = e.target.value;
       savePreferences();
-      updateOutput(false);
+      scheduleAutoRewrite(800);
     });
 
     el.inputRecipientEmail.addEventListener('input', (e) => {
@@ -531,13 +537,21 @@
 
     el.inputEmailSubject.addEventListener('input', (e) => {
       state.customSubject = e.target.value;
-      updateOutput(false);
+      scheduleAutoRewrite(800);
     });
 
     el.inputText.addEventListener('input', (e) => {
       state.rawText = e.target.value;
       el.btnClearInput.hidden = !state.rawText.length;
-      updateOutput(false);
+      scheduleAutoRewrite(1050);
+    });
+
+    // Wenn der Benutzer das Textfeld verlässt (Eingabe beendet), sofort neu formulieren
+    el.inputText.addEventListener('blur', () => {
+      if (state.rawText.trim()) {
+        clearTimeout(autoRewriteTimer);
+        updateOutput(true, false);
+      }
     });
 
     el.checkboxProofread.addEventListener('change', (e) => setAutoProofread(e.target.checked));
@@ -549,16 +563,18 @@
     el.btnClearInput.addEventListener('click', clearInput);
 
     el.btnGenerate.addEventListener('click', async () => {
-      await updateOutput(true);
+      clearTimeout(autoRewriteTimer);
+      await updateOutput(true, true);
       if (isMobileViewport() && state.rawText.trim()) {
         setMobileTab('preview');
       }
     });
 
     el.btnVariant.addEventListener('click', () => {
+      clearTimeout(autoRewriteTimer);
       state.variant += 1;
-      updateOutput(true);
-      showToast('Neue Variante erstellt');
+      updateOutput(true, true);
+      showToast('Neue Variante wird formuliert…');
     });
 
     el.outputText.addEventListener('input', (e) => {
@@ -620,6 +636,12 @@
     });
 
     updateTitles();
+
+    // Beim Wechsel auf „Vorschau“ sicherstellen, dass der Text frisch von der KI formuliert wurde
+    if (tab === 'preview' && state.rawText.trim()) {
+      clearTimeout(autoRewriteTimer);
+      updateOutput(true, false);
+    }
   }
 
   function updateTitles() {
@@ -636,33 +658,33 @@
   function setMode(mode) {
     state.mode = mode;
     syncAllUI();
-    updateOutput(false);
+    scheduleAutoRewrite(250);
   }
 
   function setFormality(formality) {
     state.formality = formality;
     syncAllUI();
-    updateOutput(false);
+    scheduleAutoRewrite(250);
   }
 
   function setSalutation(salutation) {
     state.salutation = salutation;
     syncAllUI();
-    updateOutput(false);
+    scheduleAutoRewrite(250);
   }
 
   function setAutoProofread(enabled) {
     state.autoProofread = Boolean(enabled);
     el.checkboxProofread.checked = state.autoProofread;
     syncAllUI();
-    updateOutput(false);
+    scheduleAutoRewrite(250);
   }
 
   function setIncludeEmojis(enabled) {
     state.includeEmojis = Boolean(enabled);
     el.checkboxEmojis.checked = state.includeEmojis;
     syncAllUI();
-    updateOutput(false);
+    scheduleAutoRewrite(250);
   }
 
   function syncAllUI() {
@@ -726,17 +748,36 @@
     el.menuCheckProofread.textContent = state.autoProofread ? '✓' : '';
     el.menuCheckEmojis.textContent = state.includeEmojis ? '✓' : '';
 
-    // Kurz-Untertitel im Menü-Header
+    // Kurz-Untertitel im Menü-Header & KI-Badge
     const firstTone = window.TextEngine.TONES.find((t) => t.id === state.tones[0])?.label || 'Freundlich';
     const toneSummary = state.tones.length > 1 ? `${firstTone} +${state.tones.length - 1}` : firstTone;
     el.menuLiveSummary.textContent = `${isEmail ? 'E-Mail' : 'Nachricht'} · ${state.formality === 'sie' ? 'Sie' : 'Du'} · ${toneSummary}`;
+    if (el.aiEngineBadge) {
+      el.aiEngineBadge.textContent = state.geminiApiKey ? 'Gemini KI' : 'Stil-KI';
+    }
   }
 
   /* =========================================================
-     Textgenerierung
+     Automatische KI-Neuformulierung (sobald Eingabe fertig)
      ========================================================= */
-  async function updateOutput(useAIWhenConfigured = false) {
-    const options = {
+  function buildRequestKey(options) {
+    return JSON.stringify([
+      options.mode,
+      options.formality,
+      options.salutation,
+      options.recipientName,
+      options.senderName,
+      options.rawText.trim(),
+      [...options.tones].sort(),
+      options.includeEmojis,
+      options.autoProofread,
+      options.customSubject,
+      options.variant
+    ]);
+  }
+
+  function getCurrentOptions() {
+    return {
       mode: state.mode,
       formality: state.formality,
       salutation: state.salutation,
@@ -749,25 +790,93 @@
       customSubject: state.customSubject,
       variant: state.variant
     };
+  }
 
-    if (useAIWhenConfigured && state.geminiApiKey && state.rawText.trim()) {
+  function scheduleAutoRewrite(delayMs = 1050) {
+    clearTimeout(autoRewriteTimer);
+
+    // Sofortige lokale Stil-Vorschau, damit die Oberfläche ohne Verzögerung reagiert
+    const localRes = window.TextEngine.generateLocal(getCurrentOptions());
+    applyGenerationResult(localRes);
+
+    if (!state.rawText.trim()) {
+      setAIStatus(false);
+      lastAIKey = '';
+      return;
+    }
+
+    // Sobald der Benutzer fertig eingegeben hat (nach kurzer Pause), KI-Neuformulierung anstoßen
+    autoRewriteTimer = setTimeout(() => {
+      updateOutput(true, false);
+    }, delayMs);
+  }
+
+  function setAIStatus(active, label = 'KI formuliert neu…') {
+    if (el.aiStatusPill) el.aiStatusPill.hidden = !active;
+    if (el.aiStatusText && label) el.aiStatusText.textContent = label;
+    if (el.outputText) el.outputText.classList.toggle('is-rewriting', active);
+  }
+
+  async function updateOutput(useAIWhenConfigured = false, forceRefresh = false) {
+    const options = getCurrentOptions();
+    const trimmed = options.rawText.trim();
+
+    if (!trimmed) {
+      lastAIKey = '';
+      setAIStatus(false);
+      applyGenerationResult(window.TextEngine.generateLocal(options));
+      return;
+    }
+
+    const reqKey = buildRequestKey(options);
+
+    // Wenn bereits exakt diese Eingabe + Tonalität mit KI formuliert wurde, nicht doppelt anfragen
+    if (useAIWhenConfigured && !forceRefresh && reqKey === lastAIKey) {
+      return;
+    }
+
+    if (useAIWhenConfigured && state.geminiApiKey) {
+      if (activeAbortController) {
+        try { activeAbortController.abort(); } catch (_) {}
+      }
+      activeAbortController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+
       el.btnGenerate.disabled = true;
       el.btnGenerateLabel.textContent = 'Formuliere…';
+      setAIStatus(true, 'Gemini KI formuliert neu…');
+
       try {
-        const res = await window.TextEngine.generateWithGemini(options, state.geminiApiKey);
+        const res = await window.TextEngine.generateWithGemini(
+          options,
+          state.geminiApiKey,
+          activeAbortController ? activeAbortController.signal : null
+        );
+        lastAIKey = reqKey;
         applyGenerationResult(res);
-        showToast('Mit Gemini-KI formuliert');
+        setAIStatus(false);
         return;
-      } catch (_) {
-        showToast('Lokale Engine verwendet');
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          return; // Durch neuere Eingabe sauber abgebrochen
+        }
+        showToast('Gemini nicht erreichbar – lokale Stil-KI verwendet');
       } finally {
         el.btnGenerate.disabled = false;
         el.btnGenerateLabel.textContent = 'Formulieren';
+        setAIStatus(false);
       }
     }
 
+    // Lokale Stil-KI-Neuformulierung (funktioniert sofort & 100 % offline)
+    if (useAIWhenConfigured) {
+      setAIStatus(true, 'Formuliere in gewählter Tonalität…');
+    }
     const res = window.TextEngine.generateLocal(options);
+    lastAIKey = reqKey;
     applyGenerationResult(res);
+    if (useAIWhenConfigured) {
+      setTimeout(() => setAIStatus(false), 260);
+    }
   }
 
   function applyGenerationResult(res) {
@@ -858,7 +967,13 @@
         cleanupDictationUI();
       };
 
-      recognition.onend = () => cleanupDictationUI();
+      recognition.onend = () => {
+        cleanupDictationUI();
+        if (state.rawText.trim()) {
+          clearTimeout(autoRewriteTimer);
+          updateOutput(true, false);
+        }
+      };
       recognition.start();
     } catch (_) {
       cleanupDictationUI();
@@ -871,7 +986,11 @@
       try { recognition.stop(); } catch (_) {}
     }
     cleanupDictationUI();
-    showToast('Diktat beendet');
+    if (state.rawText.trim()) {
+      clearTimeout(autoRewriteTimer);
+      updateOutput(true, false);
+    }
+    showToast('Diktat beendet – Text wird neu formuliert');
   }
 
   function cleanupDictationUI() {
@@ -1174,12 +1293,14 @@
 
   function showSettingsModal() {
     openModal(
-      'KI-Einstellungen',
+      'KI-Neuformulierung',
       `
         <div class="form-field">
-          <label class="field-label" for="set-gemini-key">Optional: Gemini-API-Schlüssel</label>
-          <input type="password" id="set-gemini-key" class="modern-input" value="${escapeHtml(state.geminiApiKey)}" placeholder="Leer lassen für lokale Engine" />
-          <span style="font-size:12px; color:var(--text-tertiary);">Wird ausschließlich lokal im Browser gespeichert. Ohne Schlüssel arbeitet die App 100 % offline.</span>
+          <label class="field-label" for="set-gemini-key">Google Gemini API-Schlüssel</label>
+          <input type="password" id="set-gemini-key" class="modern-input" value="${escapeHtml(state.geminiApiKey)}" placeholder="AIza… (leer = lokale Stil-KI)" />
+          <span style="font-size:12px; color:var(--text-tertiary);">
+            Sobald dein Text fertig eingegeben ist, formuliert die KI ihn automatisch in der gewählten Tonalität neu. Mit einem kostenlosen Schlüssel aus <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--accent);">Google AI Studio</a> nutzt die App live <strong>Gemini 3.8 Flash</strong> (Schlüssel bleibt lokal in deinem Browser).
+          </span>
         </div>
       `,
       `
@@ -1192,8 +1313,13 @@
     $('modal-save-set').addEventListener('click', () => {
       state.geminiApiKey = $('set-gemini-key').value.trim();
       savePreferences();
+      syncAllUI();
       closeModal();
-      showToast('Gespeichert');
+      lastAIKey = '';
+      if (state.rawText.trim()) {
+        updateOutput(true, true);
+      }
+      showToast(state.geminiApiKey ? 'Gemini-KI aktiviert' : 'Lokale Stil-KI aktiv');
     });
   }
 

@@ -851,9 +851,9 @@ window.TextEngine = (() => {
       (_, start, conj, subClause, mainVerb) => `${start}${conj} ${subClause}, ${mainVerb}`
     );
 
-    // 10b. Einleitende Wörter & Interjektionen am Satzanfang
+    // 10b. Einleitende Wörter & Interjektionen am Satzanfang (ohne „entschuldigen Sie, bitte“ zu zerreißen!)
     applyRule(
-      /(^|[.!?\n]\s*)(ja|nein|klar|na klar|super|perfekt|genau|übrigens|ach ja|sorry|entschuldigung|entschuldige bitte|entschuldigen Sie bitte|entschuldige|entschuldigen Sie)\s+(?=[A-Za-zÄÖÜäöüß])/gi,
+      /(^|[.!?\n]\s*)(ja|nein|klar|na klar|super|perfekt|genau|übrigens|ach ja|sorry|entschuldigung|entschuldige bitte|entschuldigen Sie bitte|entschuldige(?!\s+bitte)|entschuldigen Sie(?!\s+bitte))\s+(?=[A-Za-zÄÖÜäöüß])/gi,
       '$1$2, '
     );
 
@@ -1111,9 +1111,202 @@ window.TextEngine = (() => {
   }
 
   /**
-   * Bereinigt, passt Du/Sie an, wendet Tonalität und Rechtschreib-/Zeichensetzungsprüfung an
+   * Formuliert den eigentlichen Inhaltstext aktiv in die gewählten Tonalitäten um
+   * (funktioniert sofort lokal & offline, auch wenn mehrere Tonalitäten kombiniert sind)
    */
-  function polishBodyText(rawText, { formality, tones, autoProofread = true }) {
+  function rewriteBodyByTone(inputText, { formality, tones, variant = 0 }) {
+    let text = inputText;
+    const has = (t) => tones.includes(t);
+    const isSie = formality === 'sie';
+
+    const applyPairs = (pairs) => {
+      for (const [src, rep] of pairs) {
+        text = replaceDeWord(text, src, (m) => {
+          const val = typeof rep === 'function' ? rep(m) : rep;
+          return matchCase(m, val);
+        });
+      }
+    };
+
+    // 1. Höflich & Formell: gehobene, respektvolle, sehr höfliche Sprache
+    if (has('formell')) {
+      applyPairs([
+        ['sorry', isSie ? 'ich bitte vielmals um Entschuldigung' : 'bitte entschuldige vielmals'],
+        ['entschuldige bitte', isSie ? 'ich bitte höflich um Entschuldigung' : 'bitte entschuldige vielmals'],
+        ['entschuldigen Sie bitte', 'ich bitte höflich um Entschuldigung'],
+        ['ich will', variant % 2 === 0 ? 'gerne möchte ich' : 'ich würde gerne'],
+        ['ich möchte mal', 'gerne möchte ich'],
+        ['ich wollte kurz fragen', 'gerne möchte ich mich erkundigen'],
+        ['ich wollte fragen', 'gerne möchte ich mich erkundigen'],
+        ['ich brauche', 'ich benötige'],
+        ['wir brauchen', 'wir benötigen'],
+        ['ich schaffe es nicht zum Treffen', 'kann ich bedauerlicherweise nicht an unserem Termin teilnehmen'],
+        ['und schaffe es nicht zum Treffen', 'und kann bedauerlicherweise nicht an unserem Termin teilnehmen'],
+        ['ich schaffe es nicht', 'leider ist es mir zeitlich nicht möglich'],
+        ['schaffe ich nicht', 'ist mir leider nicht möglich'],
+        ['ich bin krank', 'aus gesundheitlichen Gründen falle ich bedauerlicherweise aus'],
+        ['ich bin heute leider krank', 'aus gesundheitlichen Gründen falle ich heute bedauerlicherweise aus'],
+        ['mir Bescheid sagen', 'mir freundlich mitteilen'],
+        ['Bescheid sagen', 'eine kurze Rückmeldung geben'],
+        ['ich komme später', 'ich werde mich bedauerlicherweise etwas verspäten'],
+        ['ich bin später da', 'ich werde bedauerlicherweise etwas später eintreffen'],
+        ['passt es Ihnen', 'wäre es Ihnen möglich'],
+        ['passt Ihnen das', 'wäre dieser Vorschlag für Sie passend'],
+        ['passt das bei Ihnen', 'lässt sich dies zeitlich für Sie einrichten'],
+        ['können Sie mir bitte', 'wären Sie so freundlich, mir'],
+        ['können Sie mir', 'könnten Sie mir freundlicherweise'],
+        ['senden Sie mir', 'ich bitte Sie höflich, mir zuzusenden –'],
+        ['schicken', 'zukommen lassen'],
+        ['schick mir', 'senden Sie mir bitte'],
+        ['klappt das', 'lässt sich dies einrichten'],
+        ['klappt nicht', 'lässt sich bedauerlicherweise nicht einrichten'],
+        ['wegen', 'bezüglich'],
+        ['vielen Dank', 'ich bedanke mich recht herzlich'],
+        ['danke dir', 'herzlichen Dank'],
+        ['danke Ihnen', 'ich danke Ihnen verbindlichst'],
+        ['super', 'ausgesprochen erfreulich'],
+        ['toll', 'sehr erfreulich'],
+        ['cool', 'sehr erfreulich'],
+        ['ok', 'in Ordnung'],
+        ['mega', 'außerordentlich'],
+        ['echt', 'wirklich'],
+        ['voll', 'sehr']
+      ]);
+      // Bereinige eventuelle doppelte Bindestriche aus Ersetzungen
+      text = text.replace(/\s*–\s*(?=[A-Za-zÄÖÜäöüß])/g, ' ');
+    }
+
+    // 2. Professionell (ohne Locker): präzise, sachliche Geschäftssprache
+    if (has('professionell') && !has('locker')) {
+      applyPairs([
+        ['sorry', isSie ? 'entschuldigen Sie bitte' : 'entschuldige bitte'],
+        ['ich wollte mal fragen', 'ich möchte mich kurz erkundigen'],
+        ['ich wollte kurz fragen', 'ich hätte eine kurze Rückfrage'],
+        ['ich habe eine Frage', 'ich habe eine kurze Rückfrage'],
+        ['guck mal', isSie ? 'bitte prüfen Sie' : 'bitte prüfe'],
+        ['schau mal', isSie ? 'bitte prüfen Sie' : 'bitte prüfe'],
+        ['gib mir Bescheid', 'gib mir bitte eine kurze Rückmeldung'],
+        ['geben Sie mir Bescheid', 'geben Sie mir bitte eine kurze Rückmeldung'],
+        ['sag mir Bescheid', isSie ? 'geben Sie mir bitte eine kurze Rückmeldung' : 'gib mir bitte kurz Rückmeldung'],
+        ['mir Bescheid sagen', 'mir eine kurze Rückmeldung geben'],
+        ['ich bin heute leider krank', 'ich falle heute krankheitsbedingt leider aus'],
+        ['ich bin krank', 'ich falle krankheitsbedingt leider aus'],
+        ['und schaffe es nicht zum Treffen', 'und kann leider nicht am Termin teilnehmen'],
+        ['ich schaffe es heute leider nicht', 'heute ist es mir terminlich leider nicht möglich'],
+        ['ich schaffe es nicht', 'es ist mir terminlich leider nicht möglich'],
+        ['klappt nicht', 'lässt sich leider nicht umsetzen'],
+        ['klappt das', 'lässt sich das einrichten'],
+        ['schicken', 'zusenden'],
+        ['Treffen', variant % 2 === 0 ? 'Termin' : 'Gespräch'],
+        ['mega', 'sehr'],
+        ['voll', 'sehr'],
+        ['echt', 'wirklich'],
+        ['cool', 'sehr gut'],
+        ['ok', 'in Ordnung'],
+        ['hi', 'hallo'],
+        ['hey', 'hallo']
+      ]);
+    }
+
+    // 3. Locker & Entspannt: natürlich, alltagsnah, ungezwungen
+    if (has('locker') && !has('formell')) {
+      applyPairs([
+        ['zukommen lassen', 'kurz rüberschicken'],
+        ['bezüglich', 'wegen'],
+        ['bedauerlicherweise', 'leider'],
+        ['aus gesundheitlichen Gründen', 'weil ich leider flachliege'],
+        ['vereinbaren', 'ausmachen'],
+        ['benötige', 'brauche'],
+        ['benötigen', 'brauchen'],
+        ['Rückmeldung', 'kurz Bescheid'],
+        ['erfreulich', 'super'],
+        ['Entschuldigen Sie bitte', isSie ? 'Tut mir leid' : 'Sorry'],
+        ['Entschuldige bitte', 'Sorry'],
+        ['sehr gerne', 'total gerne']
+      ]);
+    }
+
+    // 4. Freundlich (wenn nicht streng formell): warm, offen, sympathisch
+    if (has('freundlich') && !has('formell') && !has('kurz')) {
+      applyPairs([
+        ['ich brauche', variant % 2 === 0 ? 'ich würde mich sehr freuen über' : 'ich bräuchte bitte kurz'],
+        ['ich benötige', 'ich würde mich sehr freuen über'],
+        ['muss verschieben', 'muss leider verschieben'],
+        ['geht nicht', 'klappt leider nicht']
+      ]);
+    }
+
+    // 5. Überzeugend: klar, bestimmt, aktiv, ohne zögerliche Weichmacher
+    if (has('ueberzeugend')) {
+      applyPairs([
+        ['vielleicht können wir', 'am besten sollten wir'],
+        ['vielleicht könnten wir', 'ich schlage vor, dass wir'],
+        ['eventuell können wir', 'lassen wir uns direkt'],
+        ['ich glaube', 'ich bin überzeugt'],
+        ['ich denke', 'aus meiner Sicht steht fest'],
+        ['man könnte', 'wir sollten gezielt'],
+        ['vielleicht', 'gezielt'],
+        ['eventuell', 'direkt'],
+        ['eigentlich', '']
+      ]);
+    }
+
+    // 6. Wertschätzend: empathisch, dankbar, anerkennend
+    if (has('wertschatzend')) {
+      applyPairs([
+        ['danke', 'herzlichen Dank'],
+        ['vielen Dank', 'vielen herzlichen Dank'],
+        ['bitte senden Sie mir', 'es wäre eine große Hilfe, wenn Sie mir zusenden könnten –'],
+        ['bitte schick mir', 'es wäre mir eine riesige Hilfe, wenn du mir kurz schicken könntest –']
+      ]);
+      text = text.replace(/\s*–\s*(?=[A-Za-zÄÖÜäöüß])/g, ' ');
+    }
+
+    // 7. Dringend / Wichtig: zeitliche Priorität schärfen
+    if (has('dringend')) {
+      applyPairs([
+        ['irgendwann', 'möglichst zeitnah'],
+        ['bald', 'möglichst kurzfristig'],
+        ['bei Gelegenheit', 'bitte mit hoher Priorität'],
+        ['kurze Rückmeldung', 'zeitnahe Rückmeldung']
+      ]);
+    }
+
+    // 8. Kurz & Prägnant: Füllwörter & lange Umwege radikal kürzen
+    if (has('kurz')) {
+      applyPairs([
+        ['ich wollte nur mal kurz fragen,', ''],
+        ['ich wollte kurz fragen,', ''],
+        ['ich möchte mich heute bei Ihnen melden,', ''],
+        ['eigentlich', ''],
+        ['sozusagen', ''],
+        ['halt eben', ''],
+        ['irgendwie', ''],
+        ['im Grunde genommen', ''],
+        ['wenn es dir nichts ausmacht,', ''],
+        ['wenn es Ihnen nichts ausmacht,', ''],
+        ['wirklich enorm', 'sehr'],
+        ['sehr viel', 'viel']
+      ]);
+      text = text.replace(/^\s*,\s*/, '').replace(/\s{2,}/g, ' ').trim();
+    }
+
+    // 9. Humorvoll: charmante, leichte Note (bei Du etwas lockerer, bei Sie stilvoll)
+    if (has('humorvoll') && !has('dringend') && !has('formell')) {
+      applyPairs([
+        ['Termin', variant % 2 === 0 ? 'kurzes Kaffeegespräch' : 'Termin'],
+        ['Meeting', variant % 2 === 0 ? 'Meeting (versprochen: kurz und schmerzlos!)' : 'Meeting']
+      ]);
+    }
+
+    return text.replace(/\s{2,}/g, ' ').trim();
+  }
+
+  /**
+   * Bereinigt, passt Du/Sie an, formuliert aktiv in die gewählte Tonalität um
+   * und prüft Rechtschreibung, Grammatik & Zeichensetzung
+   */
+  function polishBodyText(rawText, { formality, tones, mode = 'message', variant = 0, autoProofread = true }) {
     let text = (rawText || '').trim();
     if (!text) return { text: '', corrections: 0 };
 
@@ -1121,30 +1314,23 @@ window.TextEngine = (() => {
     text = adaptFormality(text, formality);
     let corrections = text !== beforeAdapt ? 1 : 0;
 
-    const has = (t) => tones.includes(t);
-    if (has('formell') || (has('professionell') && !has('locker'))) {
-      text = replaceDeWord(text, 'sorry', () => (formality === 'sie' ? 'Entschuldigen Sie bitte' : 'Entschuldige bitte'));
-      text = replaceDeWord(text, 'hi', (m) => matchCase(m, 'hallo'));
-      text = replaceDeWord(text, 'hey', (m) => matchCase(m, 'hallo'));
-      text = replaceDeWord(text, 'voll', (m) => matchCase(m, 'sehr'));
-      text = replaceDeWord(text, 'mega', (m) => matchCase(m, 'sehr'));
-      text = replaceDeWord(text, 'cool', (m) => matchCase(m, 'erfreulich'));
-      text = replaceDeWord(text, 'ok', 'in Ordnung');
-    } else if (has('locker')) {
-      text = replaceDeWord(text, 'bezüglich', (m) => matchCase(m, 'wegen'));
-      text = replaceDeWord(text, 'zukommen lassen', 'schicken');
+    // Erst Rechtschreibung & Zeichensetzung bereinigen, dann stilistisch in die Tonalität umschreiben,
+    // danach final Satzzeichen & Groß-/Kleinschreibung absichern!
+    if (autoProofread) {
+      const preCheck = proofreadGerman(text, tones);
+      text = preCheck.text;
+      corrections += preCheck.corrections;
     }
 
-    if (has('kurz')) {
-      text = replaceDeWord(text, '(?:eigentlich|sozusagen|halt eben|irgendwie|im Grunde genommen)', '')
-        .replace(/\s{2,}/g, ' ')
-        .trim();
+    const beforeRewrite = text;
+    text = rewriteBodyByTone(text, { formality, tones, mode, variant });
+    if (text !== beforeRewrite) {
+      corrections += 1;
     }
 
     if (autoProofread) {
-      const checked = proofreadGerman(text, tones);
-      text = checked.text;
-      corrections += checked.corrections;
+      const finalCheck = proofreadGerman(text, tones);
+      text = finalCheck.text;
     } else {
       text = text.replace(/[ \t]+/g, ' ').trim();
       text = text.replace(/(^\s*|[.!?]\s+|\n\s*)([a-zäöüß])/g, (_, prefix, ch) => prefix + ch.toUpperCase());
@@ -1438,7 +1624,7 @@ window.TextEngine = (() => {
 
     const activeTones = tones.length > 0 ? tones : ['freundlich'];
     const greeting = buildSalutation({ mode, formality, salutation, recipientName, tones: activeTones, variant });
-    const polished = polishBodyText(rawText, { formality, tones: activeTones, autoProofread });
+    const polished = polishBodyText(rawText, { formality, tones: activeTones, mode, variant, autoProofread });
     const body = polished.text;
     const subject = (customSubject || '').trim() || suggestSubject(rawText, activeTones);
 
@@ -1530,12 +1716,16 @@ window.TextEngine = (() => {
   }
 
   /**
-   * Optionale Gemini-API-Formulierung mit strikten Duden-Vorgaben
+   * Echte KI-Neuformulierung über Google Gemini API (mit Modell-Kaskade & AbortSignal)
    */
-  async function generateWithGemini(options, apiKey) {
-    const toneLabels = (options.tones || ['freundlich'])
-      .map((id) => TONES.find((t) => t.id === id)?.label || id)
-      .join(', ');
+  async function generateWithGemini(options, apiKey, signal = null) {
+    const activeTones = options.tones && options.tones.length ? options.tones : ['freundlich'];
+    const toneDetails = activeTones
+      .map((id) => {
+        const t = TONES.find((item) => item.id === id);
+        return t ? `${t.label} (${t.desc})` : id;
+      })
+      .join(' + ');
 
     const salutationMap = {
       herr: 'Herr',
@@ -1543,53 +1733,96 @@ window.TextEngine = (() => {
       'damen-herren': 'Damen und Herren'
     };
 
+    const recipientLabel =
+      options.salutation === 'damen-herren'
+        ? 'Damen und Herren'
+        : `${salutationMap[options.salutation] || 'Herr'}${options.recipientName ? ' ' + options.recipientName.trim() : ''}`;
+
+    const variantHint =
+      options.variant && options.variant > 0
+        ? `Erzeuge eine frische, spürbar anders formulierte Variante (#${options.variant + 1}) bei gleichem Inhalt.`
+        : '';
+
     const prompt = [
-      'Du bist ein erstklassiger deutschsprachiger Schreibassistent im Stil von Apple Writing Tools.',
-      `Erstelle genau eine fertig formulierte ${options.mode === 'email' ? 'E-Mail' : 'Kurznachricht (iMessage/Chat)'} auf Deutsch.`,
-      'WICHTIG: Achte zwingend auf fehlerfreie deutsche Rechtschreibung (aktueller Duden), einwandfreie Grammatik, korrekte Groß- und Kleinschreibung sowie exakte Zeichensetzung (Kommasetzung bei Nebensätzen, vorangestellten Nebensätzen, Infinitivgruppen, Anreden; nach Anredekomma in E-Mails Kleinschreibung des ersten Wortes sofern kein Substantiv/Sie; kein Komma nach der Grußformel).',
-      `Anredeform: ${options.formality === 'sie' ? 'Sie (förmlich, Pronomen Sie/Ihr/Ihnen groß)' : 'Du (persönlich, Pronomen du/dir/dein im Satzinneren klein)'}.`,
-      `Empfänger-Anrede: ${salutationMap[options.salutation] || 'Herr'}${options.recipientName ? ' ' + options.recipientName : ''}.`,
-      options.senderName ? `Absendername: ${options.senderName}.` : 'Kein Absendername vorgegeben.',
-      `Gewünschte Tonalitäten (kombiniere alle harmonisch): ${toneLabels}.`,
+      'Du bist ein erstklassiger deutschsprachiger Schreib- und Stil-Assistent im Stil von Apple Intelligence Writing Tools.',
+      `AUFGABE: Formuliere den Ausgangstext des Nutzers aktiv, flüssig und stilistisch überzeugend NEU als fertige ${
+        options.mode === 'email' ? 'E-Mail' : 'Kurznachricht (iMessage/Chat)'
+      } auf Deutsch.`,
+      'WICHTIG ZUR NEUFORMULIERUNG:',
+      '- Kopiere den Ausgangstext NICHT einfach 1:1 ab, sondern formuliere Wortwahl, Satzbau und Ausdrucksweise spürbar und natürlich in die gewünschte(n) Tonalität(en) um.',
+      '- Bewahre alle inhaltlichen Fakten (Namen, Zeiten, Daten, Termine, Bitten, Absagen) vollständig und exakt – erfinde keine neuen Fakten hinzu.',
+      `- Ziel-Tonalität(en) (kombiniere alle harmonisch): ${toneDetails}.`,
+      `- Anredeform: ${
+        options.formality === 'sie'
+          ? 'Sie (förmlich – alle Höflichkeitspronomen Sie/Ihr/Ihnen großschreiben)'
+          : 'Du (persönlich – du/dir/dein im Satzinneren kleinschreiben)'
+      }.`,
+      `- Empfänger-Anrede: ${recipientLabel}.`,
+      options.senderName ? `- Absendername für die Grußformel: ${options.senderName.trim()}.` : '- Kein Absendername vorgegeben (keinen Platzhalter erfinden).',
       options.includeEmojis
-        ? 'Füge passende, geschmackvolle Emojis an geeigneten Stellen ein.'
-        : 'Verwende KEINE Emojis.',
+        ? '- Füge passende, geschmackvolle Emojis an geeigneten Stellen hinzu.'
+        : '- Verwende KEINE Emojis.',
+      '- Achte zwingend auf perfekte deutsche Rechtschreibung (aktueller Duden), einwandfreie Grammatik und exakte Zeichensetzung (, . ! ? : …; bei E-Mails nach Anredekomma Kleinschreibung des ersten Wortes sofern kein Substantiv/Sie; kein Komma nach der Grußformel).',
+      variantHint,
       options.mode === 'email'
-        ? 'Gib die Antwort als JSON zurück: {"subject": "Passender Betreff", "text": "Vollständiger E-Mail-Text mit Anrede und Grußformel"}'
-        : 'Gib die Antwort als JSON zurück: {"subject": "", "text": "Vollständiger Nachrichtentext"}',
+        ? 'Antworte ausschließlich als gültiges JSON: {"subject": "Prägnanter deutscher Betreff", "text": "Vollständig neu formulierter E-Mail-Text inkl. Anrede und Grußformel"}'
+        : 'Antworte ausschließlich als gültiges JSON: {"subject": "", "text": "Vollständig neu formulierter Nachrichtentext"}',
       '',
-      `Ausgangstext / Stichpunkte des Nutzers (korrigiere alle Rechtschreib-, Grammatik- und Zeichensetzungsfehler):\n"""${options.rawText}"""`
-    ].join('\n');
+      `Ausgangstext des Nutzers:\n"""${options.rawText}"""`
+    ]
+      .filter(Boolean)
+      .join('\n');
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          temperature: 0.5
+    const models = ['gemini-3.8-flash', 'gemini-2.5-flash'];
+    let lastError = null;
+
+    for (const model of models) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const fetchOpts = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: options.variant > 0 ? 0.85 : 0.65
+          }
+        })
+      };
+      if (signal) fetchOpts.signal = signal;
+
+      const response = await fetch(url, fetchOpts);
+      if (!response.ok) {
+        lastError = new Error(`Gemini API Fehler (${response.status})`);
+        // Bei 404/400 Modell-Fallback versuchen; bei 401/403 (falscher Schlüssel) direkt abbrechen
+        if (response.status === 401 || response.status === 403) {
+          throw lastError;
         }
-      })
-    });
+        continue;
+      }
 
-    if (!response.ok) {
-      throw new Error(`Gemini API Fehler (${response.status})`);
+      const data = await response.json();
+      const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawJson) {
+        lastError = new Error('Leere Antwort von Gemini');
+        continue;
+      }
+
+      const parsed = JSON.parse(rawJson);
+      const localMeta = generateLocal(options);
+
+      return {
+        subject: (options.customSubject || '').trim() || parsed.subject || localMeta.subject,
+        salutation: localMeta.salutation,
+        text: (parsed.text || localMeta.text).trim(),
+        corrections: localMeta.corrections,
+        previewEmojis: localMeta.previewEmojis,
+        engine: 'gemini',
+        model
+      };
     }
 
-    const data = await response.json();
-    const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    const parsed = JSON.parse(rawJson);
-    const localMeta = generateLocal(options);
-
-    return {
-      subject: (options.customSubject || '').trim() || parsed.subject || localMeta.subject,
-      salutation: localMeta.salutation,
-      text: parsed.text || localMeta.text,
-      corrections: localMeta.corrections,
-      previewEmojis: localMeta.previewEmojis
-    };
+    throw lastError || new Error('Gemini API nicht erreichbar');
   }
 
   return {
