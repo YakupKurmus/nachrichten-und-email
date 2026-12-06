@@ -1,7 +1,8 @@
 /* =========================================================
    textEngine.js — Deutsche Sprach-, Tonalitäts-, Du/Sie-,
    Rechtschreib-, Grammatik-, Zeichensetzungs- & Emoji-Engine
-   (inkl. optionaler Gemini-API-Anbindung)
+   (100 % Safari-/iOS-kompatibel, ohne RegExp-Lookbehinds,
+    mit echtem Umlaut-Wortgrenzen-Schutz)
    ========================================================= */
 
 window.TextEngine = (() => {
@@ -94,19 +95,19 @@ window.TextEngine = (() => {
 
   // Kontextbezogene Emoji-Zuordnung
   const CONTEXT_EMOJIS = [
-    { regex: /\b(danke|dankeschön|vielen dank|dankbar|großartig|super|klasse)\b/i, emojis: ['🙏', '😊'] },
-    { regex: /\b(termin|treffen|meeting|kalender|uhr|dienstag|mittwoch|donnerstag|freitag|montag|woche|morgen)\b/i, emojis: ['📅', '🗓️'] },
-    { regex: /\b(geburtstag|glückwunsch|gratuliere|feier|feiern|jubiläum)\b/i, emojis: ['🎉', '🎂', '🥳'] },
-    { regex: /\b(kaffee|essen|mittagessen|abendessen|lunch|drink|pause)\b/i, emojis: ['☕️', '🍽️'] },
-    { regex: /\b(sorry|entschuldigung|entschuldige|leider|verzeihung|verspät|verschieben)\b/i, emojis: ['🙏', '😅'] },
-    { regex: /\b(anhang|dokument|unterlagen|datei|pdf|bericht|angebot|vertrag)\b/i, emojis: ['📎', '📄'] },
-    { regex: /\b(projekt|arbeit|team|büro|präsentation|strategie|ziel)\b/i, emojis: ['💼', '🚀'] },
-    { regex: /\b(dringend|eilig|wichtig|deadline|frist|sofort|heute noch)\b/i, emojis: ['⏰', '⚡️'] },
-    { regex: /\b(urlaub|ferien|reise|sommer|sonne|wochenende)\b/i, emojis: ['☀️', '🌴'] },
-    { regex: /\b(anruf|telefon|telefonieren|call|sprechen)\b/i, emojis: ['📞', '💬'] },
-    { regex: /\b(idee|vorschlag|tipp|lösung|kreativ)\b/i, emojis: ['💡', '✨'] },
-    { regex: /\b(frage|rückfrage|unklar|wissen)\b/i, emojis: ['❓', '💬'] },
-    { regex: /\b(erfolg|geschafft|fertig|perfekt|toll|freue mich)\b/i, emojis: ['✨', '🎉'] }
+    { regex: /(?:^|[^A-Za-zÄÖÜäöüß])(danke|dankeschön|vielen dank|dankbar|großartig|super|klasse)(?=$|[^A-Za-zÄÖÜäöüß])/i, emojis: ['🙏', '😊'] },
+    { regex: /(?:^|[^A-Za-zÄÖÜäöüß])(termin|treffen|meeting|kalender|uhr|dienstag|mittwoch|donnerstag|freitag|montag|woche|morgen)(?=$|[^A-Za-zÄÖÜäöüß])/i, emojis: ['📅', '🗓️'] },
+    { regex: /(?:^|[^A-Za-zÄÖÜäöüß])(geburtstag|glückwunsch|gratuliere|feier|feiern|jubiläum)(?=$|[^A-Za-zÄÖÜäöüß])/i, emojis: ['🎉', '🎂', '🥳'] },
+    { regex: /(?:^|[^A-Za-zÄÖÜäöüß])(kaffee|essen|mittagessen|abendessen|lunch|drink|pause)(?=$|[^A-Za-zÄÖÜäöüß])/i, emojis: ['☕️', '🍽️'] },
+    { regex: /(?:^|[^A-Za-zÄÖÜäöüß])(sorry|entschuldigung|entschuldige|leider|verzeihung|verspät|verschieben|krank)(?=$|[^A-Za-zÄÖÜäöüß])/i, emojis: ['🙏', '😅'] },
+    { regex: /(?:^|[^A-Za-zÄÖÜäöüß])(anhang|dokument|unterlagen|datei|pdf|bericht|angebot|vertrag)(?=$|[^A-Za-zÄÖÜäöüß])/i, emojis: ['📎', '📄'] },
+    { regex: /(?:^|[^A-Za-zÄÖÜäöüß])(projekt|arbeit|team|büro|präsentation|strategie|ziel)(?=$|[^A-Za-zÄÖÜäöüß])/i, emojis: ['💼', '🚀'] },
+    { regex: /(?:^|[^A-Za-zÄÖÜäöüß])(dringend|eilig|wichtig|deadline|frist|sofort|heute noch)(?=$|[^A-Za-zÄÖÜäöüß])/i, emojis: ['⏰', '⚡️'] },
+    { regex: /(?:^|[^A-Za-zÄÖÜäöüß])(urlaub|ferien|reise|sommer|sonne|wochenende)(?=$|[^A-Za-zÄÖÜäöüß])/i, emojis: ['☀️', '🌴'] },
+    { regex: /(?:^|[^A-Za-zÄÖÜäöüß])(anruf|telefon|telefonieren|call|sprechen)(?=$|[^A-Za-zÄÖÜäöüß])/i, emojis: ['📞', '💬'] },
+    { regex: /(?:^|[^A-Za-zÄÖÜäöüß])(idee|vorschlag|tipp|lösung|kreativ)(?=$|[^A-Za-zÄÖÜäöüß])/i, emojis: ['💡', '✨'] },
+    { regex: /(?:^|[^A-Za-zÄÖÜäöüß])(frage|rückfrage|unklar|wissen)(?=$|[^A-Za-zÄÖÜäöüß])/i, emojis: ['❓', '💬'] },
+    { regex: /(?:^|[^A-Za-zÄÖÜäöüß])(erfolg|geschafft|fertig|perfekt|toll|freue mich)(?=$|[^A-Za-zÄÖÜäöüß])/i, emojis: ['✨', '🎉'] }
   ];
 
   const TONE_EMOJIS = {
@@ -121,139 +122,162 @@ window.TextEngine = (() => {
     humorvoll: ['😄', '😉', '🎉']
   };
 
-  // Häufige deutsche Rechtschreib- und Tippfehler (Duden-konform)
-  const SPELLING_RULES = [
-    [/\bgramatik\b/gi, 'Grammatik'],
-    [/\bzeichensetzug\b/gi, 'Zeichensetzung'],
-    [/\brechtschreibug\b/gi, 'Rechtschreibung'],
-    [/\bstandart\b/gi, 'Standard'],
-    [/\bim vorraus\b/gi, 'im Voraus'],
-    [/\bvorraus\b/gi, 'Voraus'],
-    [/\bvorraussichtlich\b/gi, 'voraussichtlich'],
-    [/\bvorraussetzung\b/gi, 'Voraussetzung'],
-    [/\bgarnicht\b/gi, 'gar nicht'],
-    [/\baufjedenfall\b/gi, 'auf jeden Fall'],
-    [/\bauf jedenfall\b/gi, 'auf jeden Fall'],
-    [/\baufkeinenfall\b/gi, 'auf keinen Fall'],
-    [/\bzum beispiel\b/gi, 'zum Beispiel'],
-    [/\bz\. ?b\.(?!\w)/gi, 'z. B.'],
-    [/\bvielendank\b/gi, 'vielen Dank'],
-    [/\bherzlichendank\b/gi, 'herzlichen Dank'],
-    [/\bbischen\b/gi, 'bisschen'],
-    [/\bein bisschen\b/gi, 'ein bisschen'],
-    [/\bvieleicht\b/gi, 'vielleicht'],
-    [/\bviellecht\b/gi, 'vielleicht'],
-    [/\bwarscheinlich\b/gi, 'wahrscheinlich'],
-    [/\bwahrscheindlich\b/gi, 'wahrscheinlich'],
-    [/\beigendlich\b/gi, 'eigentlich'],
-    [/\beigentich\b/gi, 'eigentlich'],
-    [/\bnatuerlich\b/gi, 'natürlich'],
-    [/\bnaechste\b/gi, 'nächste'],
-    [/\bnaechsten\b/gi, 'nächsten'],
-    [/\bnaechster\b/gi, 'nächster'],
-    [/\brueckmeldung\b/gi, 'Rückmeldung'],
-    [/\brueckfrage\b/gi, 'Rückfrage'],
-    [/\brueckfragen\b/gi, 'Rückfragen'],
-    [/\bgruesse\b/gi, 'Grüße'],
-    [/\bgruß\b/gi, 'Gruß'],
-    [/\bgruss\b/gi, 'Gruß'],
-    [/\bspass\b/gi, 'Spaß'],
-    [/\bstrase\b/gi, 'Straße'],
-    [/\bstrasse\b/gi, 'Straße'],
-    [/\bgros\b/gi, 'groß'],
-    [/\bgross\b/gi, 'groß'],
-    [/\bgrosse\b/gi, 'große'],
-    [/\bgrossen\b/gi, 'großen'],
-    [/\bgrosser\b/gi, 'großer'],
-    [/\bgrosses\b/gi, 'großes'],
-    [/\bweiss\b/gi, 'weiß'],
-    [/\bweisst\b/gi, 'weißt'],
-    [/\bheisst\b/gi, 'heißt'],
-    [/\bschliessen\b/gi, 'schließen'],
-    [/\bmuessen\b/gi, 'müssen'],
-    [/\bkoennen\b/gi, 'können'],
-    [/\bkoennte\b/gi, 'könnte'],
-    [/\bkoennten\b/gi, 'könnten'],
-    [/\bkoenntest\b/gi, 'könntest'],
-    [/\bmoechte\b/gi, 'möchte'],
-    [/\bmoechten\b/gi, 'möchten'],
-    [/\bmoechtest\b/gi, 'möchtest'],
-    [/\bwuerde\b/gi, 'würde'],
-    [/\bwuerden\b/gi, 'würden'],
-    [/\bwuerdest\b/gi, 'würdest'],
-    [/\bhaette\b/gi, 'hätte'],
-    [/\bhaetten\b/gi, 'hätten'],
-    [/\bhaettest\b/gi, 'hättest'],
-    [/\bfuer\b/gi, 'für'],
-    [/\bueber\b/gi, 'über'],
-    [/\bpuenktlich\b/gi, 'pünktlich'],
-    [/\bentschuldigng\b/gi, 'Entschuldigung'],
-    [/\bentschuldigug\b/gi, 'Entschuldigung'],
-    [/\binterressiere\b/gi, 'interessiere'],
-    [/\binterresse\b/gi, 'Interesse'],
-    [/\bseperat\b/gi, 'separat'],
-    [/\bagressiv\b/gi, 'aggressiv'],
-    [/\bpaket\b/gi, 'Paket'],
-    [/\bpacket\b/gi, 'Paket'],
-    [/\breperatur\b/gi, 'Reparatur'],
-    [/\breparieren\b/gi, 'reparieren'],
-    [/\bmaschiene\b/gi, 'Maschine'],
-    [/\bemail\b/gi, 'E-Mail'],
-    [/\be-mail\b/gi, 'E-Mail'],
-    [/\be mail\b/gi, 'E-Mail'],
-    [/\be-mails\b/gi, 'E-Mails'],
-    [/\bemails\b/gi, 'E-Mails'],
-    [/\bwhatsapp\b/gi, 'WhatsApp'],
-    [/\bimessage\b/gi, 'iMessage'],
-    [/\bzur zeit\b/gi, 'zurzeit'],
-    [/\bin kürze\b/gi, 'in Kürze'],
-    [/\bmit freundlichen gruessen\b/gi, 'Mit freundlichen Grüßen'],
-    [/\bliebe gruesse\b/gi, 'Liebe Grüße'],
-    [/\bviele gruesse\b/gi, 'Viele Grüße'],
-    [/\bbescheid geben\b/gi, 'Bescheid geben'],
-    [/\bbescheid sagen\b/gi, 'Bescheid sagen'],
-    [/\bheute abend\b/gi, 'heute Abend'],
-    [/\bheute mittag\b/gi, 'heute Mittag'],
-    [/\bheute nachmittag\b/gi, 'heute Nachmittag'],
-    [/\bheute vormittag\b/gi, 'heute Vormittag'],
-    [/\bheute morgen\b/gi, 'heute Morgen'],
-    [/\bmorgen abend\b/gi, 'morgen Abend'],
-    [/\bmorgen mittag\b/gi, 'morgen Mittag'],
-    [/\bmorgen nachmittag\b/gi, 'morgen Nachmittag'],
-    [/\bmorgen vormittag\b/gi, 'morgen Vormittag'],
-    [/\bgestern abend\b/gi, 'gestern Abend'],
-    [/\bgestern nachmittag\b/gi, 'gestern Nachmittag'],
-    [/\bgestern vormittag\b/gi, 'gestern Vormittag'],
-    // Häufiger Grammatikfehler: seid vs. seit
-    [/\balles gute\b/gi, 'alles Gute'],
-    [/\balles liebe\b/gi, 'alles Liebe'],
-    [/\bgute besserung\b/gi, 'gute Besserung'],
-    [/\bschönes wochenende\b/gi, 'schönes Wochenende'],
-    [/\b(ich|wir) (sende|schicke|gebe|schreibe|danke|wünsche|gratuliere|teile|antworte|helfe) ihnen\b/gi, '$1 $2 Ihnen'],
-    [/\bmit ihnen\b/gi, 'mit Ihnen'],
-    [/\bfür sie\b/gi, 'für Sie'],
-    [/\bbei ihnen\b/gi, 'bei Ihnen'],
-    [/\bvon ihnen\b/gi, 'von Ihnen'],
-    [/\bzu ihnen\b/gi, 'zu Ihnen'],
-    [/\bseid (gestern|heute|letzter|letztem|einem|einer|zwei|drei|vier|fünf|vielen|einigen|langem|kurzem|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember|wochen|tagen|monaten|jahren)\b/gi, 'seit $1'],
-    // Häufiger Grammatikfehler: wie vs. als bei Komparativ
-    [/\b(besser|schneller|größer|kleiner|mehr|weniger|früher|später|länger|kürzer|wichtiger) wie\b/gi, '$1 als'],
-    // Grammatik: Genitiv nach „wegen“ bei häufigen Substantiven
-    [/\bwegen dem Angebot\b/gi, 'wegen des Angebots'],
-    [/\bwegen dem Termin\b/gi, 'wegen des Termins'],
-    [/\bwegen dem Projekt\b/gi, 'wegen des Projekts'],
-    [/\bwegen dem Problem\b/gi, 'wegen des Problems'],
-    [/\bwegen dem Wetter\b/gi, 'wegen des Wetters'],
-    [/\bwegen dem Gespräch\b/gi, 'wegen des Gesprächs'],
-    [/\bwegen dem Treffen\b/gi, 'wegen des Treffens'],
-    [/\bwegen dem Vertrag\b/gi, 'wegen des Vertrags'],
-    // Grammatik: „weil“ + Hauptsatzstellung -> korrektes „denn“
-    [/\bweil (ich|du|er|sie|es|wir|ihr|Sie) (bin|bist|ist|sind|habe|hast|hat|haben|kann|kannst|können|muss|musst|müssen|möchte|möchtest|möchten|will|willst|wollen|werde|wirst|wird|werden|komme|kommst|kommt|kommen)\b/gi, 'denn $1 $2'],
-    // Fehlendes „ein“ vor „bisschen“
-    [/\b(?<!ein\s)(?<!einem\s)(?<!eines\s)bisschen\b/gi, 'ein bisschen']
+  // Umlaut-sichere Wortgrenzen-Helfer (in JS behandelt \b Umlaute äöüß falsch!)
+  const W_CHAR = 'A-Za-zÄÖÜäöüß';
+  const NOT_W = `[^${W_CHAR}]`;
+
+  function deWordRegex(pattern, flags = 'gi') {
+    return new RegExp(`(^|${NOT_W})(${pattern})(?=$|${NOT_W})`, flags);
+  }
+
+  function replaceDeWord(text, pattern, replacer, flags = 'gi') {
+    const rx = deWordRegex(pattern, flags);
+    return text.replace(rx, (full, before, match) => {
+      const rep = typeof replacer === 'function' ? replacer(match, before) : replacer;
+      return before + rep;
+    });
+  }
+
+  function matchCase(source, replacement) {
+    if (!source) return replacement;
+    if (source === source.toUpperCase() && source.length > 1) {
+      return replacement.toUpperCase();
+    }
+    if (source[0] === source[0].toUpperCase()) {
+      return replacement.charAt(0).toUpperCase() + replacement.slice(1);
+    }
+    return replacement;
+  }
+
+  // Häufige deutsche Rechtschreib-, Tipp- und Grammatikkorrekturen (umlaut-sicher!)
+  const SPELLING_PAIRS = [
+    ['gramatik', 'Grammatik'],
+    ['grammatikfehler', 'Grammatikfehler'],
+    ['zeichensetzug', 'Zeichensetzung'],
+    ['zeihensetzung', 'Zeichensetzung'],
+    ['rechtschreibug', 'Rechtschreibung'],
+    ['standart', 'Standard'],
+    ['im vorraus', 'im Voraus'],
+    ['vorraus', 'Voraus'],
+    ['vorraussichtlich', 'voraussichtlich'],
+    ['vorraussetzung', 'Voraussetzung'],
+    ['garnicht', 'gar nicht'],
+    ['aufjedenfall', 'auf jeden Fall'],
+    ['auf jedenfall', 'auf jeden Fall'],
+    ['aufkeinenfall', 'auf keinen Fall'],
+    ['zum beispiel', 'zum Beispiel'],
+    ['vielendank', 'vielen Dank'],
+    ['herzlichendank', 'herzlichen Dank'],
+    ['vielen dank', 'vielen Dank'],
+    ['herzlichen dank', 'herzlichen Dank'],
+    ['bischen', 'bisschen'],
+    ['vieleicht', 'vielleicht'],
+    ['viellecht', 'vielleicht'],
+    ['warscheinlich', 'wahrscheinlich'],
+    ['wahrscheindlich', 'wahrscheinlich'],
+    ['eigendlich', 'eigentlich'],
+    ['eigentich', 'eigentlich'],
+    ['natuerlich', 'natürlich'],
+    ['naechste', 'nächste'],
+    ['naechsten', 'nächsten'],
+    ['naechster', 'nächster'],
+    ['rueckmeldung', 'Rückmeldung'],
+    ['rueckfrage', 'Rückfrage'],
+    ['rueckfragen', 'Rückfragen'],
+    ['gruesse', 'Grüße'],
+    ['gruss', 'Gruß'],
+    ['spass', 'Spaß'],
+    ['strase', 'Straße'],
+    ['strasse', 'Straße'],
+    ['gros', 'groß'],
+    ['gross', 'groß'],
+    ['grosse', 'große'],
+    ['grossen', 'großen'],
+    ['grosser', 'großer'],
+    ['grosses', 'großes'],
+    ['weiss', 'weiß'],
+    ['weisst', 'weißt'],
+    ['heisst', 'heißt'],
+    ['schliessen', 'schließen'],
+    ['muessen', 'müssen'],
+    ['koennen', 'können'],
+    ['koennte', 'könnte'],
+    ['koennten', 'könnten'],
+    ['koenntest', 'könntest'],
+    ['moechte', 'möchte'],
+    ['moechten', 'möchten'],
+    ['moechtest', 'möchtest'],
+    ['wuerde', 'würde'],
+    ['wuerden', 'würden'],
+    ['wuerdest', 'würdest'],
+    ['haette', 'hätte'],
+    ['haetten', 'hätten'],
+    ['haettest', 'hättest'],
+    ['fuer', 'für'],
+    ['ueber', 'über'],
+    ['puenktlich', 'pünktlich'],
+    ['entschuldigng', 'Entschuldigung'],
+    ['entschuldigug', 'Entschuldigung'],
+    ['interressiere', 'interessiere'],
+    ['interresse', 'Interesse'],
+    ['seperat', 'separat'],
+    ['agressiv', 'aggressiv'],
+    ['packet', 'Paket'],
+    ['reperatur', 'Reparatur'],
+    ['reparieren', 'reparieren'],
+    ['maschiene', 'Maschine'],
+    ['email', 'E-Mail'],
+    ['e-mail', 'E-Mail'],
+    ['e mail', 'E-Mail'],
+    ['e-mails', 'E-Mails'],
+    ['emails', 'E-Mails'],
+    ['whatsapp', 'WhatsApp'],
+    ['imessage', 'iMessage'],
+    ['zur zeit', 'zurzeit'],
+    ['in kürze', 'in Kürze'],
+    ['alles gute', 'alles Gute'],
+    ['alles liebe', 'alles Liebe'],
+    ['gute besserung', 'gute Besserung'],
+    ['schönes wochenende', 'schönes Wochenende'],
+    ['guten tag', 'Guten Tag'],
+    ['guten morgen', 'Guten Morgen'],
+    ['guten abend', 'Guten Abend'],
+    ['mit freundlichen gruessen', 'Mit freundlichen Grüßen'],
+    ['liebe gruesse', 'Liebe Grüße'],
+    ['viele gruesse', 'Viele Grüße'],
+    ['bescheid geben', 'Bescheid geben'],
+    ['bescheid sagen', 'Bescheid sagen'],
+    ['heute abend', 'heute Abend'],
+    ['heute mittag', 'heute Mittag'],
+    ['heute nachmittag', 'heute Nachmittag'],
+    ['heute vormittag', 'heute Vormittag'],
+    ['heute morgen', 'heute Morgen'],
+    ['morgen abend', 'morgen Abend'],
+    ['morgen mittag', 'morgen Mittag'],
+    ['morgen nachmittag', 'morgen Nachmittag'],
+    ['morgen vormittag', 'morgen Vormittag'],
+    ['gestern abend', 'gestern Abend'],
+    ['gestern nachmittag', 'gestern Nachmittag'],
+    ['gestern vormittag', 'gestern Vormittag'],
+    ['ein termin', 'einen Termin'],
+    ['ein vorschlag', 'einen Vorschlag'],
+    ['ein anruf', 'einen Anruf'],
+    ['wegen dem angebot', 'wegen des Angebots'],
+    ['wegen dem termin', 'wegen des Termins'],
+    ['wegen dem projekt', 'wegen des Projekts'],
+    ['wegen dem problem', 'wegen des Problems'],
+    ['wegen dem wetter', 'wegen des Wetters'],
+    ['wegen dem gespräch', 'wegen des Gesprächs'],
+    ['wegen dem treffen', 'wegen des Treffens'],
+    ['wegen dem vertrag', 'wegen des Vertrags'],
+    ['mit ihnen', 'mit Ihnen'],
+    ['bei ihnen', 'bei Ihnen'],
+    ['von ihnen', 'von Ihnen'],
+    ['zu ihnen', 'zu Ihnen'],
+    ['für sie', 'für Sie']
   ];
 
-  // Häufige deutsche Substantive, die beim schnellen Tippen/Diktieren oft kleingeschrieben werden
+  // Häufige deutsche Substantive (Großschreibung)
   const COMMON_NOUNS = [
     'abend', 'abendessen', 'absage', 'adresse', 'angebot', 'angebote', 'anhang', 'anliegen',
     'anmeldung', 'anfrage', 'anruf', 'antwort', 'arbeit', 'arbeitszeit', 'aufgabe', 'aufgaben',
@@ -304,7 +328,7 @@ window.TextEngine = (() => {
     'ziel', 'ziele', 'zimmer', 'zukunft', 'zusammenarbeit', 'zusage', 'zustand', 'zweifel'
   ];
 
-  // Wörter, die am E-Mail-Anfang (nach Anredekomma) kleingeschrieben werden (keine Substantive, kein Sie/Ihr)
+  // Wörter, die am E-Mail-Anfang nach Anredekomma kleingeschrieben werden (DIN 5008 / Duden)
   const LOWERCASE_AFTER_SALUTATION_WORDS = new Set([
     'ich', 'wir', 'es', 'vielen', 'herzlichen', 'besten', 'liebe', 'lieber', 'bitte', 'danke',
     'gerne', 'gern', 'leider', 'heute', 'morgen', 'gestern', 'hiermit', 'anbei', 'bezüglich',
@@ -312,265 +336,264 @@ window.TextEngine = (() => {
     'um', 'bei', 'durch', 'seit', 'während', 'da', 'weil', 'obwohl', 'falls', 'wenn', 'sobald',
     'können', 'könnten', 'kannst', 'könntest', 'haben', 'hätten', 'hast', 'hättest', 'möchte',
     'möchten', 'würde', 'würden', 'darf', 'dürfen', 'soll', 'sollen', 'entschuldigen',
-    'entschuldige', 'entschuldigung', 'kurz', 'erst', 'nochmals', 'nochmal', 'schon', 'auch',
+    'entschuldige', 'kurz', 'erst', 'nochmals', 'nochmal', 'schon', 'auch',
     'wie', 'wann', 'wo', 'was', 'wer', 'gibt', 'passt', 'geht', 'freut', 'lassen', 'lass',
-    'bitte', 'vielleicht', 'wahrscheinlich', 'selbstverständlich', 'natürlich', 'zunächst',
+    'vielleicht', 'wahrscheinlich', 'selbstverständlich', 'natürlich', 'zunächst',
     'abschließend', 'ergänzend', 'weiterhin', 'außerdem', 'darüber', 'dafür', 'dazu'
   ]);
 
-  function matchCase(source, replacement) {
-    if (!source) return replacement;
-    if (source === source.toUpperCase() && source.length > 1) {
-      return replacement.toUpperCase();
-    }
-    if (source[0] === source[0].toUpperCase()) {
-      return replacement.charAt(0).toUpperCase() + replacement.slice(1);
-    }
-    return replacement;
+  // Wörter, die vor einem potenziellen neuen Hauptsatz/Fragesatz NICHT mit Punkt getrennt werden dürfen
+  const NON_SPLIT_PREV_WORDS = new Set([
+    'und', 'oder', 'aber', 'denn', 'weil', 'dass', 'das', 'ob', 'wenn', 'falls', 'obwohl',
+    'da', 'damit', 'bevor', 'nachdem', 'während', 'sobald', 'sodass', 'wie', 'als', 'wo',
+    'wohin', 'woher', 'wann', 'warum', 'weshalb', 'wieso', 'was', 'wer', 'wen', 'wem',
+    'fragen', 'frage', 'wissen', 'weiß', 'sagen', 'sag', 'klären', 'sehen', 'prüfen',
+    'schauen', 'überlegen', 'sorry', 'entschuldigung', 'entschuldige', 'bitte', 'ja', 'nein',
+    'klar', 'super', 'perfekt', 'genau', 'übrigens', 'hallo', 'hey', 'hi', 'nicht', 'nur',
+    'auch', 'noch', 'schon', 'sehr', 'ganz', 'mal', 'eben', 'kurz', 'gerne', 'gern', 'leider'
+  ]);
+
+  /**
+   * Schützt URLs, E-Mails, Daten (07.12.2026 / 7. Dezember), Uhrzeiten (14:30)
+   * und Abkürzungen (z. B., Dr., ca., Nr., ...) vor der Satzzeichen-Segmentierung.
+   */
+  function protectSpecialTokens(text) {
+    const tokens = [];
+    const store = (val) => {
+      const key = `§PROT${tokens.length}§`;
+      tokens.push(val);
+      return key;
+    };
+
+    let out = text;
+
+    // 1. URLs & E-Mail-Adressen
+    out = out.replace(/https?:\/\/[^\s]+/gi, (m) => store(m));
+    out = out.replace(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, (m) => store(m));
+
+    // 2. Numerische Daten (07.12.2026, 7.12.)
+    out = out.replace(/\b\d{1,2}\.\d{1,2}\.(?:\d{2,4})?/g, (m) => store(m));
+
+    // 3. Uhrzeiten (14:30, 9:00)
+    out = out.replace(/\b\d{1,2}:\d{2}\b/g, (m) => store(m));
+
+    // 4. Abkürzungen mit Punkt (korrekte deutsche Groß-/Kleinschreibung: z. B., d. h., u. a., o. Ä., i. d. R.)
+    const abbrMap = {
+      'z.b.': 'z. B.',
+      'd.h.': 'd. h.',
+      'u.a.': 'u. a.',
+      'o.ä.': 'o. Ä.',
+      's.o.': 's. o.',
+      'i.d.r.': 'i. d. R.'
+    };
+    out = out.replace(/(^|[^A-Za-zÄÖÜäöüß])(z\.\s*b\.|d\.\s*h\.|u\.\s*a\.|o\.\s*ä\.|s\.\s*o\.|i\.\s*d\.\s*r\.)(?=$|[^A-Za-zÄÖÜäöüß])/gi, (_, pre, abbr) => {
+      const compact = abbr.toLowerCase().replace(/\s+/g, '');
+      return pre + store(abbrMap[compact] || abbr);
+    });
+
+    out = out.replace(
+      /(^|[^A-Za-zÄÖÜäöüß])(Dr\.|Prof\.|Hr\.|Fr\.|Str\.|Nr\.|Tel\.|ca\.|bzw\.|usw\.|etc\.|evtl\.|inkl\.|exkl\.|zzgl\.|ggf\.|Mio\.|Mrd\.|Std\.|Min\.|Sek\.|Mo\.|Di\.|Mi\.|Do\.|Sa\.|So\.|Jan\.|Feb\.|Apr\.|Aug\.|Sept\.|Okt\.|Nov\.|Dez\.)(?=$|\s)/g,
+      (_, pre, abbr) => pre + store(abbr)
+    );
+
+    // 5. Ordnungszahlen vor Monaten/Substantiven (7. Dezember, 1. Mai, 2. Platz)
+    out = out.replace(
+      /\b(\d{1,2}\.)\s+(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Platz|Mal|Stock|Etage|Halbjahr|Quartal|Woche|Tag|Stunde|Semester|Klasse)\b/gi,
+      (_, num, noun) => `${store(num)} ${noun.charAt(0).toUpperCase() + noun.slice(1).toLowerCase()}`
+    );
+
+    return { text: out, tokens };
+  }
+
+  function restoreSpecialTokens(text, tokens) {
+    return text.replace(/§PROT(\d+)§/g, (_, idx) => tokens[Number(idx)] ?? '');
   }
 
   /**
-   * Intelligente Du <-> Sie Grammatik- & Pronomen-Anpassung
+   * Intelligente Du <-> Sie Grammatik- & Pronomen-Anpassung (umlaut-sicher!)
    */
   function adaptFormality(rawText, formality) {
-    let text = rawText;
+    const prot = protectSpecialTokens(rawText);
+    let text = prot.text;
 
     if (formality === 'sie') {
       const phrasesToSie = [
-        // Frage- und Verb-Pronomen-Stellungen
-        [/\bkannst du\b/gi, 'können Sie'],
-        [/\bkönntest du\b/gi, 'könnten Sie'],
-        [/\bhast du\b/gi, 'haben Sie'],
-        [/\bhättest du\b/gi, 'hätten Sie'],
-        [/\bbist du\b/gi, 'sind Sie'],
-        [/\bwarst du\b/gi, 'waren Sie'],
-        [/\bwärst du\b/gi, 'wären Sie'],
-        [/\bwillst du\b/gi, 'möchten Sie'],
-        [/\bmöchtest du\b/gi, 'möchten Sie'],
-        [/\bwürdest du\b/gi, 'würden Sie'],
-        [/\bsolltest du\b/gi, 'sollten Sie'],
-        [/\bdarfst du\b/gi, 'dürfen Sie'],
-        [/\bmusst du\b/gi, 'müssen Sie'],
-        [/\bwirst du\b/gi, 'werden Sie'],
-        [/\bmacht dir\b/gi, 'macht Ihnen'],
-        [/\bpasst dir\b/gi, 'passt es Ihnen'],
-        [/\bgeht es dir\b/gi, 'geht es Ihnen'],
-        [/\bgeht’s dir\b/gi, 'geht es Ihnen'],
-        [/\bgeht's dir\b/gi, 'geht es Ihnen'],
-        [/\bfreut dich\b/gi, 'freut Sie'],
-        [/\bschaffst du\b/gi, 'schaffen Sie'],
-        [/\bbrauchst du\b/gi, 'benötigen Sie'],
-        [/\bweißt du\b/gi, 'wissen Sie'],
-        [/\bverstehst du\b/gi, 'verstehen Sie'],
-        [/\bkommst du\b/gi, 'kommen Sie'],
-        [/\bgehst du\b/gi, 'gehen Sie'],
-        [/\bsiehst du\b/gi, 'sehen Sie'],
-        [/\bfindest du\b/gi, 'finden Sie'],
-        [/\bdenkst du\b/gi, 'denken Sie'],
-        [/\bmeinst du\b/gi, 'meinen Sie'],
-        [/\barbeitest du\b/gi, 'arbeiten Sie'],
-        // Imperative & feste Wendungen
-        [/\bentschuldige bitte\b/gi, 'entschuldigen Sie bitte'],
-        [/\bentschuldige\b/gi, 'entschuldigen Sie'],
-        [/\bmelde dich\b/gi, 'melden Sie sich'],
-        [/\bmeld dich\b/gi, 'melden Sie sich'],
-        [/\bsag mir\b/gi, 'geben Sie mir'],
-        [/\bgib mir\b/gi, 'geben Sie mir'],
-        [/\bschick mir\b/gi, 'senden Sie mir'],
-        [/\bschicke mir\b/gi, 'senden Sie mir'],
-        [/\bschreib mir\b/gi, 'schreiben Sie mir'],
-        [/\bschreibe mir\b/gi, 'schreiben Sie mir'],
-        [/\bruf mich an\b/gi, 'rufen Sie mich an'],
-        [/\blass uns\b/gi, 'lassen Sie uns'],
-        [/\bnimm dir\b/gi, 'nehmen Sie sich'],
-        [/\bmach dir\b/gi, 'machen Sie sich'],
-        [/\bbleib gesund\b/gi, 'bleiben Sie gesund'],
-        [/\bhab einen\b/gi, 'haben Sie einen'],
-        [/\bhab eine\b/gi, 'haben Sie eine'],
-        [/\bbeachte\b/gi, 'beachten Sie'],
-        // Aussagesätze: du + Verb
-        [/\bdu kannst\b/gi, 'Sie können'],
-        [/\bdu könntest\b/gi, 'Sie könnten'],
-        [/\bdu hast\b/gi, 'Sie haben'],
-        [/\bdu hättest\b/gi, 'Sie hätten'],
-        [/\bdu bist\b/gi, 'Sie sind'],
-        [/\bdu warst\b/gi, 'Sie waren'],
-        [/\bdu wärst\b/gi, 'Sie wären'],
-        [/\bdu willst\b/gi, 'Sie möchten'],
-        [/\bdu möchtest\b/gi, 'Sie möchten'],
-        [/\bdu brauchst\b/gi, 'Sie benötigen'],
-        [/\bdu würdest\b/gi, 'Sie würden'],
-        [/\bdu solltest\b/gi, 'Sie sollten'],
-        [/\bdu darfst\b/gi, 'Sie dürfen'],
-        [/\bdu musst\b/gi, 'Sie müssen'],
-        [/\bdu wirst\b/gi, 'Sie werden'],
-        [/\bdu weißt\b/gi, 'Sie wissen'],
-        [/\bdu findest\b/gi, 'Sie finden'],
-        [/\bdu denkst\b/gi, 'Sie denken'],
-        [/\bdu kommst\b/gi, 'Sie kommen'],
-        [/\bdu gehst\b/gi, 'Sie gehen'],
-        [/\bdu siehst\b/gi, 'Sie sehen'],
-        // Präposition + Pronomen
-        [/\bmit dir\b/gi, 'mit Ihnen'],
-        [/\bfür dich\b/gi, 'für Sie'],
-        [/\bbei dir\b/gi, 'bei Ihnen'],
-        [/\bvon dir\b/gi, 'von Ihnen'],
-        [/\bzu dir\b/gi, 'zu Ihnen'],
-        [/\ban dich\b/gi, 'an Sie']
+        ['passt dir das', 'passt Ihnen das'],
+        ['passt dir es', 'passt es Ihnen'],
+        ['kannst du', 'können Sie'],
+        ['könntest du', 'könnten Sie'],
+        ['hast du', 'haben Sie'],
+        ['hättest du', 'hätten Sie'],
+        ['bist du', 'sind Sie'],
+        ['warst du', 'waren Sie'],
+        ['wärst du', 'wären Sie'],
+        ['willst du', 'möchten Sie'],
+        ['möchtest du', 'möchten Sie'],
+        ['würdest du', 'würden Sie'],
+        ['solltest du', 'sollten Sie'],
+        ['darfst du', 'dürfen Sie'],
+        ['musst du', 'müssen Sie'],
+        ['wirst du', 'werden Sie'],
+        ['macht dir', 'macht Ihnen'],
+        ['passt dir', 'passt es Ihnen'],
+        ['geht es dir', 'geht es Ihnen'],
+        ['geht’s dir', 'geht es Ihnen'],
+        ["geht's dir", 'geht es Ihnen'],
+        ['freut dich', 'freut Sie'],
+        ['schaffst du', 'schaffen Sie'],
+        ['brauchst du', 'benötigen Sie'],
+        ['weißt du', 'wissen Sie'],
+        ['verstehst du', 'verstehen Sie'],
+        ['kommst du', 'kommen Sie'],
+        ['gehst du', 'gehen Sie'],
+        ['siehst du', 'sehen Sie'],
+        ['findest du', 'finden Sie'],
+        ['denkst du', 'denken Sie'],
+        ['meinst du', 'meinen Sie'],
+        ['arbeitest du', 'arbeiten Sie'],
+        ['entschuldige bitte', 'entschuldigen Sie bitte'],
+        ['entschuldige', 'entschuldigen Sie'],
+        ['melde dich', 'melden Sie sich'],
+        ['meld dich', 'melden Sie sich'],
+        ['sag mir', 'geben Sie mir'],
+        ['gib mir', 'geben Sie mir'],
+        ['schick mir', 'senden Sie mir'],
+        ['schicke mir', 'senden Sie mir'],
+        ['schreib mir', 'schreiben Sie mir'],
+        ['schreibe mir', 'schreiben Sie mir'],
+        ['ruf mich an', 'rufen Sie mich an'],
+        ['lass uns', 'lassen Sie uns'],
+        ['nimm dir', 'nehmen Sie sich'],
+        ['mach dir', 'machen Sie sich'],
+        ['bleib gesund', 'bleiben Sie gesund'],
+        ['hab einen', 'haben Sie einen'],
+        ['hab eine', 'haben Sie eine'],
+        ['beachte', 'beachten Sie'],
+        ['du kannst', 'Sie können'],
+        ['du könntest', 'Sie könnten'],
+        ['du hast', 'Sie haben'],
+        ['du hättest', 'Sie hätten'],
+        ['du bist', 'Sie sind'],
+        ['du warst', 'Sie waren'],
+        ['du wärst', 'Sie wären'],
+        ['du willst', 'Sie möchten'],
+        ['du möchtest', 'Sie möchten'],
+        ['du brauchst', 'Sie benötigen'],
+        ['du würdest', 'Sie würden'],
+        ['du solltest', 'Sie sollten'],
+        ['du darfst', 'Sie dürfen'],
+        ['du musst', 'Sie müssen'],
+        ['du wirst', 'Sie werden'],
+        ['du weißt', 'Sie wissen'],
+        ['du findest', 'Sie finden'],
+        ['du denkst', 'Sie denken'],
+        ['du kommst', 'Sie kommen'],
+        ['du gehst', 'Sie gehen'],
+        ['du siehst', 'Sie sehen'],
+        ['mit dir', 'mit Ihnen'],
+        ['für dich', 'für Sie'],
+        ['bei dir', 'bei Ihnen'],
+        ['von dir', 'von Ihnen'],
+        ['zu dir', 'zu Ihnen'],
+        ['an dich', 'an Sie']
       ];
 
-      for (const [rx, rep] of phrasesToSie) {
-        text = text.replace(rx, (m) => {
+      for (const [src, rep] of phrasesToSie) {
+        text = replaceDeWord(text, src, (m) => {
           const firstUpper = m[0] === m[0].toUpperCase();
           return firstUpper ? rep.charAt(0).toUpperCase() + rep.slice(1) : rep;
         });
       }
 
-      // Einzelne Pronomen (Höflichkeitsform im Deutschen immer groß!)
-      text = text
-        .replace(/\bdeinem\b/gi, 'Ihrem')
-        .replace(/\bdeinen\b/gi, 'Ihren')
-        .replace(/\bdeiner\b/gi, 'Ihrer')
-        .replace(/\bdeines\b/gi, 'Ihres')
-        .replace(/\bdeine\b/gi, 'Ihre')
-        .replace(/\bdein\b/gi, 'Ihr')
-        .replace(/\bdir\b/gi, 'Ihnen')
-        .replace(/\bdich\b/gi, 'Sie')
-        .replace(/\bdu\b/gi, 'Sie');
+      const pronounPairs = [
+        ['deinem', 'Ihrem'],
+        ['deinen', 'Ihren'],
+        ['deiner', 'Ihrer'],
+        ['deines', 'Ihres'],
+        ['deine', 'Ihre'],
+        ['dein', 'Ihr'],
+        ['dir', 'Ihnen'],
+        ['dich', 'Sie'],
+        ['du', 'Sie']
+      ];
+      for (const [src, rep] of pronounPairs) {
+        text = replaceDeWord(text, src, rep);
+      }
 
       // Nebensatz-Verben in der 2. Pers. Singular an „Sie“ anpassen (z. B. „dass Sie mir hilfst“ -> „helfen“)
       const clauseVerbPairs = [
-        ['hilfst', 'helfen'],
-        ['schickst', 'schicken'],
-        ['sendest', 'senden'],
-        ['schreibst', 'schreiben'],
-        ['machst', 'machen'],
-        ['kommst', 'kommen'],
-        ['gehst', 'gehen'],
-        ['gibst', 'geben'],
-        ['nimmst', 'nehmen'],
-        ['brauchst', 'benötigen'],
-        ['möchtest', 'möchten'],
-        ['kannst', 'können'],
-        ['könntest', 'könnten'],
-        ['hast', 'haben'],
-        ['hättest', 'hätten'],
-        ['bist', 'sind'],
-        ['wärst', 'wären'],
-        ['wirst', 'werden'],
-        ['würdest', 'würden'],
-        ['weißt', 'wissen'],
-        ['verstehst', 'verstehen'],
-        ['antwortest', 'antworten'],
-        ['meldest', 'melden'],
-        ['erledigst', 'erledigen'],
-        ['prüfst', 'prüfen'],
-        ['schaust', 'schauen'],
-        ['bleibst', 'bleiben'],
-        ['findest', 'finden'],
-        ['denkst', 'denken'],
-        ['meinst', 'meinen'],
-        ['arbeitest', 'arbeiten'],
-        ['schaffst', 'schaffen']
+        ['hilfst', 'helfen'], ['schickst', 'schicken'], ['sendest', 'senden'],
+        ['schreibst', 'schreiben'], ['machst', 'machen'], ['kommst', 'kommen'],
+        ['gehst', 'gehen'], ['gibst', 'geben'], ['nimmst', 'nehmen'],
+        ['brauchst', 'benötigen'], ['möchtest', 'möchten'], ['kannst', 'können'],
+        ['könntest', 'könnten'], ['hast', 'haben'], ['hättest', 'hätten'],
+        ['bist', 'sind'], ['wärst', 'wären'], ['wirst', 'werden'],
+        ['würdest', 'würden'], ['weißt', 'wissen'], ['verstehst', 'verstehen'],
+        ['antwortest', 'antworten'], ['meldest', 'melden'], ['erledigst', 'erledigen'],
+        ['prüfst', 'prüfen'], ['schaust', 'schauen'], ['bleibst', 'bleiben'],
+        ['findest', 'finden'], ['denkst', 'denken'], ['meinst', 'meinen'],
+        ['arbeitest', 'arbeiten'], ['schaffst', 'schaffen']
       ];
       for (const [duVerb, sieVerb] of clauseVerbPairs) {
-        const rx = new RegExp(`(\\bSie\\b[^,.!?\\n]{1,70}?)\\b${duVerb}\\b`, 'g');
+        const rx = new RegExp(`((?:^|${NOT_W})Sie(?=$|${NOT_W})[^,.!?\\n]{1,75}?${NOT_W})${duVerb}(?=$|${NOT_W})`, 'g');
         text = text.replace(rx, `$1${sieVerb}`);
       }
     } else {
       const phrasesToDu = [
-        [/\bkönnen Sie\b/g, 'kannst du'],
-        [/\bKönnen Sie\b/g, 'Kannst du'],
-        [/\bkönnten Sie\b/g, 'könntest du'],
-        [/\bKönnten Sie\b/g, 'Könntest du'],
-        [/\bhaben Sie\b/g, 'hast du'],
-        [/\bHaben Sie\b/g, 'Hast du'],
-        [/\bhätten Sie\b/g, 'hättest du'],
-        [/\bHätten Sie\b/g, 'Hättest du'],
-        [/\bsind Sie\b/g, 'bist du'],
-        [/\bSind Sie\b/g, 'Bist du'],
-        [/\bwaren Sie\b/g, 'warst du'],
-        [/\bWaren Sie\b/g, 'Warst du'],
-        [/\bwären Sie\b/g, 'wärst du'],
-        [/\bWären Sie\b/g, 'Wärst du'],
-        [/\bmöchten Sie\b/g, 'möchtest du'],
-        [/\bMöchten Sie\b/g, 'Möchtest du'],
-        [/\bwürden Sie\b/g, 'würdest du'],
-        [/\bWürden Sie\b/g, 'Würdest du'],
-        [/\bsollten Sie\b/g, 'solltest du'],
-        [/\bSollten Sie\b/g, 'Solltest du'],
-        [/\bdürfen Sie\b/g, 'darfst du'],
-        [/\bDürfen Sie\b/g, 'Darfst du'],
-        [/\bmüssen Sie\b/g, 'musst du'],
-        [/\bMüssen Sie\b/g, 'Musst du'],
-        [/\bwerden Sie\b/g, 'wirst du'],
-        [/\bWerden Sie\b/g, 'Wirst du'],
-        [/\bbenötigen Sie\b/g, 'brauchst du'],
-        [/\bBenötigen Sie\b/g, 'Brauchst du'],
-        [/\bwissen Sie\b/g, 'weißt du'],
-        [/\bWissen Sie\b/g, 'Weißt du'],
-        [/\bpasst es Ihnen\b/g, 'passt es dir'],
-        [/\bPasst es Ihnen\b/g, 'Passt es dir'],
-        [/\bgeht es Ihnen\b/g, 'geht es dir'],
-        [/\bGeht es Ihnen\b/g, 'Geht es dir'],
-        [/\bentschuldigen Sie bitte\b/g, 'entschuldige bitte'],
-        [/\bEntschuldigen Sie bitte\b/g, 'Entschuldige bitte'],
-        [/\bentschuldigen Sie\b/g, 'entschuldige'],
-        [/\bEntschuldigen Sie\b/g, 'Entschuldige'],
-        [/\bmelden Sie sich\b/g, 'melde dich'],
-        [/\bMelden Sie sich\b/g, 'Melde dich'],
-        [/\bgeben Sie mir\b/g, 'gib mir'],
-        [/\bGeben Sie mir\b/g, 'Gib mir'],
-        [/\bsenden Sie mir\b/g, 'schick mir'],
-        [/\bSenden Sie mir\b/g, 'Schick mir'],
-        [/\bschreiben Sie mir\b/g, 'schreib mir'],
-        [/\bSchreiben Sie mir\b/g, 'Schreib mir'],
-        [/\brufen Sie mich an\b/g, 'ruf mich an'],
-        [/\bRufen Sie mich an\b/g, 'Ruf mich an'],
-        [/\blassen Sie uns\b/g, 'lass uns'],
-        [/\bLassen Sie uns\b/g, 'Lass uns'],
-        [/\bnehmen Sie sich\b/g, 'nimm dir'],
-        [/\bNehmen Sie sich\b/g, 'Nimm dir'],
-        [/\bmachen Sie sich\b/g, 'mach dir'],
-        [/\bMachen Sie sich\b/g, 'Mach dir'],
-        [/\bbleiben Sie gesund\b/g, 'bleib gesund'],
-        [/\bBleiben Sie gesund\b/g, 'Bleib gesund'],
-        [/\bSie können\b/g, 'du kannst'],
-        [/\bSie könnten\b/g, 'du könntest'],
-        [/\bSie haben\b/g, 'du hast'],
-        [/\bSie hätten\b/g, 'du hättest'],
-        [/\bSie sind\b/g, 'du bist'],
-        [/\bSie waren\b/g, 'du warst'],
-        [/\bSie möchten\b/g, 'du möchtest'],
-        [/\bSie benötigen\b/g, 'du brauchst'],
-        [/\bSie würden\b/g, 'du würdest'],
-        [/\bSie sollten\b/g, 'du solltest'],
-        [/\bSie dürfen\b/g, 'du darfst'],
-        [/\bSie müssen\b/g, 'du musst'],
-        [/\bSie werden\b/g, 'du wirst'],
-        [/\bmit Ihnen\b/g, 'mit dir'],
-        [/\bfür Sie\b/g, 'für dich'],
-        [/\bbei Ihnen\b/g, 'bei dir'],
-        [/\bvon Ihnen\b/g, 'von dir'],
-        [/\bzu Ihnen\b/g, 'zu dir'],
-        [/\ban Sie\b/g, 'an dich']
+        ['können Sie', 'kannst du'], ['Können Sie', 'Kannst du'],
+        ['könnten Sie', 'könntest du'], ['Könnten Sie', 'Könntest du'],
+        ['haben Sie', 'hast du'], ['Haben Sie', 'Hast du'],
+        ['hätten Sie', 'hättest du'], ['Hätten Sie', 'Hättest du'],
+        ['sind Sie', 'bist du'], ['Sind Sie', 'Bist du'],
+        ['waren Sie', 'warst du'], ['Waren Sie', 'Warst du'],
+        ['wären Sie', 'wärst du'], ['Wären Sie', 'Wärst du'],
+        ['möchten Sie', 'möchtest du'], ['Möchten Sie', 'Möchtest du'],
+        ['würden Sie', 'würdest du'], ['Würden Sie', 'Würdest du'],
+        ['sollten Sie', 'solltest du'], ['Sollten Sie', 'Solltest du'],
+        ['dürfen Sie', 'darfst du'], ['Dürfen Sie', 'Darfst du'],
+        ['müssen Sie', 'musst du'], ['Müssen Sie', 'Musst du'],
+        ['werden Sie', 'wirst du'], ['Werden Sie', 'Wirst du'],
+        ['benötigen Sie', 'brauchst du'], ['Benötigen Sie', 'Brauchst du'],
+        ['wissen Sie', 'weißt du'], ['Wissen Sie', 'Weißt du'],
+        ['passt es Ihnen', 'passt es dir'], ['Passt es Ihnen', 'Passt es dir'],
+        ['geht es Ihnen', 'geht es dir'], ['Geht es Ihnen', 'Geht es dir'],
+        ['entschuldigen Sie bitte', 'entschuldige bitte'], ['Entschuldigen Sie bitte', 'Entschuldige bitte'],
+        ['entschuldigen Sie', 'entschuldige'], ['Entschuldigen Sie', 'Entschuldige'],
+        ['melden Sie sich', 'melde dich'], ['Melden Sie sich', 'Melde dich'],
+        ['geben Sie mir', 'gib mir'], ['Geben Sie mir', 'Gib mir'],
+        ['senden Sie mir', 'schick mir'], ['Senden Sie mir', 'Schick mir'],
+        ['schreiben Sie mir', 'schreib mir'], ['Schreiben Sie mir', 'Schreib mir'],
+        ['rufen Sie mich an', 'ruf mich an'], ['Rufen Sie mich an', 'Ruf mich an'],
+        ['lassen Sie uns', 'lass uns'], ['Lassen Sie uns', 'Lass uns'],
+        ['nehmen Sie sich', 'nimm dir'], ['Nehmen Sie sich', 'Nimm dir'],
+        ['machen Sie sich', 'mach dir'], ['Machen Sie sich', 'Mach dir'],
+        ['bleiben Sie gesund', 'bleib gesund'], ['Bleiben Sie gesund', 'Bleib gesund'],
+        ['Sie können', 'du kannst'], ['Sie könnten', 'du könntest'],
+        ['Sie haben', 'du hast'], ['Sie hätten', 'du hättest'],
+        ['Sie sind', 'du bist'], ['Sie waren', 'du warst'],
+        ['Sie möchten', 'du möchtest'], ['Sie benötigen', 'du brauchst'],
+        ['Sie würden', 'du würdest'], ['Sie sollten', 'du solltest'],
+        ['Sie dürfen', 'du darfst'], ['Sie müssen', 'du musst'],
+        ['Sie werden', 'du wirst'],
+        ['mit Ihnen', 'mit dir'], ['für Sie', 'für dich'],
+        ['bei Ihnen', 'bei dir'], ['von Ihnen', 'von dir'],
+        ['zu Ihnen', 'zu dir'], ['an Sie', 'an dich']
       ];
 
-      for (const [rx, rep] of phrasesToDu) {
-        text = text.replace(rx, rep);
+      for (const [src, rep] of phrasesToDu) {
+        text = replaceDeWord(text, src, rep, 'g');
       }
 
-      text = text
-        .replace(/\bIhrem\b/g, 'deinem')
-        .replace(/\bIhren\b/g, 'deinen')
-        .replace(/\bIhrer\b/g, 'deiner')
-        .replace(/\bIhres\b/g, 'deines')
-        .replace(/\bIhre\b/g, 'deine')
-        .replace(/\bIhr\b/g, 'dein')
-        .replace(/\bIhnen\b/g, 'dir');
+      const pronounToDu = [
+        ['Ihrem', 'deinem'], ['Ihren', 'deinen'], ['Ihrer', 'deiner'],
+        ['Ihres', 'deines'], ['Ihre', 'deine'], ['Ihr', 'dein'], ['Ihnen', 'dir']
+      ];
+      for (const [src, rep] of pronounToDu) {
+        text = replaceDeWord(text, src, rep, 'g');
+      }
     }
 
-    return text;
+    return restoreSpecialTokens(text, prot.tokens);
   }
 
   /**
@@ -580,69 +603,77 @@ window.TextEngine = (() => {
     let text = inputText;
     let count = 0;
 
-    const spokenRules = [
-      [/\s*\bneuer absatz\b\s*/gi, '\n\n'],
-      [/\s*\b(?:neue zeile|zeilenumbruch)\b\s*/gi, '\n'],
-      [/\s*\b(?:punkt punkt punkt|auslassungspunkte)\b/gi, ' …'],
-      [/\s*\bfragezeichen\b/gi, '?'],
-      [/\s*\bausrufezeichen\b/gi, '!'],
-      [/\s*\bdoppelpunkt\b/gi, ':'],
-      [/\s*\b(?:semikolon|strichpunkt)\b/gi, ';'],
-      [/\s*\bkomma\b/gi, ','],
-      // „Punkt“ nur als gesprochenes Satzzeichen, nicht nach Artikeln („der Punkt“, „ein Punkt“, „den Punkt“)
-      [/(?<!\b(?:der|die|das|den|dem|des|ein|eine|einen|einem|dieser|diesen|diesem|wichtiger|wichtigen|guter|guten|nächsten|letzten|ersten|zweiten)\s)\s*\bpunkt\b(?=\s|$)/gi, '.']
-    ];
-
-    for (const [rx, rep] of spokenRules) {
+    const run = (rx, rep) => {
       const next = text.replace(rx, rep);
       if (next !== text) {
         count += 1;
         text = next;
       }
-    }
+    };
+
+    run(/\s*(?:^|[^A-Za-zÄÖÜäöüß])neuer absatz(?=$|[^A-Za-zÄÖÜäöüß])\s*/gi, '\n\n');
+    run(/\s*(?:^|[^A-Za-zÄÖÜäöüß])(?:neue zeile|zeilenumbruch)(?=$|[^A-Za-zÄÖÜäöüß])\s*/gi, '\n');
+    run(/\s*(?:^|[^A-Za-zÄÖÜäöüß])(?:punkt punkt punkt|auslassungspunkte)(?=$|[^A-Za-zÄÖÜäöüß])/gi, ' …');
+    run(/\s*(?:^|[^A-Za-zÄÖÜäöüß])fragezeichen(?=$|[^A-Za-zÄÖÜäöüß])/gi, '?');
+    run(/\s*(?:^|[^A-Za-zÄÖÜäöüß])ausrufezeichen(?=$|[^A-Za-zÄÖÜäöüß])/gi, '!');
+    run(/\s*(?:^|[^A-Za-zÄÖÜäöüß])doppelpunkt(?=$|[^A-Za-zÄÖÜäöüß])/gi, ':');
+    run(/\s*(?:^|[^A-Za-zÄÖÜäöüß])(?:semikolon|strichpunkt)(?=$|[^A-Za-zÄÖÜäöüß])/gi, ';');
+    run(/\s*(?:^|[^A-Za-zÄÖÜäöüß])komma(?=$|[^A-Za-zÄÖÜäöüß])/gi, ',');
+
+    // „Punkt“ nur als Satzzeichen (nicht „der Punkt“, „ein Punkt“, „den Punkt“, „auf den Punkt“)
+    const articleBeforePoint = new Set([
+      'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem',
+      'dieser', 'diesen', 'diesem', 'wichtiger', 'wichtigen', 'guter', 'guten',
+      'nächsten', 'letzten', 'ersten', 'zweiten', 'dritten', 'auf'
+    ]);
+    run(/([A-Za-zÄÖÜäöüß0-9]+)\s+punkt(?=\s|$)/gi, (full, prev) => {
+      if (articleBeforePoint.has(prev.toLowerCase())) return full;
+      return `${prev}.`;
+    });
 
     return { text, count };
   }
 
   /**
-   * Bestimmt das passende Satzschlusszeichen (. ? ! …) für einen deutschen Satz
+   * Bestimmt das passende Satzschlusszeichen (. ? ! …) für einen einzelnen deutschen Satz
    */
   function classifySentenceEnding(sentence, tones = []) {
     const trimmed = sentence.trim();
     if (!trimmed) return '.';
-
-    // Bereits mit Auslassungspunkten versehen
     if (/…$/.test(trimmed)) return '';
 
-    const isStrictlyFormal = tones.includes('formell') && !tones.includes('freundlich') && !tones.includes('locker');
+    const isStrictlyFormal =
+      tones.includes('formell') && !tones.includes('freundlich') && !tones.includes('locker');
 
-    // 1. Direkte Frage erkennen (keine indirekte Frage wie „Ich wollte fragen, wann …“)
+    // Indirekte Fragen (z. B. „Ich wollte fragen, wann …“, „Ich weiß nicht, ob …“) -> Punkt!
     const startsWithIndirectLead =
       /^(ich|wir|er|sie|es|man)\s+(wollte|möchte|würde|frage|fragen|weiß|wüsste|schauen|prüfen|klären|sehen)\b/i.test(
         trimmed
       );
 
-    const isDirectQuestionStart =
-      /^(wann|wie|wo|wohin|woher|warum|weshalb|wieso|wer|wen|wem|was|welche|welcher|welches|wozu|worüber|womit|kannst|können|könntest|könnten|hast|haben|hättest|hätten|bist|sind|warst|waren|wärst|wären|passt|gehst|geht|würdest|würden|möchtest|möchten|willst|wollen|soll|sollen|darf|dürfen|musst|müssen|brauchst|benötigen|gibt es|ist es|kommst|kommen|schaffst|schaffen|weißt|wissen|kennst|kennen|findest|finden|meinst|meinen|denkst|denken|nimmst|nehmen|bringst|bringen|fährst|fahren|bleibst|bleiben)\b/i.test(
-        trimmed
-      );
+    // Direkter Frageanfang (W-Wort oder Verb am Satzanfang)
+    const isDirectQuestionStart = new RegExp(
+      `^(wann|wie|wo|wohin|woher|warum|weshalb|wieso|wer|wen|wem|was|welche|welcher|welches|wozu|worüber|womit|kannst|können|könntest|könnten|hast|haben|hättest|hätten|bist|sind|warst|waren|wärst|wären|passt|gehst|geht|würdest|würden|möchtest|möchten|willst|wollen|soll|sollen|darf|dürfen|musst|müssen|brauchst|benötigen|gibt es|ist es|kommst|kommen|schaffst|schaffen|weißt|wissen|kennst|kennen|findest|finden|meinst|meinen|denkst|denken|nimmst|nehmen|bringst|bringen|fährst|fahren|bleibst|bleiben)(?=$|${NOT_W})`,
+      'i'
+    ).test(trimmed);
 
+    // Frage-Anhängsel am Satzende („..., oder?“, „..., nicht wahr?“, „..., bitte?“)
     const hasQuestionTag = /,?\s*(oder|nicht wahr|stimmt’s|stimmt's|gell|ne)\s*$/i.test(trimmed);
 
     if ((!startsWithIndirectLead && isDirectQuestionStart) || hasQuestionTag) {
       return '?';
     }
 
-    // 2. Klare Ausrufe, Glückwünsche & herzliche Wünsche -> „!“ (außer bei streng formeller Tonalität)
+    // Klare Ausrufe, Glückwünsche & herzliche Wünsche -> „!“
     const isShortExclamationWord =
       /^(großartig|wunderbar|perfekt|super|klasse|fantastisch|toll)(?:\s+\S+){0,2}$/i.test(trimmed);
 
     const isExclamation =
       isShortExclamationWord ||
-      /^(alles gute|alles liebe|herzlichen glückwunsch|herzliche glückwünsche|glückwunsch|gratuliere|frohe weihnachten|frohe ostern|frohes neues jahr|guten rutsch|schönes wochenende|schönen urlaub|gute besserung|viel erfolg|viel spaß|viel glück|danke dir|vielen dank|herzlichen dank|tausend dank)\b/i.test(
+      /^(alles gute|alles liebe|herzlichen glückwunsch|herzliche glückwünsche|glückwunsch|gratuliere|frohe weihnachten|frohe ostern|frohes neues jahr|guten rutsch|schönes wochenende|schönen urlaub|gute besserung|viel erfolg|viel spaß|viel glück|danke dir|vielen dank|herzlichen dank|tausend dank)(?=$|[^A-Za-zÄÖÜäöüß])/i.test(
         trimmed
       ) ||
-      /\b(zum geburtstag|gute besserung|schönes wochenende|viel erfolg|viel spaß|freue mich riesig|freue mich sehr darauf)\b/i.test(
+      /(?:^|[^A-Za-zÄÖÜäöüß])(zum geburtstag|gute besserung|schönes wochenende|viel erfolg|viel spaß|freue mich riesig|freue mich sehr darauf)(?=$|[^A-Za-zÄÖÜäöüß])/i.test(
         trimmed
       );
 
@@ -654,13 +685,23 @@ window.TextEngine = (() => {
   }
 
   /**
-   * Deutsche Rechtschreib-, Grammatik- und Zeichensetzungsprüfung (Duden-orientiert)
-   * Setzt fehlende , . ! ? : … automatisch ein und bereinigt falsche Zeichensetzung.
+   * Komplett überarbeitete, Safari-/iOS-sichere deutsche Rechtschreib-,
+   * Grammatik- und Zeichensetzungsprüfung (Duden-konform).
    * Gibt { text, corrections } zurück.
    */
   function proofreadGerman(inputText, tones = []) {
-    let text = inputText;
+    if (!inputText || !inputText.trim()) return { text: '', corrections: 0 };
+
     let corrections = 0;
+
+    // 1. Gesprochene Diktat-Satzzeichen zuerst umwandeln
+    const spoken = convertSpokenPunctuation(inputText);
+    let text = spoken.text;
+    corrections += spoken.count;
+
+    // 2. Spezielle Tokens (URLs, E-Mails, Daten, Uhrzeiten, Abkürzungen) schützen
+    const protectedData = protectSpecialTokens(text);
+    text = protectedData.text;
 
     const applyRule = (regex, replacement) => {
       const next = text.replace(regex, replacement);
@@ -670,88 +711,167 @@ window.TextEngine = (() => {
       }
     };
 
-    // 0. Gesprochene Satzzeichen aus dem Diktat umwandeln
-    const spoken = convertSpokenPunctuation(text);
-    text = spoken.text;
-    corrections += spoken.count;
-
-    // 1. Auslassungspunkte (.., ..., ....) nach Duden normalisieren -> „…“
-    //    (Keine doppelten Punkte „..“; vor „…“ steht nach ganzem Wort ein Leerzeichen)
-    applyRule(/([A-Za-zÄÖÜäöüß0-9])\.{2,}/g, '$1 …');
+    // 3. Auslassungspunkte & Zeichen-Hygiene
+    applyRule(/([A-Za-zÄÖÜäöüß0-9§])\.{2,}/g, '$1 …');
     applyRule(/\s*…+\s*\.?/g, ' … ');
     applyRule(/^ … /g, '… ');
-
-    // 2. Leerzeichen- & Zeichensetzungs-Grundregeln
     applyRule(/[ \t]+/g, ' ');
     applyRule(/\s+([,.!?;:])/g, '$1');
-    // Genau ein Leerzeichen nach Satzzeichen vor Buchstaben (Uhrzeiten wie 15:30 & Daten wie 7.12. bleiben erhalten)
     applyRule(/([,.!?;:…])(?=[A-Za-zÄÖÜäöüß])/g, '$1 ');
     applyRule(/,{2,}/g, ',');
     applyRule(/!{2,}/g, '!');
     applyRule(/\?{2,}/g, '?');
     applyRule(/\n{3,}/g, '\n\n');
 
-    // 3. Häufige Rechtschreib- & Grammatikregeln
-    for (const [rx, rep] of SPELLING_RULES) {
-      applyRule(rx, (match) => {
-        if (typeof rep === 'string' && rep.includes('$')) {
-          return match.replace(rx, rep);
-        }
-        if (/^[A-ZÄÖÜ]/.test(rep)) {
-          return rep;
-        }
-        return matchCase(match, rep);
+    // 4. Versehentliche doppelte Wörter entfernen (z. B. „gramatik Gramatik“ -> „gramatik“, außer „die die“, „der der“, „das das“?)
+    applyRule(
+      new RegExp(`(^|${NOT_W})([${W_CHAR}]{2,})\\s+\\2(?=$|${NOT_W})`, 'gi'),
+      (full, pre, word) => {
+        const lower = word.toLowerCase();
+        if (lower === 'die' || lower === 'der' || lower === 'sie') return full;
+        return pre + word;
+      }
+    );
+
+    // 5. Rechtschreib- & feste Grammatik-Paare (umlaut-sicher!)
+    for (const [src, rep] of SPELLING_PAIRS) {
+      const next = replaceDeWord(text, src, (m) => {
+        if (/^[A-ZÄÖÜ]/.test(rep)) return rep;
+        return matchCase(m, rep);
       });
+      if (next !== text) {
+        corrections += 1;
+        text = next;
+      }
     }
 
-    // 4. Doppelpunkt bei typischen Ankündigungen (+ Großschreibung des folgenden Satzanfangs)
+    // „seid“ -> „seit“ vor Zeitangaben
     applyRule(
-      /(^|\n)(wichtig|dringend|hinweis|achtung|zur info|zur information|betreff|ps)\s+([a-zäöüßA-ZÄÖÜ0-9])/gi,
+      deWordRegex(
+        'seid\\s+(?:gestern|heute|letzter|letztem|einem|einer|zwei|drei|vier|fünf|vielen|einigen|langem|kurzem|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember|wochen|tagen|monaten|jahren)'
+      ),
+      (_, pre, match) => pre + match.replace(/^seid/i, (w) => matchCase(w, 'seit'))
+    );
+
+    // Komparativ „wie“ -> „als“
+    applyRule(
+      deWordRegex('(besser|schneller|größer|kleiner|mehr|weniger|früher|später|länger|kürzer|wichtiger)\\s+wie'),
+      (_, pre, match) => pre + match.replace(/\swie$/i, ' als')
+    );
+
+    // „ich/wir sende/schicke/... ihnen“ -> „Ihnen“
+    applyRule(
+      deWordRegex('(ich|wir)\\s+(sende|schicke|gebe|schreibe|danke|wünsche|gratuliere|teile|antworte|helfe)\\s+ihnen'),
+      (_, pre, match) => pre + match.replace(/\sihnen$/i, ' Ihnen')
+    );
+
+    // „bisschen“ ohne vorangehendes „ein/einem/eines“ -> „ein bisschen“
+    applyRule(
+      new RegExp(`(^|${NOT_W})([${W_CHAR}]+)\\s+bisschen(?=$|${NOT_W})`, 'gi'),
+      (full, pre, prev) => {
+        if (/^(ein|einem|eines|kein|keinem)$/i.test(prev)) return full;
+        return `${pre}${prev} ein bisschen`;
+      }
+    );
+
+    // „weil“ + Hauptsatzstellung -> korrektes „denn“
+    applyRule(
+      deWordRegex(
+        'weil\\s+(ich|du|er|sie|es|wir|ihr|Sie)\\s+(bin|bist|ist|sind|habe|hast|hat|haben|kann|kannst|können|muss|musst|müssen|möchte|möchtest|möchten|will|willst|wollen|werde|wirst|wird|werden|komme|kommst|kommt|kommen|brauche|brauchst|braucht|brauchen|warte|wartest|warten|gehe|gehst|gehen|mache|machst|machen|suche|suchst|suchen)'
+      ),
+      (_, pre, match) => pre + match.replace(/^weil/i, (w) => matchCase(w, 'denn'))
+    );
+
+    // 6. Doppelpunkt bei typischen Ankündigungen (+ Großschreibung danach)
+    applyRule(
+      /(^|\n)(wichtig|dringend|hinweis|achtung|zur info|zur information|betreff|ps)\s+([A-Za-zÄÖÜäöüß0-9])/gi,
       (_, start, label, nextChar) =>
         `${start}${label.charAt(0).toUpperCase() + label.slice(1)}: ${nextChar.toUpperCase()}`
     );
 
-    // 5. das -> dass nach typischen Auslösern (+ Komma!)
+    // 7. Falschen Punkt vor Nebensatz-Konjunktionen reparieren (z. B. „können. weil“ -> „können, weil“)
     applyRule(
-      /\b(hoffe|denke|glaube|meine|finde|weiß|wusste|merke|sehe|höre|freue mich|ärgere mich|bedauere|schade|gut|schön|toll|super|wichtig|klar|sicher|möglich|wahrscheinlich|vielen Dank(?:\s+im Voraus|\s+dafür|\s+nochmals)?|herzlichen Dank(?:\s+im Voraus|\s+dafür)?|tut mir leid|wünsche dir|wünsche Ihnen|sagte|schrieb|erwähnte|bitte beachte|bitte beachten Sie),?\s+das\s+(ich|du|er|sie|es|wir|ihr|Sie|man|alles|alle|nichts|kein|keine|mein|dein|Ihr|unser|der|die|das|ein|eine|heute|morgen|es)\b/gi,
-      '$1, dass $2'
+      new RegExp(
+        `([${W_CHAR}0-9§])\\.\\s+(dass|weil|obwohl|obgleich|damit|sodass|bevor|nachdem|während|sobald|falls|weshalb|weswegen|wobei|aber|sondern|denn)(?=$|${NOT_W})`,
+        'gi'
+      ),
+      (_, prev, conj) => `${prev}, ${conj.toLowerCase()}`
     );
 
-    // 6. Automatische Satzgrenzen im Fließtext (wenn Sätze ohne Punkt/Fragezeichen aneinanderhängen)
-    // 6a. Direkter Frageanfang mitten im Text ohne Konjunktion/Komma -> vorherigen Satz mit „.“ abschließen
+    // 8. „das“ -> „, dass“ nach typischen Auslösern (Verben des Denkens, Hoffens, Sagens, Dankens)
     applyRule(
-      /(?<![,.!?:;\n])\b(?!und\b|oder\b|aber\b|denn\b|weil\b|dass\b|ob\b|wenn\b|falls\b|obwohl\b|wie\b|wann\b|wo\b|wohin\b|warum\b|weshalb\b|was\b|wer\b|fragen\b|wissen\b|sagen\b|klären\b|sehen\b|prüfen\b|überlegen\b)([A-Za-zÄÖÜäöüß0-9]{2,})\s+(kannst du|können Sie|könntest du|könnten Sie|hast du|haben Sie|hättest du|hätten Sie|bist du|sind Sie|passt dir|passt es|passt das|geht es|würdest du|würden Sie|möchtest du|möchten Sie|sollen wir|wollen wir|wie geht es|wann passt|wann können|wann kannst|wann treffen|wo treffen)\b/gi,
-      (_, prevWord, qStart) => `${prevWord}. ${qStart.charAt(0).toUpperCase() + qStart.slice(1)}`
+      new RegExp(
+        `(^|${NOT_W})(hoffe|denke|glaube|meine|finde|weiß|wusste|merke|sehe|höre|sagen|sagte|schreiben|schrieb|erwähnte|freue mich|ärgere mich|bedauere|schade|gut|schön|toll|super|wichtig|klar|sicher|möglich|wahrscheinlich|vielen Dank(?:\\s+im Voraus|\\s+dafür|\\s+nochmals)?|herzlichen Dank(?:\\s+im Voraus|\\s+dafür)?|tut mir leid|wünsche dir|wünsche Ihnen|bitte beachte|bitte beachten Sie|das Problem|der Grund|die Nachricht),?\\s+das\\s+(ich|du|er|sie|es|wir|ihr|Sie|man|alles|alle|nichts|kein|keine|mein|meine|dein|deine|Ihr|Ihre|unser|unsere|sein|seine|ihr|ihre|der|die|das|ein|eine|heute|morgen)(?=$|${NOT_W})`,
+        'gi'
+      ),
+      (_, pre, lead, subj) => `${pre}${lead}, dass ${subj}`
     );
 
-    // 6b. Komma vor eigenständiger direkter Frage -> durch Punkt ersetzen
+    // 9. Automatische Satzgrenzen im Fließtext (ohne Lookbehinds!)
+    // 9a. Direkter Frageanfang mitten im Text -> vorherigen Satz mit „.“ beenden
     applyRule(
-      /,\s+(kannst du|können Sie|könntest du|könnten Sie|hast du|haben Sie|hättest du|hätten Sie|bist du|sind Sie|passt dir|passt es|passt das|würdest du|würden Sie|möchtest du|möchten Sie|sollen wir|wollen wir|wie geht es|wann passt|wann können|wann kannst|wie lange|wie spät)\b/gi,
+      new RegExp(
+        `(^|\\s)([${W_CHAR}0-9§]{2,})\\s+(kannst du|können Sie|könntest du|könnten Sie|hast du|haben Sie|hättest du|hätten Sie|bist du|sind Sie|passt dir|passt es|passt das|passt Ihnen|geht es|würdest du|würden Sie|möchtest du|möchten Sie|sollen wir|wollen wir|wie geht es|wann passt|wann können|wann kannst|wann treffen|wo treffen)(?=$|${NOT_W})`,
+        'gi'
+      ),
+      (full, pre, prevWord, qStart) => {
+        if (NON_SPLIT_PREV_WORDS.has(prevWord.toLowerCase())) return full;
+        return `${pre}${prevWord}. ${qStart.charAt(0).toUpperCase() + qStart.slice(1)}`;
+      }
+    );
+
+    // 9b. Komma vor eigenständiger direkter Frage -> durch Punkt ersetzen
+    applyRule(
+      new RegExp(
+        `,\\s+(kannst du|können Sie|könntest du|könnten Sie|hast du|haben Sie|hättest du|hätten Sie|bist du|sind Sie|passt dir|passt es|passt das|passt Ihnen|würdest du|würden Sie|möchtest du|möchten Sie|sollen wir|wollen wir|wie geht es|wann passt|wann können|wann kannst|wie lange|wie spät)(?=$|${NOT_W})`,
+        'gi'
+      ),
       (_, qStart) => `. ${qStart.charAt(0).toUpperCase() + qStart.slice(1)}`
     );
 
-    // 6c. Neuer Hauptsatz mitten im Fließtext ohne Satzzeichen (typisch beim Diktieren!)
+    // 9c. Neuer Hauptsatz mitten im Fließtext ohne Satzzeichen (inkl. Zeitadverb + Verb-Inversion)
     applyRule(
-      /(?<![,.!?:;\n])\b(?!und\b|oder\b|aber\b|denn\b|weil\b|dass\b|wenn\b|ob\b|da\b|damit\b|obwohl\b|bevor\b|nachdem\b|während\b|sobald\b|falls\b|sodass\b|wie\b|als\b|wo\b|wann\b|warum\b|was\b|wer\b|sorry\b|entschuldigung\b|bitte\b|ja\b|nein\b|klar\b|super\b|perfekt\b|genau\b|übrigens\b|hallo\b|hey\b|hi\b)([A-Za-zÄÖÜäöüß0-9]{2,})\s+(ich habe|ich bin|ich kann|ich könnte|ich möchte|ich will|ich werde|ich brauche|ich würde|ich freue mich|ich hoffe|ich melde mich|ich schaffe|ich komme|ich schicke|ich sende|ich wünsche|wir haben|wir können|wir müssen|wir sollten|wir brauchen|es wäre|es tut mir leid|das wäre|das passt|das hat|vielen Dank|herzlichen Dank|alles Gute|bitte gib|bitte geben Sie|bitte sag|bitte sagen Sie|bitte schick|bitte senden Sie|bitte melde|bitte melden Sie|über eine Rückmeldung|für Rückfragen)\b/gi,
-      (_, prevWord, nextStart) => `${prevWord}. ${nextStart.charAt(0).toUpperCase() + nextStart.slice(1)}`
+      new RegExp(
+        `(^|\\s)([${W_CHAR}0-9§]{2,})\\s+(ich habe|ich bin|ich kann|ich könnte|ich möchte|ich will|ich werde|ich brauche|ich würde|ich freue mich|ich hoffe|ich melde mich|ich schaffe|ich komme|ich schicke|ich sende|ich wünsche|ich wollte|wir haben|wir können|wir müssen|wir sollten|wir brauchen|wir sehen uns|wir treffen uns|es wäre|es tut mir leid|das wäre|das passt|das hat|vielen Dank|herzlichen Dank|danke dir|danke Ihnen|alles Gute|bitte gib|bitte geben Sie|bitte sag|bitte sagen Sie|bitte schick|bitte senden Sie|bitte melde|bitte melden Sie|über eine Rückmeldung|für Rückfragen|(?:seit gestern|seit heute|seit letzter Woche|heute Nachmittag|morgen früh|nächste Woche)\\s+(?:warte|bin|habe|komme|melde|schicke|sende|kann|muss|möchte|würde|gehen|treffen|haben)\\s+(?:ich|wir))(?=$|${NOT_W})`,
+        'gi'
+      ),
+      (full, pre, prevWord, nextStart) => {
+        if (NON_SPLIT_PREV_WORDS.has(prevWord.toLowerCase())) return full;
+        return `${pre}${prevWord}. ${nextStart.charAt(0).toUpperCase() + nextStart.slice(1)}`;
+      }
     );
 
-    // 7. Kommasetzung (Duden)
-    // 7a. Einleitende Wörter & Interjektionen am Satzanfang
+    // 10. Deutsche Kommasetzung (Duden)
+    // 10a. Vorangestellte Nebensätze („Wenn du Zeit hast, können wir …“, „Falls es klappt, melde ich mich …“)
+    applyRule(
+      new RegExp(
+        `(^|[.!?\\n]\\s*)(wenn|falls|weil|da|obwohl|sobald|nachdem|bevor|während)\\s+([^,.!?\\n]{3,65}?)\\s+(kannst du|können Sie|können wir|kann ich|könnte ich|komme ich|kommen wir|melde ich|melden wir|melde dich|melden Sie|schicke ich|sende ich|schreibe ich|gebe ich|gib mir|geben Sie|sag mir|sagen Sie|lass uns|lassen Sie|wäre es|würde ich|würden wir|ist es|sind wir|bin ich|haben wir|habe ich|müssen wir|muss ich|möchte ich|freue ich|passt es|klappt es|gehen wir|treffen wir|sehen wir|starten wir|machen wir)(?=$|${NOT_W})`,
+        'gi'
+      ),
+      (_, start, conj, subClause, mainVerb) => `${start}${conj} ${subClause}, ${mainVerb}`
+    );
+
+    // 10b. Einleitende Wörter & Interjektionen am Satzanfang
     applyRule(
       /(^|[.!?\n]\s*)(ja|nein|klar|na klar|super|perfekt|genau|übrigens|ach ja|sorry|entschuldigung|entschuldige bitte|entschuldigen Sie bitte|entschuldige|entschuldigen Sie)\s+(?=[A-Za-zÄÖÜäöüß])/gi,
       '$1$2, '
     );
 
-    // 7b. Indirekte Fragen (fragen/wissen/sagen/prüfen + wann/ob/wie/wo/warum)
+    // 10c. Indirekte Fragen („fragen, wann/ob/wie/wo“, „wissen, ob/wann …“)
     applyRule(
-      /\b(fragen|frage|wissen|weiß|sagen|sag|schauen|prüfen|klären|sehen|überlegen|verstehen|mitteilen|erfahren)\s+(ob|wann|wie|wo|wohin|warum|weshalb|wieso|wer|was|welche|welcher|welches)\b/gi,
-      '$1, $2'
+      new RegExp(
+        `(^|${NOT_W})(fragen|frage|wissen|weiß|sagen|sag|schauen|prüfen|klären|sehen|überlegen|verstehen|mitteilen|erfahren)\\s+(ob|wann|wie|wo|wohin|warum|weshalb|wieso|wer|was|welche|welcher|welches)(?=$|${NOT_W})`,
+        'gi'
+      ),
+      '$1$2, $3'
     );
 
-    // 7c. Nebensatz-Konjunktionen im Satzinneren
+    // 10d. Nachgestellte Nebensatz-Konjunktionen im Satzinneren
     applyRule(
-      /([A-Za-zÄÖÜäöüß0-9])\s+(dass|weil|obwohl|obgleich|damit|sodass|so dass|bevor|nachdem|während|sobald|falls|weshalb|weswegen|wobei|wohingegen)\b/gi,
+      new RegExp(
+        `([${W_CHAR}0-9§])\\s+(dass|weil|obwohl|obgleich|damit|sodass|so dass|bevor|nachdem|während|sobald|falls|weshalb|weswegen|wobei|wohingegen)(?=$|${NOT_W})`,
+        'gi'
+      ),
       (_, prev, conj) => {
         const cleanConj = conj.toLowerCase() === 'so dass' ? 'sodass' : conj.toLowerCase();
         return `${prev}, ${cleanConj}`;
@@ -760,115 +880,107 @@ window.TextEngine = (() => {
 
     // „da“ als Begründung vor Personalpronomen
     applyRule(
-      /([A-Za-zÄÖÜäöüß0-9])\s+(da)\s+(ich|du|er|sie|es|wir|ihr|Sie|man)\b/gi,
+      new RegExp(`([${W_CHAR}0-9§])\\s+(da)\\s+(ich|du|er|sie|es|wir|ihr|Sie|man)(?=$|${NOT_W})`, 'gi'),
       '$1, $2 $3'
     );
 
     // Entgegensetzende & begründende Konjunktionen
     applyRule(
-      /([A-Za-zÄÖÜäöüß0-9])\s+(aber|sondern|jedoch|allerdings|denn)\b/gi,
+      new RegExp(`([${W_CHAR}0-9§])\\s+(aber|sondern|jedoch|allerdings|denn)(?=$|${NOT_W})`, 'gi'),
       '$1, $2'
     );
 
-    // „wenn“ / „ob“ nach Verben/Nomen (nicht nach und/oder/als/wie)
+    // „wenn“ / „ob“ im Satzinneren nach Nomen/Verb (nicht nach und/oder/als/wie/auch)
     applyRule(
-      /\b(?!und\b|oder\b|als\b|wie\b|auch\b|selbst\b|nur\b|noch\b)([A-Za-zÄÖÜäöüß]{3,})\s+(wenn|ob)\s+(ich|du|er|sie|es|wir|ihr|Sie|man|das|dies|hier|dort|alles)\b/gi,
+      new RegExp(
+        `(^|\\s)([${W_CHAR}]{3,})\\s+(wenn|ob)\\s+(ich|du|er|sie|es|wir|ihr|Sie|man|das|dies|hier|dort|alles)(?=$|${NOT_W})`,
+        'gi'
+      ),
+      (full, pre, prevWord, conj, nextWord) => {
+        if (/^(und|oder|als|wie|auch|selbst|nur|noch|aber)$/i.test(prevWord)) return full;
+        return `${pre}${prevWord}, ${conj} ${nextWord}`;
+      }
+    );
+
+    // Erweiterter Infinitiv („um … zu …“, „ohne … zu …“, „anstatt … zu …“, „statt … zu …“, inkl. trennbarer Verben)
+    applyRule(
+      new RegExp(
+        `([${W_CHAR}0-9§])\\s+(um|ohne|anstatt|statt)\\s+([^,.!?;\\n]{2,65}?(?:(?:^|${NOT_W})zu\\s+[a-zäöüß]{3,}|[a-zäöüß]{2,}zu[a-zäöüß]{3,}))`,
+        'gi'
+      ),
       '$1, $2 $3'
     );
 
-    // Erweiterter Infinitiv mit „um ... zu“, „ohne ... zu“, „anstatt ... zu“, „statt ... zu“
-    // (inkl. trennbarer Verben wie „abzuschließen“, „mitzuteilen“, „weiterzugeben“)
+    // Frage-Anhängsel & nachgestelltes „bitte“ am Satzende („..., oder?“, „..., bitte?“)
     applyRule(
-      /([A-Za-zÄÖÜäöüß0-9])\s+(um|ohne|anstatt|statt)\s+([^,.!?;\n]{2,65}?(?:\bzu\s+[a-zäöüß]{3,}|[a-zäöüß]{2,}zu[a-zäöüß]{3,}))/gi,
-      '$1, $2 $3'
+      new RegExp(`([${W_CHAR}0-9§])\\s+(oder|nicht wahr|stimmt’s|stimmt's|bitte)\\s*([?!.]*)\\s*(?=$|\\n)`, 'gi'),
+      (full, prev, tag, endPunct) => {
+        if (tag.toLowerCase() === 'bitte' && /^(und|ja|nein)$/i.test(prev)) return full;
+        return `${prev}, ${tag}${endPunct}`;
+      }
     );
 
-    // Komma vor Frage-Anhängsel am Satzende („..., oder?“ / „..., nicht wahr?“)
+    // Relativsätze („alles, was“, „nichts, was“, „etwas, das“, „welche/denen/deren/dessen“)
+    applyRule(deWordRegex('(alles|etwas|nichts)\\s+(was|das)'), (_, pre, match) => {
+      const parts = match.split(/\s+/);
+      return `${pre}${parts[0]}, ${parts[1]}`;
+    });
     applyRule(
-      /([A-Za-zÄÖÜäöüß0-9])\s+(oder|nicht wahr|stimmt’s|stimmt's)\s*([?!.]*)\s*(?=$|\n)/gi,
-      '$1, $2$3'
-    );
-
-    // Eindeutige Relativsätze („alles, was“, „nichts, was“, „etwas, das“, „welche/welcher/welches/denen/deren/dessen“)
-    applyRule(/\b(alles|etwas|nichts)\s+(was|das)\b/gi, '$1, $2');
-    applyRule(
-      /([A-Za-zÄÖÜäöüß0-9])\s+(welcher|welche|welches|welchen|welchem|denen|deren|dessen)\b/gi,
+      new RegExp(`([${W_CHAR}0-9§])\\s+(welcher|welche|welches|welchen|welchem|denen|deren|dessen)(?=$|${NOT_W})`, 'gi'),
       '$1, $2'
     );
 
-    // Datumsangaben mit Wochentag: „Montag, den 7. Dezember“ / „Montag, 7. Dezember“
+    // Datumsangaben mit Wochentag („Montag, 7. Dezember“ / „Montag, den 7. Dezember“)
     applyRule(
-      /\b(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\s+(den\s+\d{1,2}\.|\d{1,2}\.)/gi,
-      '$1, $2'
+      new RegExp(`(^|${NOT_W})(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)\\s+(den\\s+(?:§PROT\\d+§|\\d{1,2}\\.)|§PROT\\d+§|\\d{1,2}\\.)`, 'gi'),
+      '$1$2, $3'
     );
 
-    // 8. Substantive automatisch großschreiben (mit Schutz gegen Verben wie „ich wünsche“, „kurz fragen“)
-    const nounRegex = new RegExp(`\\b(${COMMON_NOUNS.join('|')})\\b`, 'gi');
-    applyRule(nounRegex, (m, word, offset, full) => {
-      const lower = m.toLowerCase();
-      const before = full.slice(Math.max(0, offset - 22), offset).toLowerCase();
+    // 11. Substantive automatisch großschreiben (umlaut-sicher + Verb-Schutz!)
+    const nounSet = new Set(COMMON_NOUNS);
+    const ambiguousVerbNouns = new Set([
+      'fragen', 'frage', 'wünsche', 'grüße', 'liebe', 'sorge', 'suche', 'stelle',
+      'essen', 'treffen', 'leben', 'wissen'
+    ]);
+
+    const nounScanRegex = new RegExp(`(^|${NOT_W})([${W_CHAR}]{3,})(?=$|${NOT_W})`, 'g');
+    applyRule(nounScanRegex, (full, pre, word, offset) => {
+      const lower = word.toLowerCase();
+      if (!nounSet.has(lower)) return full;
+
+      const before = text.slice(Math.max(0, offset - 24), offset + pre.length).toLowerCase();
 
       if (lower === 'morgen') {
-        if (/\b(heute|guten|am|den|einem|einen)\s+$/.test(before)) {
-          return 'Morgen';
-        }
-        return m;
+        return /(?:^|[^a-zäöüß])(heute|guten|am|den|einem|einen)\s+$/.test(before) ? pre + 'Morgen' : full;
       }
       if (lower === 'bitte') {
-        if (/\b(eine|die|meine|deine|ihre|diese|kurze)\s+$/.test(before)) {
-          return 'Bitte';
-        }
-        return m;
+        return /(?:^|[^a-zäöüß])(eine|die|meine|deine|ihre|diese|kurze)\s+$/.test(before) ? pre + 'Bitte' : full;
       }
       if (lower === 'recht') {
-        if (/\b(das|ein|mein|dein|ihr)\s+$/.test(before)) {
-          return 'Recht';
-        }
-        return m;
+        return /(?:^|[^a-zäöüß])(das|ein|mein|dein|ihr)\s+$/.test(before) ? pre + 'Recht' : full;
       }
       if (lower === 'dank') {
-        if (/\b(vielen|herzlichen|besten|großen|tausend|der|ein)\s+$/.test(before)) {
-          return 'Dank';
-        }
-        return m;
+        return /(?:^|[^a-zäöüß])(vielen|herzlichen|besten|großen|tausend|der|ein)\s+$/.test(before) ? pre + 'Dank' : full;
       }
-      // Wörter, die sowohl Substantiv als auch Verb sein können -> nur nach Artikel/Zahlwort/Adjektiv groß!
-      if (
-        lower === 'fragen' ||
-        lower === 'frage' ||
-        lower === 'wünsche' ||
-        lower === 'grüße' ||
-        lower === 'liebe' ||
-        lower === 'sorge' ||
-        lower === 'suche' ||
-        lower === 'stelle' ||
-        lower === 'essen' ||
-        lower === 'treffen' ||
-        lower === 'leben' ||
-        lower === 'wissen'
-      ) {
-        if (
-          /\b(der|die|das|den|dem|des|ein|eine|einen|einem|einer|mein|meine|dein|deine|ihr|ihre|unser|unsere|kein|keine|viele|alle|einige|zwei|drei|kurze|gute|beste|liebe|herzliche|freundliche|zum|zur|beim|auf der|nach dem|vor dem|bei)\s+$/.test(
-            before
-          )
-        ) {
-          return lower.charAt(0).toUpperCase() + lower.slice(1);
-        }
-        return m;
+      if (ambiguousVerbNouns.has(lower)) {
+        const hasArticle = /(?:^|[^a-zäöüß])(der|die|das|den|dem|des|ein|eine|einen|einem|einer|mein|meine|dein|deine|ihr|ihre|unser|unsere|kein|keine|viele|alle|einige|zwei|drei|kurze|gute|beste|liebe|herzliche|freundliche|zum|zur|beim|auf der|nach dem|vor dem|bei)\s+$/.test(
+          before
+        );
+        return hasArticle ? pre + lower.charAt(0).toUpperCase() + lower.slice(1) : full;
       }
-      const capitalized = lower.charAt(0).toUpperCase() + lower.slice(1);
-      return m === capitalized ? m : capitalized;
+
+      const cap = lower.charAt(0).toUpperCase() + lower.slice(1);
+      return word === cap ? full : pre + cap;
     });
 
     // Substantiv-Endungen (-ung, -heit, -keit, -schaft, -tion, -tät, -ment, -nis) nach Artikeln/Präpositionen
     applyRule(
-      /\b(der|die|das|den|dem|des|ein|eine|einen|einem|einer|mein|meine|dein|deine|Ihr|Ihre|unser|unsere|kein|keine|diese|dieser|dieses|zur|zum|mit|für|bei|nach|vor|über)\s+([a-zäöüß]{3,}(?:ung|ungen|heit|heiten|keit|keiten|schaft|schaften|tion|tionen|tät|täten|ment|mente|nis|nisse))\b/g,
-      (_, art, noun) => `${art} ${noun.charAt(0).toUpperCase() + noun.slice(1)}`
+      new RegExp(
+        `(^|${NOT_W})(der|die|das|den|dem|des|ein|eine|einen|einem|einer|mein|meine|dein|deine|Ihr|Ihre|unser|unsere|kein|keine|diese|dieser|dieses|zur|zum|mit|für|bei|nach|vor|über)\\s+([a-zäöüß]{3,}(?:ung|ungen|heit|heiten|keit|keiten|schaft|schaften|tion|tionen|tät|täten|ment|mente|nis|nisse))(?=$|${NOT_W})`,
+        'g'
+      ),
+      (_, pre, art, noun) => `${pre}${art} ${noun.charAt(0).toUpperCase() + noun.slice(1)}`
     );
-
-    // Spezielle Schreibweisen fixieren
-    applyRule(/\bE-mail\b/g, 'E-Mail');
-    applyRule(/\bE-mails\b/g, 'E-Mails');
 
     // Doppelte/fehlerhafte Zeichenkombinationen bereinigen
     applyRule(/,\s*,/g, ',');
@@ -877,15 +989,14 @@ window.TextEngine = (() => {
     applyRule(/\s+([,.!?;:])/g, '$1');
     applyRule(/[ \t]+/g, ' ');
 
-    // 9. Satz-für-Satz-Prüfung: Großschreibung am Satzanfang & passendes Satzschlusszeichen (. ? ! …)
+    // 12. Satz-für-Satz-Abschluss: Satzanfang groß & passendes Satzschlusszeichen (. ? ! …)
     const paragraphs = text.split('\n');
     const processedParagraphs = paragraphs.map((para) => {
       const trimmedPara = para.trim();
       if (!trimmedPara) return '';
 
-      // In einzelne Sätze anhand bestehender Endzeichen (. ! ? …) aufteilen
-      const tokens = trimmedPara.match(/[^.!?…]+(?:[.!?…]+|$)/g) || [trimmedPara];
-      const rebuilt = tokens.map((rawSeg) => {
+      const segments = trimmedPara.match(/[^.!?…]+(?:[.!?…]+|$)/g) || [trimmedPara];
+      const rebuilt = segments.map((rawSeg) => {
         const seg = rawSeg.trim();
         if (!seg) return '';
 
@@ -893,8 +1004,11 @@ window.TextEngine = (() => {
         let bodyPart = endingMatch ? seg.slice(0, -endingMatch[1].length).trim() : seg;
         let existingEnd = endingMatch ? endingMatch[1] : '';
 
-        // Erstes Wort am Satzanfang großschreiben
+        // Erstes Zeichen am Satzanfang großschreiben
         bodyPart = bodyPart.replace(/^([a-zäöüß])/, (ch) => ch.toUpperCase());
+
+        // Auch nach Doppelpunkt vor vollständigem Satz (mind. 2 Wörter) großschreiben
+        bodyPart = bodyPart.replace(/:\s+([a-zäöüß])([a-zäöüß]+\s+[a-zäöüß]+)/, (_, first, rest) => `: ${first.toUpperCase()}${rest}`);
 
         if (!existingEnd) {
           const suggested = classifySentenceEnding(bodyPart, tones);
@@ -903,7 +1017,6 @@ window.TextEngine = (() => {
             corrections += 1;
           }
         } else if (existingEnd === '.') {
-          // Prüfen, ob ein fälschlicher Punkt am Ende einer direkten Frage oder eines Ausrufs steht
           const suggested = classifySentenceEnding(bodyPart, tones);
           if (suggested === '?' || suggested === '!') {
             existingEnd = suggested;
@@ -914,7 +1027,7 @@ window.TextEngine = (() => {
           corrections += 1;
         }
 
-        if (existingEnd === '…' && /[A-Za-zÄÖÜäöüß0-9]$/.test(bodyPart)) {
+        if (existingEnd === '…' && /[A-Za-zÄÖÜäöüß0-9§]$/.test(bodyPart)) {
           return `${bodyPart} …`;
         }
         return `${bodyPart}${existingEnd}`;
@@ -925,12 +1038,14 @@ window.TextEngine = (() => {
 
     text = processedParagraphs.join('\n').trim();
 
+    // 13. Geschützte Tokens (URLs, E-Mails, Daten, Uhrzeiten, Abkürzungen) wiederherstellen
+    text = restoreSpecialTokens(text, protectedData.tokens);
+
     return { text, corrections };
   }
 
   /**
    * Korrekte deutsche Anrede nach Duden & DIN 5008
-   * (inkl. Komma bei „Guten Tag, Herr Müller,“ vs. kein Komma bei „Sehr geehrter Herr Müller,“)
    */
   function buildSalutation({ mode, formality, salutation, recipientName, tones, variant = 0 }) {
     const name = (recipientName || '').trim();
@@ -1006,27 +1121,24 @@ window.TextEngine = (() => {
     text = adaptFormality(text, formality);
     let corrections = text !== beforeAdapt ? 1 : 0;
 
-    // Stilistische Anpassungen je nach Tonalität
     const has = (t) => tones.includes(t);
     if (has('formell') || (has('professionell') && !has('locker'))) {
-      text = text
-        .replace(/\bsorry\b/gi, () => (formality === 'sie' ? 'Entschuldigen Sie bitte' : 'Entschuldige bitte'))
-        .replace(/\bhi\b/gi, (m) => matchCase(m, 'hallo'))
-        .replace(/\bhey\b/gi, (m) => matchCase(m, 'hallo'))
-        .replace(/\bvoll\b/gi, (m) => matchCase(m, 'sehr'))
-        .replace(/\bmega\b/gi, (m) => matchCase(m, 'sehr'))
-        .replace(/\bcool\b/gi, (m) => matchCase(m, 'erfreulich'))
-        .replace(/\bok\b/gi, 'in Ordnung');
+      text = replaceDeWord(text, 'sorry', () => (formality === 'sie' ? 'Entschuldigen Sie bitte' : 'Entschuldige bitte'));
+      text = replaceDeWord(text, 'hi', (m) => matchCase(m, 'hallo'));
+      text = replaceDeWord(text, 'hey', (m) => matchCase(m, 'hallo'));
+      text = replaceDeWord(text, 'voll', (m) => matchCase(m, 'sehr'));
+      text = replaceDeWord(text, 'mega', (m) => matchCase(m, 'sehr'));
+      text = replaceDeWord(text, 'cool', (m) => matchCase(m, 'erfreulich'));
+      text = replaceDeWord(text, 'ok', 'in Ordnung');
     } else if (has('locker')) {
-      text = text
-        .replace(/\bbezüglich\b/gi, (m) => matchCase(m, 'wegen'))
-        .replace(/\bzukommen lassen\b/gi, 'schicken');
+      text = replaceDeWord(text, 'bezüglich', (m) => matchCase(m, 'wegen'));
+      text = replaceDeWord(text, 'zukommen lassen', 'schicken');
     }
 
     if (has('kurz')) {
-      text = text
-        .replace(/\b(eigentlich|sozusagen|halt eben|irgendwie|im Grunde genommen)\s+/gi, '')
-        .replace(/\s{2,}/g, ' ');
+      text = replaceDeWord(text, '(?:eigentlich|sozusagen|halt eben|irgendwie|im Grunde genommen)', '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
     }
 
     if (autoProofread) {
@@ -1034,10 +1146,9 @@ window.TextEngine = (() => {
       text = checked.text;
       corrections += checked.corrections;
     } else {
-      // Minimale Grundformatierung
       text = text.replace(/[ \t]+/g, ' ').trim();
       text = text.replace(/(^\s*|[.!?]\s+|\n\s*)([a-zäöüß])/g, (_, prefix, ch) => prefix + ch.toUpperCase());
-      if (!/[.!?]$/.test(text)) text += '.';
+      if (!/[.!?…]$/.test(text)) text += '.';
     }
 
     return { text, corrections };
@@ -1048,8 +1159,7 @@ window.TextEngine = (() => {
    */
   function formatFirstWordAfterComma(paragraph) {
     if (!paragraph) return paragraph;
-    return paragraph.replace(/^([A-ZÄÖÜ][a-zäöüß]+)\b/, (word) => {
-      // Höflichkeitspronomen bleiben immer groß
+    return paragraph.replace(/^([A-ZÄÖÜ][a-zäöüß]+)(?=$|[^A-Za-zÄÖÜäöüß])/, (word) => {
       if (/^(Sie|Ihnen|Ihr|Ihre|Ihrem|Ihren|Ihrer|Ihres)$/.test(word)) {
         return word;
       }
@@ -1294,16 +1404,16 @@ window.TextEngine = (() => {
 
     if (!clean) return `${prefix}Kurze Nachricht`;
 
-    if (/\b(termin|treffen|meeting|gespräch)\b/i.test(clean)) return `${prefix}Terminvorschlag & Abstimmung`;
-    if (/\b(danke|dankeschön|vielen dank)\b/i.test(clean)) return `${prefix}Herzlichen Dank`;
-    if (/\b(geburtstag|glückwunsch|gratuliere)\b/i.test(clean)) return 'Alles Gute zum Geburtstag!';
-    if (/\b(verschieben|absage|verspät|leider nicht)\b/i.test(clean)) return `${prefix}Kurze Terminänderung`;
-    if (/\b(angebot|anfrage|konditionen|preis)\b/i.test(clean)) return `${prefix}Anfrage zu Ihrem Angebot`;
-    if (/\b(unterlagen|anhang|dokument|freigabe)\b/i.test(clean)) return `${prefix}Unterlagen & kurze Rückmeldung`;
-    if (/\b(frage|rückfrage)\b/i.test(clean)) return `${prefix}Kurze Rückfrage`;
+    if (/(?:^|[^A-Za-zÄÖÜäöüß])(termin|treffen|meeting|gespräch)(?=$|[^A-Za-zÄÖÜäöüß])/i.test(clean)) return `${prefix}Terminvorschlag & Abstimmung`;
+    if (/(?:^|[^A-Za-zÄÖÜäöüß])(danke|dankeschön|vielen dank)(?=$|[^A-Za-zÄÖÜäöüß])/i.test(clean)) return `${prefix}Herzlichen Dank`;
+    if (/(?:^|[^A-Za-zÄÖÜäöüß])(geburtstag|glückwunsch|gratuliere)(?=$|[^A-Za-zÄÖÜäöüß])/i.test(clean)) return 'Alles Gute zum Geburtstag!';
+    if (/(?:^|[^A-Za-zÄÖÜäöüß])(verschieben|absage|verspät|leider nicht|krank)(?=$|[^A-Za-zÄÖÜäöüß])/i.test(clean)) return `${prefix}Kurze Terminänderung`;
+    if (/(?:^|[^A-Za-zÄÖÜäöüß])(angebot|anfrage|konditionen|preis)(?=$|[^A-Za-zÄÖÜäöüß])/i.test(clean)) return `${prefix}Anfrage zu Ihrem Angebot`;
+    if (/(?:^|[^A-Za-zÄÖÜäöüß])(unterlagen|anhang|dokument|freigabe)(?=$|[^A-Za-zÄÖÜäöüß])/i.test(clean)) return `${prefix}Unterlagen & kurze Rückmeldung`;
+    if (/(?:^|[^A-Za-zÄÖÜäöüß])(frage|rückfrage)(?=$|[^A-Za-zÄÖÜäöüß])/i.test(clean)) return `${prefix}Kurze Rückfrage`;
 
-    const checked = proofreadGerman(clean).text;
-    const words = checked.replace(/[^\wäöüÄÖÜß\s-]/g, '').split(/\s+/).filter(Boolean).slice(0, 5);
+    const checked = proofreadGerman(clean, tones).text;
+    const words = checked.replace(/[^A-Za-zÄÖÜäöüß0-9\s-]/g, '').split(/\s+/).filter(Boolean).slice(0, 5);
     if (words.length > 0) {
       const snippet = words.join(' ');
       return `${prefix}${snippet.charAt(0).toUpperCase() + snippet.slice(1)}`;
@@ -1398,7 +1508,6 @@ window.TextEngine = (() => {
       if (finalSignOff) parts.push(finalSignOff);
       assembled = parts.join('\n\n');
     } else {
-      // Korrekte deutsche E-Mail-Struktur nach Duden / DIN 5008
       const paragraphs = [finalGreeting];
       if (opening) {
         paragraphs.push(formatFirstWordAfterComma(opening));
@@ -1437,7 +1546,7 @@ window.TextEngine = (() => {
     const prompt = [
       'Du bist ein erstklassiger deutschsprachiger Schreibassistent im Stil von Apple Writing Tools.',
       `Erstelle genau eine fertig formulierte ${options.mode === 'email' ? 'E-Mail' : 'Kurznachricht (iMessage/Chat)'} auf Deutsch.`,
-      'WICHTIG: Achte zwingend auf fehlerfreie deutsche Rechtschreibung (aktueller Duden), einwandfreie Grammatik, korrekte Groß- und Kleinschreibung sowie exakte Zeichensetzung (Kommasetzung bei Nebensätzen, Infinitivgruppen, Anreden; nach Anredekomma in E-Mails Kleinschreibung des ersten Wortes sofern kein Substantiv/Sie; kein Komma nach der Grußformel).',
+      'WICHTIG: Achte zwingend auf fehlerfreie deutsche Rechtschreibung (aktueller Duden), einwandfreie Grammatik, korrekte Groß- und Kleinschreibung sowie exakte Zeichensetzung (Kommasetzung bei Nebensätzen, vorangestellten Nebensätzen, Infinitivgruppen, Anreden; nach Anredekomma in E-Mails Kleinschreibung des ersten Wortes sofern kein Substantiv/Sie; kein Komma nach der Grußformel).',
       `Anredeform: ${options.formality === 'sie' ? 'Sie (förmlich, Pronomen Sie/Ihr/Ihnen groß)' : 'Du (persönlich, Pronomen du/dir/dein im Satzinneren klein)'}.`,
       `Empfänger-Anrede: ${salutationMap[options.salutation] || 'Herr'}${options.recipientName ? ' ' + options.recipientName : ''}.`,
       options.senderName ? `Absendername: ${options.senderName}.` : 'Kein Absendername vorgegeben.',
