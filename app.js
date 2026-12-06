@@ -17,6 +17,7 @@
     customSubject: '',
     rawText: '',
     tones: ['freundlich'],
+    targetLanguage: 'de',
     includeEmojis: false,
     autoProofread: true,
     variant: 0,
@@ -80,14 +81,18 @@
     toneGrid: $('tone-grid'),
     toneCountBadge: $('tone-count-badge'),
 
-    // Reiter 4: Optionen
+    // Reiter 4: Übersetzen / Sprache
+    languageGrid: $('language-grid'),
+    languageActiveBadge: $('language-active-badge'),
+
+    // Reiter 5: Optionen
     checkboxProofread: $('checkbox-proofread'),
     proofreadBadge: $('proofread-badge'),
     checkboxEmojis: $('checkbox-emojis'),
     emojiPreviewStrip: $('emoji-preview-strip'),
     aiEngineBadge: $('ai-engine-badge'),
 
-    // Reiter 5: Vorlagen & Entwürfe
+    // Reiter 6: Vorlagen & Entwürfe
     templatesList: $('templates-list'),
     draftsList: $('drafts-list'),
     draftCount: $('draft-count'),
@@ -106,6 +111,8 @@
     // Vorschau (Fokus Text)
     aiStatusPill: $('ai-status-pill'),
     aiStatusText: $('ai-status-text'),
+    previewLangPill: $('preview-lang-pill'),
+    previewLangLabel: $('preview-lang-label'),
     previewSubjectRow: $('preview-subject-row'),
     mailPreviewSubject: $('mail-preview-subject'),
     outputText: $('output-text'),
@@ -148,6 +155,7 @@
     loadPreferences();
     loadDrafts();
     renderToneChips();
+    renderLanguageGrid();
     renderTemplates();
     renderDrafts();
     bindMenuBar();
@@ -297,7 +305,7 @@
       }
     });
 
-    ['modus', 'anrede', 'tonalitaet', 'optionen', 'vorlagen'].forEach((name) => {
+    ['modus', 'anrede', 'tonalitaet', 'sprache', 'optionen', 'vorlagen'].forEach((name) => {
       const panel = $(`drawer-panel-${name}`);
       if (panel) {
         panel.hidden = name !== tabName;
@@ -431,6 +439,43 @@
     renderToneChips();
     syncAllUI();
     scheduleAutoRewrite(350);
+  }
+
+  function renderLanguageGrid() {
+    if (!el.languageGrid) return;
+    el.languageGrid.innerHTML = '';
+    window.TextEngine.LANGUAGES.forEach((lang) => {
+      const active = state.targetLanguage === lang.code;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `lang-tile${active ? ' active' : ''}`;
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', String(active));
+      btn.innerHTML = `
+        <span class="lang-flag" aria-hidden="true">${lang.flag}</span>
+        <span class="lang-copy">
+          <strong>${lang.label}</strong>
+          <span>${lang.native}</span>
+        </span>
+      `;
+      btn.addEventListener('click', () => setTargetLanguage(lang.code));
+      el.languageGrid.appendChild(btn);
+    });
+  }
+
+  function setTargetLanguage(langCode) {
+    state.targetLanguage = langCode || 'de';
+    renderLanguageGrid();
+    syncAllUI();
+    scheduleAutoRewrite(220);
+    const langObj = window.TextEngine.LANGUAGES.find((l) => l.code === state.targetLanguage);
+    if (langObj) {
+      showToast(
+        state.targetLanguage === 'de'
+          ? 'Sprache: Deutsch (Original)'
+          : `Übersetze auf ${langObj.label}…`
+      );
+    }
   }
 
   function renderTemplates() {
@@ -589,6 +634,9 @@
 
     el.btnCopyOutput.addEventListener('click', copyOutput);
     el.btnOpenExternal.addEventListener('click', openInExternalApp);
+    if (el.previewLangPill) {
+      el.previewLangPill.addEventListener('click', () => openDrawer('sprache'));
+    }
     $('btn-toolbar-fullscreen').addEventListener('click', toggleFullscreen);
     el.menubarFullscreenBtn.addEventListener('click', toggleFullscreen);
 
@@ -748,17 +796,34 @@
     el.menuCheckProofread.textContent = state.autoProofread ? '✓' : '';
     el.menuCheckEmojis.textContent = state.includeEmojis ? '✓' : '';
 
+    // Zielsprache & RTL-Ausrichtung synchronisieren
+    const langObj =
+      window.TextEngine.LANGUAGES.find((l) => l.code === state.targetLanguage) || window.TextEngine.LANGUAGES[0];
+    const isTranslated = langObj.code !== 'de';
+
+    if (el.languageActiveBadge) {
+      el.languageActiveBadge.textContent = `${langObj.flag} ${langObj.label}`;
+    }
+    if (el.previewLangPill && el.previewLangLabel) {
+      el.previewLangPill.hidden = !isTranslated;
+      el.previewLangLabel.textContent = `${langObj.flag} ${langObj.label}`;
+    }
+    const dir = langObj.rtl ? 'rtl' : 'ltr';
+    if (el.outputText) el.outputText.setAttribute('dir', dir);
+    if (el.mailPreviewSubject) el.mailPreviewSubject.setAttribute('dir', dir);
+
     // Kurz-Untertitel im Menü-Header & KI-Badge
     const firstTone = window.TextEngine.TONES.find((t) => t.id === state.tones[0])?.label || 'Freundlich';
     const toneSummary = state.tones.length > 1 ? `${firstTone} +${state.tones.length - 1}` : firstTone;
-    el.menuLiveSummary.textContent = `${isEmail ? 'E-Mail' : 'Nachricht'} · ${state.formality === 'sie' ? 'Sie' : 'Du'} · ${toneSummary}`;
+    const langSuffix = isTranslated ? ` · ${langObj.flag} ${langObj.label}` : '';
+    el.menuLiveSummary.textContent = `${isEmail ? 'E-Mail' : 'Nachricht'} · ${state.formality === 'sie' ? 'Sie' : 'Du'} · ${toneSummary}${langSuffix}`;
     if (el.aiEngineBadge) {
       el.aiEngineBadge.textContent = state.geminiApiKey ? 'Gemini KI' : 'Stil-KI';
     }
   }
 
   /* =========================================================
-     Automatische KI-Neuformulierung (sobald Eingabe fertig)
+     Automatische KI-Neuformulierung & Übersetzung
      ========================================================= */
   function buildRequestKey(options) {
     return JSON.stringify([
@@ -769,6 +834,7 @@
       options.senderName,
       options.rawText.trim(),
       [...options.tones].sort(),
+      options.targetLanguage,
       options.includeEmojis,
       options.autoProofread,
       options.customSubject,
@@ -785,6 +851,7 @@
       senderName: state.senderName,
       rawText: state.rawText,
       tones: state.tones,
+      targetLanguage: state.targetLanguage,
       includeEmojis: state.includeEmojis,
       autoProofread: state.autoProofread,
       customSubject: state.customSubject,
@@ -795,9 +862,11 @@
   function scheduleAutoRewrite(delayMs = 1050) {
     clearTimeout(autoRewriteTimer);
 
-    // Sofortige lokale Stil-Vorschau, damit die Oberfläche ohne Verzögerung reagiert
-    const localRes = window.TextEngine.generateLocal(getCurrentOptions());
-    applyGenerationResult(localRes);
+    // Sofortige lokale Stil-Vorschau (bei Deutsch direkt endgültig; bei Übersetzung als schnelle Zwischenvorschau)
+    if (state.targetLanguage === 'de' || !state.generatedText) {
+      const localRes = window.TextEngine.generateLocal(getCurrentOptions());
+      applyGenerationResult(localRes);
+    }
 
     if (!state.rawText.trim()) {
       setAIStatus(false);
@@ -805,7 +874,6 @@
       return;
     }
 
-    // Sobald der Benutzer fertig eingegeben hat (nach kurzer Pause), KI-Neuformulierung anstoßen
     autoRewriteTimer = setTimeout(() => {
       updateOutput(true, false);
     }, delayMs);
@@ -829,8 +897,10 @@
     }
 
     const reqKey = buildRequestKey(options);
+    const isTranslating = options.targetLanguage !== 'de';
+    const langObj =
+      window.TextEngine.LANGUAGES.find((l) => l.code === options.targetLanguage) || window.TextEngine.LANGUAGES[0];
 
-    // Wenn bereits exakt diese Eingabe + Tonalität mit KI formuliert wurde, nicht doppelt anfragen
     if (useAIWhenConfigured && !forceRefresh && reqKey === lastAIKey) {
       return;
     }
@@ -842,8 +912,8 @@
       activeAbortController = typeof AbortController !== 'undefined' ? new AbortController() : null;
 
       el.btnGenerate.disabled = true;
-      el.btnGenerateLabel.textContent = 'Formuliere…';
-      setAIStatus(true, 'Gemini KI formuliert neu…');
+      el.btnGenerateLabel.textContent = isTranslating ? 'Übersetze…' : 'Formuliere…';
+      setAIStatus(true, isTranslating ? `Gemini übersetzt auf ${langObj.label}…` : 'Gemini KI formuliert neu…');
 
       try {
         const res = await window.TextEngine.generateWithGemini(
@@ -856,10 +926,8 @@
         setAIStatus(false);
         return;
       } catch (err) {
-        if (err && err.name === 'AbortError') {
-          return; // Durch neuere Eingabe sauber abgebrochen
-        }
-        showToast('Gemini nicht erreichbar – lokale Stil-KI verwendet');
+        if (err && err.name === 'AbortError') return;
+        showToast('Gemini nicht erreichbar – Fallback aktiv');
       } finally {
         el.btnGenerate.disabled = false;
         el.btnGenerateLabel.textContent = 'Formulieren';
@@ -867,13 +935,46 @@
       }
     }
 
-    // Lokale Stil-KI-Neuformulierung (funktioniert sofort & 100 % offline)
+    // Lokale Stil-KI-Neuformulierung (+ kostenlose Übersetzung wenn Zielsprache !== Deutsch)
+    const localRes = window.TextEngine.generateLocal(options);
+
+    if (useAIWhenConfigured && isTranslating) {
+      if (activeAbortController) {
+        try { activeAbortController.abort(); } catch (_) {}
+      }
+      activeAbortController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+
+      el.btnGenerate.disabled = true;
+      el.btnGenerateLabel.textContent = 'Übersetze…';
+      setAIStatus(true, `Übersetze auf ${langObj.label}…`);
+
+      try {
+        const translated = await window.TextEngine.translateWithFallback(
+          localRes,
+          options.targetLanguage,
+          activeAbortController ? activeAbortController.signal : null
+        );
+        lastAIKey = reqKey;
+        applyGenerationResult(translated);
+        setAIStatus(false);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        applyGenerationResult(localRes);
+        showToast('Übersetzung benötigt Internetverbindung oder Gemini-Schlüssel');
+        return;
+      } finally {
+        el.btnGenerate.disabled = false;
+        el.btnGenerateLabel.textContent = 'Formulieren';
+        setAIStatus(false);
+      }
+    }
+
     if (useAIWhenConfigured) {
       setAIStatus(true, 'Formuliere in gewählter Tonalität…');
     }
-    const res = window.TextEngine.generateLocal(options);
     lastAIKey = reqKey;
-    applyGenerationResult(res);
+    applyGenerationResult(localRes);
     if (useAIWhenConfigured) {
       setTimeout(() => setAIStatus(false), 260);
     }
@@ -1172,6 +1273,7 @@
       customSubject: state.customSubject,
       rawText: state.rawText,
       tones: [...state.tones],
+      targetLanguage: state.targetLanguage,
       includeEmojis: state.includeEmojis
     };
 
@@ -1191,6 +1293,7 @@
     state.customSubject = draft.customSubject || '';
     state.rawText = draft.rawText || '';
     state.tones = Array.isArray(draft.tones) && draft.tones.length ? [...draft.tones] : ['freundlich'];
+    state.targetLanguage = draft.targetLanguage || 'de';
     state.includeEmojis = Boolean(draft.includeEmojis);
 
     el.inputRecipientName.value = state.recipientName;
@@ -1199,10 +1302,11 @@
     el.inputText.value = state.rawText;
 
     renderToneChips();
+    renderLanguageGrid();
     syncAllUI();
-    updateOutput(false);
     closeDrawer();
     if (isMobileViewport()) setMobileTab('compose');
+    scheduleAutoRewrite(220);
     showToast(`Entwurf geladen`);
   }
 

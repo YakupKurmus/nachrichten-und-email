@@ -231,10 +231,15 @@
         <!-- VORSCHAU: 100 % Fokus auf den fertigen Text -->
         <section class="pane preview-pane" aria-label="Fertiger Text">
           <div class="focus-pane-inner">
-            <!-- Dezenter KI-Status (nur sichtbar, während KI aktiv neu formuliert) -->
-            <div class="ai-status-pill" id="ai-status-pill" hidden aria-live="polite">
-              <span class="ai-spark-dot" aria-hidden="true"></span>
-              <span id="ai-status-text">KI formuliert neu…</span>
+            <!-- Dezenter KI-Status & aktiver Übersetzungs-Indikator (nur bei Bedarf sichtbar) -->
+            <div class="preview-pills-row">
+              <div class="ai-status-pill" id="ai-status-pill" hidden aria-live="polite">
+                <span class="ai-spark-dot" aria-hidden="true"></span>
+                <span id="ai-status-text">KI formuliert neu…</span>
+              </div>
+              <button type="button" class="lang-active-pill" id="preview-lang-pill" hidden title="Zielsprache ändern">
+                <span id="preview-lang-label">🇬🇧 Englisch</span>
+              </button>
             </div>
 
             <!-- Nur im E-Mail-Modus: dezente einzeilige Betreffzeile -->
@@ -309,6 +314,7 @@
       <button type="button" class="pill-tab active" data-drawer-tab="modus" role="tab" aria-selected="true">Modus</button>
       <button type="button" class="pill-tab" data-drawer-tab="anrede" role="tab" aria-selected="false">Anrede</button>
       <button type="button" class="pill-tab" data-drawer-tab="tonalitaet" role="tab" aria-selected="false">Tonalität</button>
+      <button type="button" class="pill-tab" data-drawer-tab="sprache" role="tab" aria-selected="false">Übersetzen</button>
       <button type="button" class="pill-tab" data-drawer-tab="optionen" role="tab" aria-selected="false">Optionen</button>
       <button type="button" class="pill-tab" data-drawer-tab="vorlagen" role="tab" aria-selected="false">Vorlagen</button>
     </div>
@@ -396,7 +402,17 @@
         <button type="button" class="subtle-text-btn" id="btn-drawer-reset-tones">Zurücksetzen auf „Freundlich“</button>
       </section>
 
-      <!-- REITER 4: Optionen -->
+      <!-- REITER 4: Übersetzen / Zielsprache -->
+      <section class="sheet-panel" id="drawer-panel-sprache" role="tabpanel" hidden>
+        <div class="sheet-section-header">
+          <span class="sheet-section-label">Zielsprache</span>
+          <span class="sheet-badge" id="language-active-badge">🇩🇪 Deutsch</span>
+        </div>
+
+        <div class="language-grid" id="language-grid" role="radiogroup" aria-label="Zielsprache zum Übersetzen auswählen"></div>
+      </section>
+
+      <!-- REITER 5: Optionen -->
       <section class="sheet-panel" id="drawer-panel-optionen" role="tabpanel" hidden>
         <div class="sheet-card">
           <label class="modern-check-row" for="checkbox-proofread">

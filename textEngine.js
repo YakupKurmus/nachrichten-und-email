@@ -18,6 +18,21 @@ window.TextEngine = (() => {
     { id: 'humorvoll', label: 'Humorvoll', icon: '😄', desc: 'Leicht und mit einem Augenzwinkern' }
   ];
 
+  const LANGUAGES = [
+    { code: 'de', label: 'Deutsch', native: 'Original', flag: '🇩🇪', rtl: false },
+    { code: 'en', label: 'Englisch', native: 'English', flag: '🇬🇧', rtl: false },
+    { code: 'tr', label: 'Türkisch', native: 'Türkçe', flag: '🇹🇷', rtl: false },
+    { code: 'fr', label: 'Französisch', native: 'Français', flag: '🇫🇷', rtl: false },
+    { code: 'es', label: 'Spanisch', native: 'Español', flag: '🇪🇸', rtl: false },
+    { code: 'it', label: 'Italienisch', native: 'Italiano', flag: '🇮🇹', rtl: false },
+    { code: 'nl', label: 'Niederländisch', native: 'Nederlands', flag: '🇳🇱', rtl: false },
+    { code: 'pl', label: 'Polnisch', native: 'Polski', flag: '🇵🇱', rtl: false },
+    { code: 'pt', label: 'Portugiesisch', native: 'Português', flag: '🇵🇹', rtl: false },
+    { code: 'ar', label: 'Arabisch', native: 'العربية', flag: '🇸🇦', rtl: true },
+    { code: 'ru', label: 'Russisch', native: 'Русский', flag: '🇷🇺', rtl: false },
+    { code: 'ja', label: 'Japanisch', native: '日本語', flag: '🇯🇵', rtl: false }
+  ];
+
   const TEMPLATES = [
     {
       id: 'termin',
@@ -1738,35 +1753,43 @@ window.TextEngine = (() => {
         ? 'Damen und Herren'
         : `${salutationMap[options.salutation] || 'Herr'}${options.recipientName ? ' ' + options.recipientName.trim() : ''}`;
 
+    const targetLangCode = options.targetLanguage || 'de';
+    const targetLangObj = LANGUAGES.find((l) => l.code === targetLangCode) || LANGUAGES[0];
+    const isTranslation = targetLangCode !== 'de';
+
     const variantHint =
       options.variant && options.variant > 0
         ? `Erzeuge eine frische, spürbar anders formulierte Variante (#${options.variant + 1}) bei gleichem Inhalt.`
         : '';
 
+    const languageRule = isTranslation
+      ? `ZIELSPRACHE: Schreibe und übersetze das komplette Ergebnis (inkl. Anrede, Betreff, Haupttext und Grußformel) natürlich, idiomatisch und kulturell passend auf **${targetLangObj.label} (${targetLangObj.native})**! Achte in ${targetLangObj.label} auf einwandfreie Rechtschreibung, Grammatik, Zeichensetzung und die passende Höflichkeitsstufe (${options.formality === 'sie' ? 'förmlich' : 'persönlich'}).`
+      : '- Achte zwingend auf perfekte deutsche Rechtschreibung (aktueller Duden), einwandfreie Grammatik und exakte Zeichensetzung (, . ! ? : …; bei E-Mails nach Anredekomma Kleinschreibung des ersten Wortes sofern kein Substantiv/Sie; kein Komma nach der Grußformel).';
+
     const prompt = [
-      'Du bist ein erstklassiger deutschsprachiger Schreib- und Stil-Assistent im Stil von Apple Intelligence Writing Tools.',
+      'Du bist ein erstklassiger mehrsprachiger Schreib- und Übersetzungsassistent im Stil von Apple Intelligence Writing Tools.',
       `AUFGABE: Formuliere den Ausgangstext des Nutzers aktiv, flüssig und stilistisch überzeugend NEU als fertige ${
         options.mode === 'email' ? 'E-Mail' : 'Kurznachricht (iMessage/Chat)'
-      } auf Deutsch.`,
+      }${isTranslation ? ` auf ${targetLangObj.label}` : ' auf Deutsch'}.`,
       'WICHTIG ZUR NEUFORMULIERUNG:',
       '- Kopiere den Ausgangstext NICHT einfach 1:1 ab, sondern formuliere Wortwahl, Satzbau und Ausdrucksweise spürbar und natürlich in die gewünschte(n) Tonalität(en) um.',
       '- Bewahre alle inhaltlichen Fakten (Namen, Zeiten, Daten, Termine, Bitten, Absagen) vollständig und exakt – erfinde keine neuen Fakten hinzu.',
       `- Ziel-Tonalität(en) (kombiniere alle harmonisch): ${toneDetails}.`,
       `- Anredeform: ${
         options.formality === 'sie'
-          ? 'Sie (förmlich – alle Höflichkeitspronomen Sie/Ihr/Ihnen großschreiben)'
-          : 'Du (persönlich – du/dir/dein im Satzinneren kleinschreiben)'
+          ? 'Sie / förmlich'
+          : 'Du / persönlich'
       }.`,
       `- Empfänger-Anrede: ${recipientLabel}.`,
       options.senderName ? `- Absendername für die Grußformel: ${options.senderName.trim()}.` : '- Kein Absendername vorgegeben (keinen Platzhalter erfinden).',
       options.includeEmojis
         ? '- Füge passende, geschmackvolle Emojis an geeigneten Stellen hinzu.'
         : '- Verwende KEINE Emojis.',
-      '- Achte zwingend auf perfekte deutsche Rechtschreibung (aktueller Duden), einwandfreie Grammatik und exakte Zeichensetzung (, . ! ? : …; bei E-Mails nach Anredekomma Kleinschreibung des ersten Wortes sofern kein Substantiv/Sie; kein Komma nach der Grußformel).',
+      languageRule,
       variantHint,
       options.mode === 'email'
-        ? 'Antworte ausschließlich als gültiges JSON: {"subject": "Prägnanter deutscher Betreff", "text": "Vollständig neu formulierter E-Mail-Text inkl. Anrede und Grußformel"}'
-        : 'Antworte ausschließlich als gültiges JSON: {"subject": "", "text": "Vollständig neu formulierter Nachrichtentext"}',
+        ? `Antworte ausschließlich als gültiges JSON: {"subject": "Prägnanter Betreff auf ${targetLangObj.label}", "text": "Vollständig neu formulierter E-Mail-Text auf ${targetLangObj.label} inkl. Anrede und Grußformel"}`
+        : `Antworte ausschließlich als gültiges JSON: {"subject": "", "text": "Vollständig neu formulierter Nachrichtentext auf ${targetLangObj.label}"}`,
       '',
       `Ausgangstext des Nutzers:\n"""${options.rawText}"""`
     ]
@@ -1825,12 +1848,126 @@ window.TextEngine = (() => {
     throw lastError || new Error('Gemini API nicht erreichbar');
   }
 
+  /**
+   * Kostenlose, schlüssellose Übersetzung über MyMemory API (CORS-fähig)
+   * Erhält Absätze und übersetzt längere Absätze in sicheren <= 450-Zeichen-Abschnitten.
+   */
+  function decodeHtmlEntities(str) {
+    return String(str || '')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;|&apos;/g, "'")
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&#(\d+);/g, (_, num) => String.fromCharCode(Number(num)));
+  }
+
+  function splitIntoChunks(text, maxLen = 440) {
+    if (text.length <= maxLen) return [text];
+    const sentences = text.match(/[^.!?…]+(?:[.!?…]+|$)/g) || [text];
+    const chunks = [];
+    let current = '';
+
+    for (const s of sentences) {
+      const part = s.trim();
+      if (!part) continue;
+      if ((current + ' ' + part).trim().length <= maxLen) {
+        current = (current + ' ' + part).trim();
+      } else {
+        if (current) chunks.push(current);
+        if (part.length <= maxLen) {
+          current = part;
+        } else {
+          // Sehr langer Satz ohne Trennzeichen -> wortweise teilen
+          const words = part.split(/\s+/);
+          let buf = '';
+          for (const w of words) {
+            if ((buf + ' ' + w).trim().length <= maxLen) {
+              buf = (buf + ' ' + w).trim();
+            } else {
+              if (buf) chunks.push(buf);
+              buf = w;
+            }
+          }
+          current = buf;
+        }
+      }
+    }
+    if (current) chunks.push(current);
+    return chunks;
+  }
+
+  async function translateChunkMyMemory(chunk, targetLang, signal = null) {
+    const trimmed = (chunk || '').trim();
+    if (!trimmed) return '';
+
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=de|${encodeURIComponent(targetLang)}`;
+    const opts = signal ? { signal } : {};
+    const res = await fetch(url, opts);
+    if (!res.ok) {
+      throw new Error(`Übersetzungs-Fehler (${res.status})`);
+    }
+    const data = await res.json();
+    const translated = data?.responseData?.translatedText;
+    if (!translated || /MYMEMORY WARNING/i.test(translated)) {
+      throw new Error('Übersetzungsdienst vorübergehend ausgelastet');
+    }
+    return decodeHtmlEntities(translated).trim();
+  }
+
+  async function translateBlock(fullText, targetLang, signal = null) {
+    if (!fullText || !fullText.trim() || targetLang === 'de') return fullText;
+
+    // Absätze (\n\n) und einzelne Zeilen (\n) sauber erhalten
+    const lines = fullText.split('\n');
+    const outLines = [];
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) {
+        outLines.push('');
+        continue;
+      }
+      // Einzelne kurze Eigennamen-Zeile (z. B. Absendername am Ende ohne Leerzeichen) nicht verunstalten
+      if (/^[A-ZÄÖÜ][a-zäöüß-]+$/.test(trimmed) && outLines.length >= 2) {
+        outLines.push(trimmed);
+        continue;
+      }
+      const chunks = splitIntoChunks(trimmed, 440);
+      const translatedChunks = [];
+      for (const ch of chunks) {
+        translatedChunks.push(await translateChunkMyMemory(ch, targetLang, signal));
+      }
+      outLines.push(translatedChunks.join(' '));
+    }
+
+    return outLines.join('\n');
+  }
+
+  async function translateWithFallback(localResult, targetLang, signal = null) {
+    if (!targetLang || targetLang === 'de') return localResult;
+
+    const [translatedSubject, translatedText] = await Promise.all([
+      localResult.subject ? translateBlock(localResult.subject, targetLang, signal) : Promise.resolve(''),
+      localResult.text ? translateBlock(localResult.text, targetLang, signal) : Promise.resolve('')
+    ]);
+
+    return {
+      ...localResult,
+      subject: translatedSubject || localResult.subject,
+      text: translatedText || localResult.text,
+      engine: 'translate'
+    };
+  }
+
   return {
     TONES,
+    LANGUAGES,
     TEMPLATES,
     buildSalutation,
     proofreadGerman,
     generateLocal,
-    generateWithGemini
+    generateWithGemini,
+    translateWithFallback
   };
 })();
