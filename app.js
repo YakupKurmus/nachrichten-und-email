@@ -1,7 +1,7 @@
 /* =========================================================
    app.js — Nachrichten & E-Mail Studio Controller
-   Apple Menu Bar, Dictation (Web Speech API), Multi-Tone UI,
-   Fullscreen Mode, Drafts, Live Preview & Shortcuts
+   Menü-Button oben links mit einzelnen Reitern, Apple-Menüleiste,
+   Diktierfunktion, Vollbildmodus, iPhone-Design & Live-Vorschau
    ========================================================= */
 
 (() => {
@@ -22,17 +22,17 @@
     autoProofread: true,
     variant: 0,
     theme: 'light',
-    sidebarCollapsed: false,
     isFullscreen: false,
     geminiApiKey: '',
     drafts: [],
     generatedSubject: 'Kurze Rückmeldung',
     generatedText: '',
     isRecording: false,
-    mobileTab: 'compose'
+    mobileTab: 'compose',
+    drawerOpen: false,
+    drawerTab: 'modus'
   };
 
-  // DOM References
   const $ = (id) => document.getElementById(id);
   const el = {
     macWindow: $('mac-window'),
@@ -46,18 +46,36 @@
     menubarDictationIndicator: $('menubar-dictation-indicator'),
     engineBadge: $('engine-badge'),
 
-    // Sidebar & Toolbar
-    navMessage: $('nav-message'),
-    navEmail: $('nav-email'),
-    segMessage: $('seg-message'),
-    segEmail: $('seg-email'),
+    // Toolbar & Menü-Button oben links
+    btnMainMenu: $('btn-main-menu'),
+    btnIosMenu: $('btn-ios-menu'),
     toolbarTitle: $('toolbar-title'),
     toolbarFsLabel: $('toolbar-fs-label'),
+
+    // Menü-Drawer & Reiter
+    menuDrawer: $('app-menu-drawer'),
+    menuDrawerBackdrop: $('menu-drawer-backdrop'),
+    btnCloseDrawer: $('btn-close-drawer'),
+    btnDrawerDone: $('btn-drawer-done'),
+    btnDrawerResetTones: $('btn-drawer-reset-tones'),
+    drawerSwitchDarkmode: $('drawer-switch-darkmode'),
+
+    // Status-Chips (aufgeräumte Übersicht)
+    chipModusDot: $('chip-modus-dot'),
+    chipModusText: $('chip-modus-text'),
+    chipAnredeText: $('chip-anrede-text'),
+    chipTonalitaetText: $('chip-tonalitaet-text'),
+    chipOptionenText: $('chip-optionen-text'),
+    chipVorlagenText: $('chip-vorlagen-text'),
+
+    // Modus, Vorlagen & Entwürfe
+    segMessage: $('seg-message'),
+    segEmail: $('seg-email'),
     templatesList: $('templates-list'),
     draftsList: $('drafts-list'),
     draftCount: $('draft-count'),
 
-    // Form Controls
+    // Anrede & Empfänger
     salutationPreviewPill: $('salutation-preview-pill'),
     btnFormalityDu: $('btn-formality-du'),
     btnFormalitySie: $('btn-formality-sie'),
@@ -71,7 +89,7 @@
     inputRecipientEmail: $('input-recipient-email'),
     inputEmailSubject: $('input-email-subject'),
 
-    // Input & Dictation
+    // Text & Diktat
     btnDictate: $('btn-dictate'),
     dictateBtnLabel: $('dictate-btn-label'),
     btnStopDictation: $('btn-stop-dictation'),
@@ -83,7 +101,7 @@
     inputText: $('input-text'),
     charCounter: $('char-counter'),
 
-    // Tones & Emojis
+    // Tonalitäten & Optionen
     toneGrid: $('tone-grid'),
     toneCountBadge: $('tone-count-badge'),
     checkboxProofread: $('checkbox-proofread'),
@@ -94,7 +112,7 @@
     btnGenerateLabel: $('btn-generate-label'),
     btnVariant: $('btn-variant'),
 
-    // Preview & Output
+    // Vorschau & Ausgabe
     previewHeading: $('preview-heading'),
     activeTags: $('active-tags'),
     btnCopyOutput: $('btn-copy-output'),
@@ -113,7 +131,7 @@
     outputText: $('output-text'),
     outputCounter: $('output-counter'),
 
-    // Menu Checkmarks
+    // Apple-Menüleiste Checkmarks
     menuCheckDu: $('menu-check-du'),
     menuCheckSie: $('menu-check-sie'),
     menuCheckHerr: $('menu-check-herr'),
@@ -131,19 +149,12 @@
     modalOkBtn: $('modal-ok-btn'),
     toast: $('mac-toast'),
 
-    // iPhone / iOS Elements
+    // iPhone / iOS Elemente
     metaThemeColor: $('meta-theme-color'),
     iosNavTitle: $('ios-nav-title'),
     iosDictationPill: $('ios-dictation-pill'),
-    iosThemeBtn: $('ios-theme-btn'),
-    iosThemeSun: $('ios-theme-sun'),
-    iosThemeMoon: $('ios-theme-moon'),
     iosFullscreenBtn: $('ios-fullscreen-btn'),
-    iosSegMessage: $('ios-seg-message'),
-    iosSegEmail: $('ios-seg-email'),
-    iosSwitchDarkmode: $('ios-switch-darkmode'),
-    iosPreviewDot: $('ios-preview-dot'),
-    iosDraftBadge: $('ios-draft-badge')
+    iosPreviewDot: $('ios-preview-dot')
   };
 
   let openMenuName = null;
@@ -152,7 +163,7 @@
   let dictationBaseText = '';
 
   /* =========================================================
-     Initialization
+     Initialisierung
      ========================================================= */
   function init() {
     loadPreferences();
@@ -161,6 +172,7 @@
     renderTemplates();
     renderDrafts();
     bindMenuBar();
+    bindMenuDrawer();
     bindControls();
     bindMobileIOS();
     bindKeyboardShortcuts();
@@ -186,7 +198,7 @@
         state.geminiApiKey = saved.geminiApiKey;
       }
     } catch (_) {
-      // Ignore storage errors
+      // Speicherfehler ignorieren
     }
   }
 
@@ -201,7 +213,7 @@
         })
       );
     } catch (_) {
-      // Ignore storage errors
+      // Speicherfehler ignorieren
     }
   }
 
@@ -218,12 +230,110 @@
     try {
       localStorage.setItem(STORAGE_DRAFTS_KEY, JSON.stringify(state.drafts));
     } catch (_) {
-      // Ignore storage errors
+      // Speicherfehler ignorieren
     }
   }
 
   /* =========================================================
-     Apple Menu Bar & Dropdowns
+     Menü-Button oben links & Reiter-Steuerung
+     ========================================================= */
+  function bindMenuDrawer() {
+    const toggleHandler = (e) => {
+      e.stopPropagation();
+      toggleDrawer();
+    };
+
+    if (el.btnMainMenu) el.btnMainMenu.addEventListener('click', toggleHandler);
+    if (el.btnIosMenu) el.btnIosMenu.addEventListener('click', toggleHandler);
+    if (el.btnCloseDrawer) el.btnCloseDrawer.addEventListener('click', closeDrawer);
+    if (el.btnDrawerDone) el.btnDrawerDone.addEventListener('click', closeDrawer);
+    if (el.menuDrawerBackdrop) el.menuDrawerBackdrop.addEventListener('click', closeDrawer);
+
+    // Reiter im Menü-Drawer umschalten
+    document.querySelectorAll('[data-drawer-tab]').forEach((tabBtn) => {
+      tabBtn.addEventListener('click', () => {
+        setDrawerTab(tabBtn.dataset.drawerTab);
+      });
+    });
+
+    // Klick auf einen Status-Chip öffnet direkt den passenden Menü-Reiter
+    document.querySelectorAll('[data-open-drawer-tab]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        openDrawer(chip.dataset.openDrawerTab);
+      });
+    });
+
+    // Aktionen im Reiter „Optionen“
+    document.querySelectorAll('[data-drawer-action]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.drawerAction;
+        if (action === 'settings' || action === 'dictation-help' || action === 'about' || action === 'reset-all') {
+          closeDrawer();
+        }
+        handleMenuAction(action);
+      });
+    });
+
+    if (el.btnDrawerResetTones) {
+      el.btnDrawerResetTones.addEventListener('click', () => handleMenuAction('reset-tones'));
+    }
+
+    if (el.drawerSwitchDarkmode) {
+      el.drawerSwitchDarkmode.addEventListener('change', (e) => {
+        state.theme = e.target.checked ? 'dark' : 'light';
+        applyTheme(state.theme);
+        savePreferences();
+        showToast(state.theme === 'dark' ? 'Dunkelmodus aktiviert' : 'Hellmodus aktiviert');
+      });
+    }
+  }
+
+  function openDrawer(tabName = null) {
+    closeAllMenus();
+    if (tabName) setDrawerTab(tabName);
+    state.drawerOpen = true;
+    el.menuDrawer.hidden = false;
+    el.menuDrawerBackdrop.hidden = false;
+    if (el.btnMainMenu) el.btnMainMenu.setAttribute('aria-expanded', 'true');
+    if (el.btnIosMenu) el.btnIosMenu.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeDrawer() {
+    state.drawerOpen = false;
+    el.menuDrawer.hidden = true;
+    el.menuDrawerBackdrop.hidden = true;
+    if (el.btnMainMenu) el.btnMainMenu.setAttribute('aria-expanded', 'false');
+    if (el.btnIosMenu) el.btnIosMenu.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleDrawer() {
+    if (state.drawerOpen) {
+      closeDrawer();
+    } else {
+      openDrawer();
+    }
+  }
+
+  function setDrawerTab(tabName) {
+    state.drawerTab = tabName;
+    document.querySelectorAll('[data-drawer-tab]').forEach((btn) => {
+      const isActive = btn.dataset.drawerTab === tabName;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-selected', String(isActive));
+    });
+
+    const allTabs = ['modus', 'anrede', 'tonalitaet', 'optionen', 'vorlagen'];
+    allTabs.forEach((name) => {
+      const panel = $(`drawer-panel-${name}`);
+      if (panel) {
+        panel.hidden = name !== tabName;
+        panel.classList.toggle('active', name === tabName);
+      }
+    });
+  }
+
+  /* =========================================================
+     Apple-Menüleiste (Desktop)
      ========================================================= */
   function bindMenuBar() {
     const triggers = document.querySelectorAll('.menubar-btn[data-menu]');
@@ -293,14 +403,14 @@
       case 'dictation-help':
         showDictationHelpModal();
         break;
+      case 'toggle-drawer':
+        toggleDrawer();
+        break;
       case 'toggle-fullscreen':
         toggleFullscreen();
         break;
       case 'toggle-theme':
         toggleTheme();
-        break;
-      case 'toggle-sidebar':
-        toggleSidebar();
         break;
       case 'mode-message':
         setMode('message');
@@ -370,7 +480,7 @@
   }
 
   /* =========================================================
-     UI Rendering & Control Binding
+     Rendering & Event-Bindung
      ========================================================= */
   function renderToneChips() {
     el.toneGrid.innerHTML = '';
@@ -412,10 +522,11 @@
     window.TextEngine.TEMPLATES.forEach((tpl) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'sidebar-item template-item';
+      btn.className = 'template-item';
       btn.innerHTML = `
         <span class="template-emoji" aria-hidden="true">${tpl.emoji}</span>
         <span class="sidebar-label">${tpl.label}</span>
+        <span class="ios-chevron">›</span>
       `;
       btn.addEventListener('click', () => applyTemplate(tpl));
       el.templatesList.appendChild(btn);
@@ -439,16 +550,18 @@
     renderToneChips();
     syncAllUI();
     updateOutput(false);
+    closeDrawer();
     if (isMobileViewport()) setMobileTab('compose');
     showToast(`Vorlage „${tpl.label}“ geladen`);
   }
 
   function renderDrafts() {
     el.draftCount.textContent = String(state.drafts.length);
-    if (el.iosDraftBadge) {
-      el.iosDraftBadge.textContent = String(state.drafts.length);
-      el.iosDraftBadge.hidden = state.drafts.length === 0;
+    if (el.chipVorlagenText) {
+      el.chipVorlagenText.textContent =
+        state.drafts.length > 0 ? `Vorlagen · ${state.drafts.length} Entw.` : 'Vorlagen';
     }
+
     if (state.drafts.length === 0) {
       el.draftsList.innerHTML = '<p class="sidebar-empty">Noch keine Entwürfe gespeichert.</p>';
       return;
@@ -485,20 +598,20 @@
   }
 
   function bindControls() {
-    // Mode switches
-    [el.navMessage, el.segMessage].forEach((b) => b.addEventListener('click', () => setMode('message')));
-    [el.navEmail, el.segEmail].forEach((b) => b.addEventListener('click', () => setMode('email')));
+    // Modus-Auswahl im Reiter „Modus“
+    el.segMessage.addEventListener('click', () => setMode('message'));
+    el.segEmail.addEventListener('click', () => setMode('email'));
 
-    // Formality Du / Sie
+    // Anredeform Du / Sie
     el.btnFormalityDu.addEventListener('click', () => setFormality('du'));
     el.btnFormalitySie.addEventListener('click', () => setFormality('sie'));
 
-    // Salutation Herr / Frau / Damen & Herren
+    // Empfänger-Anrede Herr / Frau / Damen & Herren
     el.btnSalHerr.addEventListener('click', () => setSalutation('herr'));
     el.btnSalFrau.addEventListener('click', () => setSalutation('frau'));
     el.btnSalDamenHerren.addEventListener('click', () => setSalutation('damen-herren'));
 
-    // Text inputs
+    // Eingabefelder
     el.inputRecipientName.addEventListener('input', (e) => {
       state.recipientName = e.target.value;
       syncAllUI();
@@ -527,38 +640,34 @@
       updateOutput(false);
     });
 
-    // Proofread & Emoji Checkboxes
-    el.checkboxProofread.addEventListener('change', (e) => {
-      setAutoProofread(e.target.checked);
-    });
+    // Kontrollkästchen im Reiter „Optionen“
+    el.checkboxProofread.addEventListener('change', (e) => setAutoProofread(e.target.checked));
+    el.checkboxEmojis.addEventListener('change', (e) => setIncludeEmojis(e.target.checked));
 
-    el.checkboxEmojis.addEventListener('change', (e) => {
-      setIncludeEmojis(e.target.checked);
-    });
-
-    // Dictation buttons
+    // Diktierfunktion
     el.btnDictate.addEventListener('click', toggleDictation);
     el.btnStopDictation.addEventListener('click', stopDictation);
     el.menubarDictationIndicator.addEventListener('click', stopDictation);
 
-    // Clear & Sample
+    // Leeren & Beispiel
     el.btnClearInput.addEventListener('click', clearInput);
     el.btnInsertSample.addEventListener('click', insertSampleForCurrentMode);
 
-    // Generate & Variant
+    // Formulieren & Variante
     el.btnGenerate.addEventListener('click', async () => {
       await updateOutput(true);
       if (isMobileViewport() && state.rawText.trim()) {
         setMobileTab('preview');
       }
     });
+
     el.btnVariant.addEventListener('click', () => {
       state.variant += 1;
       updateOutput(true);
       showToast('Neue Formulierungsvariante erstellt');
     });
 
-    // Editable Output syncs directly back to visual Apple Preview
+    // Feinschliff direkt bearbeitbar
     el.outputText.addEventListener('input', (e) => {
       state.generatedText = e.target.value;
       renderVisualPreviewText(state.generatedText);
@@ -571,74 +680,44 @@
       el.inputEmailSubject.value = e.target.value;
     });
 
-    // Preview & Toolbar actions
+    // Aktionen & Toolbar
     el.btnCopyOutput.addEventListener('click', copyOutput);
     el.btnOpenExternal.addEventListener('click', openInExternalApp);
     $('btn-save-draft').addEventListener('click', saveCurrentDraft);
-    $('btn-toggle-sidebar').addEventListener('click', toggleSidebar);
     $('btn-toolbar-fullscreen').addEventListener('click', toggleFullscreen);
     el.menubarFullscreenBtn.addEventListener('click', toggleFullscreen);
     el.menubarThemeBtn.addEventListener('click', toggleTheme);
 
-    // Traffic Lights
+    // Ampel-Buttons
     $('btn-traffic-close').addEventListener('click', resetAllFields);
-    $('btn-traffic-minimize').addEventListener('click', toggleSidebar);
+    $('btn-traffic-minimize').addEventListener('click', toggleDrawer);
     $('btn-traffic-fullscreen').addEventListener('click', toggleFullscreen);
 
-    // Modal controls
+    // Modal
     el.modalCloseBtn.addEventListener('click', closeModal);
     el.modalOkBtn.addEventListener('click', closeModal);
     el.modalOverlay.addEventListener('click', (e) => {
       if (e.target === el.modalOverlay) closeModal();
     });
 
-    // Sync browser fullscreen exits (e.g. pressing ESC)
     document.addEventListener('fullscreenchange', syncNativeFullscreenState);
     document.addEventListener('webkitfullscreenchange', syncNativeFullscreenState);
   }
 
   /* =========================================================
-     iPhone / iOS Mobile Navigation & Tab Bar
+     iPhone / iOS Mobile Navigation
      ========================================================= */
   function isMobileViewport() {
     return window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
   }
 
   function bindMobileIOS() {
-    // Mode switch in iOS Navbar
-    if (el.iosSegMessage) el.iosSegMessage.addEventListener('click', () => setMode('message'));
-    if (el.iosSegEmail) el.iosSegEmail.addEventListener('click', () => setMode('email'));
-
-    // Navbar quick buttons
-    if (el.iosThemeBtn) el.iosThemeBtn.addEventListener('click', toggleTheme);
     if (el.iosFullscreenBtn) el.iosFullscreenBtn.addEventListener('click', toggleFullscreen);
     if (el.iosDictationPill) el.iosDictationPill.addEventListener('click', stopDictation);
 
-    // iOS Dark Mode Switch inside Menü tab
-    if (el.iosSwitchDarkmode) {
-      el.iosSwitchDarkmode.addEventListener('change', (e) => {
-        state.theme = e.target.checked ? 'dark' : 'light';
-        applyTheme(state.theme);
-        savePreferences();
-        showToast(state.theme === 'dark' ? 'Dunkelmodus aktiviert' : 'Hellmodus aktiviert');
-      });
-    }
-
-    // Bottom Tab Bar buttons
     document.querySelectorAll('[data-mobile-tab-btn]').forEach((btn) => {
       btn.addEventListener('click', () => {
         setMobileTab(btn.dataset.mobileTabBtn);
-      });
-    });
-
-    // iOS Menü list actions
-    document.querySelectorAll('[data-ios-action]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const action = btn.dataset.iosAction;
-        handleMenuAction(action);
-        if (action === 'insert-sample' || action === 'reset-all') {
-          setMobileTab('compose');
-        }
       });
     });
 
@@ -660,11 +739,7 @@
 
   function updateIosNavTitle() {
     if (!el.iosNavTitle) return;
-    if (state.mobileTab === 'library') {
-      el.iosNavTitle.textContent = 'Vorlagen';
-    } else if (state.mobileTab === 'menu') {
-      el.iosNavTitle.textContent = 'Menü';
-    } else if (state.mobileTab === 'preview') {
+    if (state.mobileTab === 'preview') {
       el.iosNavTitle.textContent = state.mode === 'email' ? 'E-Mail-Vorschau' : 'Vorschau';
     } else {
       el.iosNavTitle.textContent = state.mode === 'email' ? 'E-Mail' : 'Nachricht';
@@ -672,7 +747,7 @@
   }
 
   /* =========================================================
-     State Setters & Sync
+     State-Setter & UI-Synchronisation
      ========================================================= */
   function setMode(mode) {
     state.mode = mode;
@@ -714,21 +789,11 @@
   function syncAllUI() {
     const isEmail = state.mode === 'email';
 
-    // Mode active states
-    el.navMessage.classList.toggle('active', !isEmail);
-    el.navEmail.classList.toggle('active', isEmail);
+    // Modus-Karten im Menü-Reiter
     el.segMessage.classList.toggle('active', !isEmail);
-    el.segMessage.setAttribute('aria-selected', String(!isEmail));
+    el.segMessage.setAttribute('aria-checked', String(!isEmail));
     el.segEmail.classList.toggle('active', isEmail);
-    el.segEmail.setAttribute('aria-selected', String(isEmail));
-
-    if (el.iosSegMessage && el.iosSegEmail) {
-      el.iosSegMessage.classList.toggle('active', !isEmail);
-      el.iosSegMessage.setAttribute('aria-selected', String(!isEmail));
-      el.iosSegEmail.classList.toggle('active', isEmail);
-      el.iosSegEmail.setAttribute('aria-selected', String(isEmail));
-    }
-    updateIosNavTitle();
+    el.segEmail.setAttribute('aria-checked', String(isEmail));
 
     el.toolbarTitle.textContent = isEmail ? 'Neue E-Mail verfassen' : 'Neue Nachricht verfassen';
     el.btnGenerateLabel.textContent = isEmail ? 'E-Mail formulieren' : 'Nachricht formulieren';
@@ -739,13 +804,15 @@
     el.imessageFrame.hidden = isEmail;
     el.mailFrame.hidden = !isEmail;
 
-    // Formality Du / Sie
+    updateIosNavTitle();
+
+    // Du / Sie
     el.btnFormalityDu.classList.toggle('active', state.formality === 'du');
     el.btnFormalityDu.setAttribute('aria-checked', String(state.formality === 'du'));
     el.btnFormalitySie.classList.toggle('active', state.formality === 'sie');
     el.btnFormalitySie.setAttribute('aria-checked', String(state.formality === 'sie'));
 
-    // Salutation Herr / Frau / Damen & Herren
+    // Herr / Frau / Damen & Herren
     el.btnSalHerr.classList.toggle('active', state.salutation === 'herr');
     el.btnSalHerr.setAttribute('aria-checked', String(state.salutation === 'herr'));
     el.btnSalFrau.classList.toggle('active', state.salutation === 'frau');
@@ -753,7 +820,6 @@
     el.btnSalDamenHerren.classList.toggle('active', state.salutation === 'damen-herren');
     el.btnSalDamenHerren.setAttribute('aria-checked', String(state.salutation === 'damen-herren'));
 
-    // Recipient input hint
     const isGroup = state.salutation === 'damen-herren';
     el.inputRecipientName.disabled = isGroup;
     el.inputRecipientName.placeholder = isGroup
@@ -762,7 +828,7 @@
       ? state.salutation === 'herr' ? 'z. B. Müller' : 'z. B. Schmidt'
       : state.salutation === 'herr' ? 'z. B. Lukas' : 'z. B. Anna';
 
-    // Live Salutation preview badge
+    // Anrede-Vorschau
     const salPreview = window.TextEngine.buildSalutation({
       mode: state.mode,
       formality: state.formality,
@@ -773,16 +839,13 @@
     });
     el.salutationPreviewPill.textContent = salPreview;
 
-    // Tone count badge
-    const count = state.tones.length;
-    el.toneCountBadge.textContent = `${count} aktiv`;
-
-    // Proofread & Emoji visual states
+    // Tonalitäten & Optionen
+    el.toneCountBadge.textContent = `${state.tones.length} aktiv`;
     el.checkboxProofread.checked = state.autoProofread;
     el.checkboxEmojis.checked = state.includeEmojis;
     el.emojiPreviewStrip.classList.toggle('enabled', state.includeEmojis);
 
-    // Format menu checkmarks
+    // Apple-Menüleiste Checkmarks
     el.menuCheckDu.textContent = state.formality === 'du' ? '✓' : '';
     el.menuCheckSie.textContent = state.formality === 'sie' ? '✓' : '';
     el.menuCheckHerr.textContent = state.salutation === 'herr' ? '✓' : '';
@@ -791,13 +854,35 @@
     el.menuCheckProofread.textContent = state.autoProofread ? '✓' : '';
     el.menuCheckEmojis.textContent = state.includeEmojis ? '✓' : '';
 
-    // Engine badge
-    el.engineBadge.textContent = state.geminiApiKey ? 'Gemini KI' : 'Lokal';
+    // Engine-Untertitel
+    el.engineBadge.textContent = state.geminiApiKey ? 'Gemini-KI aktiv' : 'Lokale Sprach-Engine';
 
-    // Active Meta Tags in Preview
+    // Kompakte Status-Chips oben aktualisieren
+    syncSummaryChips();
     renderActiveMetaTags();
     syncPreviewHeaders();
     updateInputCounter();
+  }
+
+  function syncSummaryChips() {
+    const isEmail = state.mode === 'email';
+    el.chipModusDot.className = `seg-dot ${isEmail ? 'mail' : 'msg'}`;
+    el.chipModusText.textContent = isEmail ? 'E-Mail' : 'Nachricht';
+
+    const salNames = { herr: 'Herr', frau: 'Frau', 'damen-herren': 'Damen & Herren' };
+    const namePart = state.recipientName.trim() && state.salutation !== 'damen-herren'
+      ? ` ${state.recipientName.trim()}`
+      : '';
+    el.chipAnredeText.textContent = `${state.formality === 'sie' ? 'Sie' : 'Du'} · ${salNames[state.salutation]}${namePart}`;
+
+    const toneLabels = state.tones.map((id) => window.TextEngine.TONES.find((t) => t.id === id)?.label || id);
+    el.chipTonalitaetText.textContent =
+      toneLabels.length <= 2 ? toneLabels.join(' · ') : `${toneLabels[0]} +${toneLabels.length - 1}`;
+
+    const optParts = [];
+    if (state.autoProofread) optParts.push('Korrektur');
+    if (state.includeEmojis) optParts.push('Emojis 😊');
+    el.chipOptionenText.textContent = optParts.length ? optParts.join(' · ') : 'Optionen';
   }
 
   function renderActiveMetaTags() {
@@ -833,7 +918,7 @@
   }
 
   /* =========================================================
-     Text Generation (Local Instant + Optional Gemini API)
+     Textgenerierung (Lokal + optionale Gemini-API)
      ========================================================= */
   async function updateOutput(useAIWhenConfigured = false) {
     const options = {
@@ -856,9 +941,9 @@
       try {
         const res = await window.TextEngine.generateWithGemini(options, state.geminiApiKey);
         applyGenerationResult(res);
-        showToast('Mit Gemini KI formuliert');
+        showToast('Mit Gemini-KI formuliert');
         return;
-      } catch (err) {
+      } catch (_) {
         showToast('KI nicht erreichbar – lokale Engine verwendet');
       } finally {
         el.btnGenerate.disabled = false;
@@ -886,7 +971,6 @@
       el.proofreadBadge.textContent = 'Aktiv';
     }
 
-    // Update preview emoji strip with detected fitting emojis
     if (res.previewEmojis && res.previewEmojis.length > 0) {
       el.emojiPreviewStrip.innerHTML = res.previewEmojis
         .slice(0, 3)
@@ -904,8 +988,8 @@
   function renderVisualPreviewText(text) {
     const fallback =
       state.mode === 'email'
-        ? 'Tippe oder diktiere links deinen Text, um hier sofort deine fertig formulierte E-Mail zu sehen.'
-        : 'Tippe oder diktiere links deinen Text, um hier sofort deine fertig formulierte Nachricht zu sehen.';
+        ? 'Tippe oder diktiere deinen Text, um hier sofort deine fertig formulierte E-Mail zu sehen.'
+        : 'Tippe oder diktiere deinen Text, um hier sofort deine fertig formulierte Nachricht zu sehen.';
 
     el.imessageBubble.textContent = text || fallback;
     el.mailBodyPreview.textContent = text || fallback;
@@ -926,7 +1010,7 @@
   }
 
   /* =========================================================
-     Dictation (Web Speech API — German de-DE)
+     Diktierfunktion (Web Speech API — Deutsch de-DE)
      ========================================================= */
   function toggleDictation() {
     if (state.isRecording) {
@@ -940,7 +1024,7 @@
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       showDictationHelpModal(
-        'Ihr aktueller Browser unterstützt die Web Speech API leider nicht. Verwenden Sie Safari, Google Chrome oder Microsoft Edge auf macOS (oder die macOS-Systemdiktierfunktion über Fn/🌐).'
+        'Ihr aktueller Browser unterstützt die Web Speech API leider nicht. Verwenden Sie Safari, Google Chrome oder Microsoft Edge (oder die Apple-Systemdiktierfunktion über die Mikrofontaste).'
       );
       return;
     }
@@ -1006,7 +1090,7 @@
       };
 
       recognition.start();
-    } catch (err) {
+    } catch (_) {
       cleanupDictationUI();
       showToast('Diktat konnte nicht gestartet werden');
     }
@@ -1017,7 +1101,7 @@
       try {
         recognition.stop();
       } catch (_) {
-        // Ignore stop errors
+        // Ignorieren
       }
     }
     cleanupDictationUI();
@@ -1034,7 +1118,7 @@
   }
 
   /* =========================================================
-     Fullscreen Mode (Native API + Edge-to-Edge macOS Mode)
+     Vollbildmodus
      ========================================================= */
   async function toggleFullscreen() {
     const entering = !state.isFullscreen;
@@ -1052,7 +1136,7 @@
           docEl.webkitRequestFullscreen();
         }
       } catch (_) {
-        // Graceful fallback: edge-to-edge viewport fullscreen stays active
+        // Randloser Vollbildmodus bleibt aktiv
       }
       showToast('Vollbildmodus aktiviert');
     } else {
@@ -1067,7 +1151,7 @@
           document.webkitExitFullscreen();
         }
       } catch (_) {
-        // Ignore exit errors
+        // Ignorieren
       }
       showToast('Vollbildmodus beendet');
     }
@@ -1093,7 +1177,7 @@
   }
 
   /* =========================================================
-     Theme, Sidebar, Drafts & Actions
+     Theme, Entwürfe & Aktionen
      ========================================================= */
   function toggleTheme() {
     state.theme = state.theme === 'dark' ? 'light' : 'dark';
@@ -1107,17 +1191,10 @@
     document.documentElement.setAttribute('data-theme', theme);
     el.themeIconSun.hidden = !isDark;
     el.themeIconMoon.hidden = isDark;
-    if (el.iosThemeSun) el.iosThemeSun.hidden = !isDark;
-    if (el.iosThemeMoon) el.iosThemeMoon.hidden = isDark;
-    if (el.iosSwitchDarkmode) el.iosSwitchDarkmode.checked = isDark;
+    if (el.drawerSwitchDarkmode) el.drawerSwitchDarkmode.checked = isDark;
     if (el.metaThemeColor) {
       el.metaThemeColor.setAttribute('content', isDark ? '#000000' : '#f2f2f7');
     }
-  }
-
-  function toggleSidebar() {
-    state.sidebarCollapsed = !state.sidebarCollapsed;
-    el.macWindow.classList.toggle('sidebar-collapsed', state.sidebarCollapsed);
   }
 
   function insertSampleForCurrentMode() {
@@ -1213,7 +1290,7 @@
     a.download = `${state.mode === 'email' ? 'E-Mail' : 'Nachricht'}-${new Date().toISOString().slice(0, 10)}.txt`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('Als .txt Datei exportiert');
+    showToast('Als .txt-Datei exportiert');
   }
 
   function saveCurrentDraft() {
@@ -1273,6 +1350,7 @@
     renderToneChips();
     syncAllUI();
     updateOutput(false);
+    closeDrawer();
     if (isMobileViewport()) setMobileTab('compose');
     showToast(`Entwurf „${draft.title}“ geöffnet`);
   }
@@ -1285,7 +1363,7 @@
   }
 
   /* =========================================================
-     Keyboard Shortcuts (macOS style)
+     Tastaturkurzbefehle
      ========================================================= */
   function bindKeyboardShortcuts() {
     document.addEventListener('keydown', (e) => {
@@ -1293,6 +1371,7 @@
 
       if (e.key === 'Escape') {
         closeAllMenus();
+        if (state.drawerOpen) closeDrawer();
         if (!el.modalOverlay.hidden) closeModal();
         return;
       }
@@ -1311,6 +1390,9 @@
       } else if (e.key === '2') {
         e.preventDefault();
         setMode('email');
+      } else if (e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        toggleDrawer();
       } else if (e.key === ',') {
         e.preventDefault();
         showSettingsModal();
@@ -1335,9 +1417,6 @@
       } else if (e.key.toLowerCase() === 'c' && e.shiftKey) {
         e.preventDefault();
         copyOutput();
-      } else if (e.key === '\\') {
-        e.preventDefault();
-        toggleSidebar();
       } else if (e.key === 'Enter') {
         e.preventDefault();
         updateOutput(true);
@@ -1346,7 +1425,7 @@
   }
 
   /* =========================================================
-     Clock & Modals & Toasts
+     Uhr, Modals & Toasts
      ========================================================= */
   function startClock() {
     const update = () => {
@@ -1390,7 +1469,7 @@
         <div style="text-align:center; padding: 6px 0;">
           <img src="app-icon.png" alt="Nachrichten & E-Mail App-Icon" class="about-app-icon" width="72" height="72" />
           <div style="margin-top: 8px;"><strong style="font-size: 16px;">Nachrichten &amp; E-Mail Studio</strong></div>
-          <p style="color: var(--text-secondary); margin: 4px 0 0;">Version 1.0 · Apple macOS &amp; iPhone Design</p>
+          <p style="color: var(--text-secondary); margin: 4px 0 0;">Version 1.1 · Apple macOS &amp; iPhone Design</p>
         </div>
         <p style="margin: 0; color: var(--text-secondary);">
           Verfasse und diktiere Nachrichten sowie E-Mails mit frei kombinierbaren Text-Tonalitäten, automatischer Rechtschreib-, Grammatik- und Zeichensetzungsprüfung, flexibler Anredeform (Du / Sie, Herr / Frau / Damen und Herren), optionalen Emojis und Vollbildmodus.
@@ -1411,13 +1490,13 @@
           </div>
         </div>
         <div class="form-field">
-          <label class="field-label" for="set-gemini-key">Optional: Gemini API-Schlüssel für KI-Umformulierung</label>
+          <label class="field-label" for="set-gemini-key">Optional: Gemini-API-Schlüssel für KI-Umformulierung</label>
           <input type="password" id="set-gemini-key" class="mac-input" value="${escapeHtml(state.geminiApiKey)}" placeholder="Leer lassen für sofortige lokale Engine" />
           <span class="input-mode-hint">Wird ausschließlich lokal in deinem Browser gespeichert. Ohne Schlüssel arbeitet die App 100 % offline mit der integrierten deutschen Sprach-Engine.</span>
         </div>
       `,
       `
-        <button type="button" class="mac-secondary-btn" style="height:32px;" id="modal-cancel-set">Abbrechen</button>
+        <button type="button" class="mac-secondary-btn" style="height:34px;" id="modal-cancel-set">Abbrechen</button>
         <button type="button" class="mac-primary-btn compact" id="modal-save-set">Speichern</button>
       `
     );
@@ -1459,6 +1538,7 @@
       'Tastaturkurzbefehle',
       `
         <table class="shortcut-table">
+          <tr><td>Auswahl-Menü öffnen / schließen</td><td>⌘ M</td></tr>
           <tr><td>Modus: Nachricht</td><td>⌘ 1</td></tr>
           <tr><td>Modus: E-Mail</td><td>⌘ 2</td></tr>
           <tr><td>Text formulieren / aktualisieren</td><td>⌘ ↵</td></tr>
@@ -1467,7 +1547,6 @@
           <tr><td>Passende Emojis ein/aus</td><td>⌘ E</td></tr>
           <tr><td>Entwurf sichern</td><td>⌘ S</td></tr>
           <tr><td>Ergebnis kopieren</td><td>⌘ ⇧ C</td></tr>
-          <tr><td>Seitenleiste ein-/ausblenden</td><td>⌘ \\</td></tr>
           <tr><td>Hell- / Dunkelmodus</td><td>⌘ ⇧ D</td></tr>
           <tr><td>Vollbildmodus</td><td>⌃ ⌘ F / F11</td></tr>
         </table>
@@ -1485,7 +1564,6 @@
           <li>Erlaube beim ersten Klick den Mikrofonzugriff im Browser.</li>
           <li>Satzzeichen werden automatisch ergänzt – du kannst sie beim Diktieren auch mitsprechen (z. B. <em>„Komma“</em>, <em>„Punkt“</em>, <em>„Fragezeichen“</em>, <em>„Ausrufezeichen“</em>, <em>„Doppelpunkt“</em>, <em>„Punkt Punkt Punkt“</em> oder <em>„Neue Zeile“</em>).</li>
           <li>Funktioniert optimal in <strong>Safari</strong>, <strong>Chrome</strong> und <strong>Edge</strong> (über <code>localhost</code> oder <code>https</code>).</li>
-          <li>Auf dem Mac kannst du zusätzlich jederzeit die native Apple-Diktierfunktion über die Mikrofon-/Fn-Taste im Textfeld nutzen.</li>
         </ul>
       `
     );
