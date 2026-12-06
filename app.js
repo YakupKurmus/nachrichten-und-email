@@ -1388,12 +1388,12 @@
       'Über Nachrichten & E-Mail Studio',
       `
         <div style="text-align:center; padding: 6px 0;">
-          <div style="font-size: 38px; margin-bottom: 6px;">💬✉️</div>
-          <strong style="font-size: 16px;">Nachrichten &amp; E-Mail Studio</strong>
-          <p style="color: var(--text-secondary); margin: 4px 0 0;">Version 1.0 · Apple macOS Design</p>
+          <img src="app-icon.png" alt="Nachrichten & E-Mail App-Icon" class="about-app-icon" width="72" height="72" />
+          <div style="margin-top: 8px;"><strong style="font-size: 16px;">Nachrichten &amp; E-Mail Studio</strong></div>
+          <p style="color: var(--text-secondary); margin: 4px 0 0;">Version 1.0 · Apple macOS &amp; iPhone Design</p>
         </div>
         <p style="margin: 0; color: var(--text-secondary);">
-          Verfasse und diktiere Nachrichten sowie E-Mails mit frei kombinierbaren Text-Tonalitäten, flexibler Anredeform (Du / Sie, Herr / Frau / Damen und Herren), optionalen Emojis und Vollbildmodus.
+          Verfasse und diktiere Nachrichten sowie E-Mails mit frei kombinierbaren Text-Tonalitäten, automatischer Rechtschreib-, Grammatik- und Zeichensetzungsprüfung, flexibler Anredeform (Du / Sie, Herr / Frau / Damen und Herren), optionalen Emojis und Vollbildmodus.
         </p>
       `
     );

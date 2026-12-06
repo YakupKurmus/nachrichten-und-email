@@ -7,8 +7,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Nachrichten &amp; Mail" />
   <meta name="theme-color" content="#f2f2f7" id="meta-theme-color" />
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="icon" type="image/png" href="app-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <title>Nachrichten &amp; E-Mail Studio</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -16,7 +17,10 @@
   <!-- iPhone / iOS Top Navigation Bar (nur auf Mobilgeräten sichtbar) -->
   <header class="ios-navbar" aria-label="iPhone Navigation">
     <div class="ios-navbar-top">
-      <h1 class="ios-large-title" id="ios-nav-title">Nachricht</h1>
+      <div class="ios-title-group">
+        <img src="app-icon.png" alt="App-Icon" class="ios-nav-app-icon" width="32" height="32" />
+        <h1 class="ios-large-title" id="ios-nav-title">Nachricht</h1>
+      </div>
       <div class="ios-navbar-actions">
         <button type="button" class="ios-nav-pill recording" id="ios-dictation-pill" hidden aria-label="Diktat stoppen">
           <span class="mic-live-dot"></span>
@@ -281,6 +285,7 @@
           </div>
 
           <div class="toolbar-center">
+            <img src="app-icon.png" alt="" class="toolbar-app-icon" width="20" height="20" aria-hidden="true" />
             <span class="toolbar-title" id="toolbar-title">Neue Nachricht verfassen</span>
           </div>
 

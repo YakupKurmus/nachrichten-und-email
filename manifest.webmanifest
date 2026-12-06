@@ -1,0 +1,23 @@
+{
+  "name": "Nachrichten & E-Mail Studio",
+  "short_name": "Nachrichten & Mail",
+  "description": "Apple-Design-App zum Verfassen und Diktieren von Nachrichten und E-Mails mit Tonalitäten, Rechtschreibprüfung und Emojis.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2f2f7",
+  "theme_color": "#007aff",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

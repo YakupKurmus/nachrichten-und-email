@@ -697,8 +697,28 @@ body.is-fullscreen .mac-window {
 
 .toolbar-center {
   flex: 1;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-width: 0;
+}
+
+.toolbar-app-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+
+.about-app-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  object-fit: cover;
+  box-shadow: 0 8px 20px rgba(0, 122, 255, 0.22);
 }
 
 .toolbar-title {
@@ -1789,6 +1809,22 @@ body.is-fullscreen .mac-window {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+  }
+
+  .ios-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .ios-nav-app-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 122, 255, 0.22);
   }
 
   .ios-large-title {
