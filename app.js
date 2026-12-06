@@ -844,7 +844,7 @@
     document.documentElement.setAttribute('data-theme', t);
     el.iconSun.hidden = !dark;
     el.iconMoon.hidden = dark;
-    if (el.metaThemeColor) el.metaThemeColor.setAttribute('content', dark ? '#0b0f17' : '#f8fafc');
+    if (el.metaThemeColor) el.metaThemeColor.setAttribute('content', dark ? '#050a18' : '#eff6ff');
   }
 
   async function toggleFullscreen() {
