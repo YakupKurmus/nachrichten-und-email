@@ -1,323 +1,450 @@
 <!DOCTYPE html>
-<html lang="de" data-theme="light">
+<html lang="de" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#f3f7fe" id="meta-theme-color" />
-  <meta name="description" content="Nachrichten und E-Mails in drei Varianten neu formulieren – mit Anrede, Du/Sie, Tonfall, Rechtschreibung, Übersetzung und Emojis." />
+  <meta name="theme-color" content="#060b18" id="meta-theme-color" />
+  <meta name="description" content="Nachrichten und E-Mails im modernen Lovable-Design in drei Varianten neu formulieren – mit Anrede, Du/Sie, Tonalität, Rechtschreibung und Übersetzung." />
   <link rel="icon" type="image/png" href="app-icon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" />
-  <title>Text- &amp; E-Mail-Assistent – Texte neu formulieren</title>
-  <link rel="stylesheet" href="styles.css?v=202606" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <title>TextFlow — Nachrichten &amp; E-Mail Studio</title>
+  <link rel="stylesheet" href="styles.css?v=202607" />
 </head>
-<body>
-  <div class="app-page">
-    <!-- Top Header (Klartext Layout in Blautönen) -->
-    <header class="app-header" role="banner">
-      <div class="header-left">
-        <button type="button" class="circle-btn menu-btn" id="btn-open-menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-drawer" title="Menü öffnen (Strg/⌘+M)" aria-label="Menü öffnen">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="4" y1="7" x2="20" y2="7"/>
-            <line x1="4" y1="12" x2="16" y2="12"/>
-            <line x1="4" y1="17" x2="20" y2="17"/>
+<body data-view="home">
+  <!-- Ambient Lovable Blue Glow Hintergrund -->
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- =========================================================
+         TOP BAR: Floating Pill Menü oben links + Kreis-Button rechts
+         (Exakt wie im Lovable Mobile Screenshot, in Blautönen)
+         ========================================================= -->
+    <header class="top-bar" role="banner">
+      <div class="menu-anchor">
+        <button type="button" class="workspace-pill" id="btn-menu-pill" aria-haspopup="menu" aria-expanded="false" aria-controls="floating-menu">
+          <img src="app-icon.png" alt="App Icon" class="pill-avatar" width="28" height="28" />
+          <span class="pill-label" id="menu-pill-label">TextFlow · E-Mail</span>
+          <svg class="pill-chevrons" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m7 15 5 5 5-5"/>
+            <path d="m7 9 5-5 5 5"/>
           </svg>
         </button>
 
-        <img src="app-icon.png" alt="App Icon" class="brand-icon" width="32" height="32" />
-        <h1 class="app-title">Text- &amp; E-Mail-Assistent</h1>
-
-        <button type="button" class="circle-btn theme-btn-mobile" id="btn-theme-mobile" title="Hell- / Dunkelmodus wechseln" aria-label="Design wechseln">
-          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-          </svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-        </button>
-      </div>
-
-      <div class="header-right">
-        <div class="segmented mode-segmented" role="radiogroup" aria-label="Modus">
-          <button type="button" class="seg-btn active" id="mode-email" data-mode="email" role="radio" aria-checked="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="4" width="20" height="16" rx="2"/>
-              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+        <!-- Floating Popover Menü direkt unter dem Pill-Button -->
+        <div class="menu-backdrop" id="menu-backdrop" hidden></div>
+        <div class="floating-menu" id="floating-menu" role="menu" aria-label="App-Menü" hidden>
+          <!-- Status-Zeile (wie "Credits" oben im Screenshot) -->
+          <button type="button" class="fmenu-item fmenu-status" id="fmenu-ai" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
             </svg>
-            <span>E-Mail</span>
+            <span id="fmenu-ai-label">KI-Engine: Lokal</span>
           </button>
-          <button type="button" class="seg-btn" id="mode-message" data-mode="message" role="radio" aria-checked="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
+
+          <div class="fmenu-divider"></div>
+          <div class="fmenu-section-label">Modus</div>
+
+          <button type="button" class="fmenu-item fmenu-mode active" id="fmenu-mode-email" data-mode="email" role="menuitemradio" aria-checked="true">
+            <span class="fmenu-badge blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </span>
+            <span class="fmenu-text">E-Mail</span>
+            <svg class="fmenu-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+
+          <button type="button" class="fmenu-item fmenu-mode" id="fmenu-mode-message" data-mode="message" role="menuitemradio" aria-checked="false">
+            <span class="fmenu-badge cyan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+            </span>
+            <span class="fmenu-text">Nachricht</span>
+            <svg class="fmenu-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+
+          <div class="fmenu-divider"></div>
+
+          <button type="button" class="fmenu-item" id="fmenu-open-controls" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
             </svg>
-            <span>Nachricht</span>
+            <span>Steuerelemente &amp; Anrede</span>
+          </button>
+
+          <button type="button" class="fmenu-item" id="fmenu-open-translate" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M2 12h20"/>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+            <span id="fmenu-lang-label">Übersetzen · Deutsch</span>
+          </button>
+
+          <button type="button" class="fmenu-item" id="fmenu-open-templates" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Vorlagen &amp; Entwürfe</span>
+          </button>
+
+          <div class="fmenu-divider"></div>
+
+          <button type="button" class="fmenu-item" id="fmenu-open-settings" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+            </svg>
+            <span>Gemini API &amp; Absender</span>
+          </button>
+
+          <button type="button" class="fmenu-item danger" id="fmenu-reset" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18"/>
+              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+            </svg>
+            <span>Alles zurücksetzen</span>
           </button>
         </div>
+      </div>
 
-        <button type="button" class="circle-btn theme-btn-desktop" id="btn-theme-desktop" title="Hell- / Dunkelmodus wechseln" aria-label="Design wechseln">
-          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+      <!-- Rechts: Runder Glas-Button (Theme / Design) wie das Avatar-Icon im Screenshot -->
+      <div class="top-right">
+        <button type="button" class="avatar-circle-btn" id="btn-theme" title="Hell- / Dunkelmodus wechseln" aria-label="Design wechseln">
+          <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="4"/>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
           </svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" hidden>
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
           </svg>
         </button>
       </div>
     </header>
 
-    <!-- Main 2-Column Layout (1 Spalte Mobil, 2 Spalten Desktop) -->
-    <main class="app-main">
-      <!-- LINKE KARTE: Eingabe & Einstellungen -->
-      <section class="panel-card composer-card" aria-label="Text eingeben und Einstellungen wählen">
-        <!-- E-Mail Felder: Empfänger & Anrede -->
-        <div class="field-block" id="email-recipient-block">
-          <label for="input-email" class="field-label">Empfänger E-Mail</label>
-          <input id="input-email" type="email" inputmode="email" autocomplete="email" placeholder="name@beispiel.de" class="pill-input" />
+    <!-- =========================================================
+         MAIN CONTENT AREA (3 Views über Floating Bottom Dock)
+         1. home     -> Lovable Hero + Floating Glass Composer Box
+         2. controls -> Alle Steuerelemente (Anrede, Tonalität, Sprache, Optionen)
+         3. result   -> 3 Varianten Ergebnis + Kopieren / Senden
+         ========================================================= -->
+    <main class="main-stage">
+
+      <!-- VIEW 1: SCHREIBEN (Lovable Hero + Glass Composer mit +, Tonalität ⌄, 🎙, Senden) -->
+      <section class="stage-view view-home" id="view-home" aria-label="Text schreiben">
+        <div class="hero-header">
+          <button type="button" class="hero-chip" id="hero-status-chip">
+            <span id="hero-chip-text">E-Mail · Sie · Formell / Höflich</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+          <h1 class="hero-title" id="hero-title">Was möchtest du<br/>heute schreiben?</h1>
         </div>
 
-        <div class="field-block" id="email-salutation-block">
-          <span class="field-label">Anrede &amp; Name</span>
-          <div class="salutation-row">
-            <div class="segmented" role="radiogroup" aria-label="Anrede">
-              <button type="button" class="seg-btn active" id="sal-frau" data-sal="frau" role="radio" aria-checked="true">Frau</button>
-              <button type="button" class="seg-btn" id="sal-herr" data-sal="herr" role="radio" aria-checked="false">Herr</button>
-              <button type="button" class="seg-btn" id="sal-neutral" data-sal="neutral" role="radio" aria-checked="false">Neutral</button>
-            </div>
-            <input id="input-recipient" type="text" aria-label="Nachname oder Vorname" placeholder="Müller" class="pill-input salutation-name" autocomplete="off" />
-          </div>
-        </div>
-
-        <!-- Ansprache: Du / Sie -->
-        <div class="inline-row">
-          <span class="inline-label">Ansprache</span>
-          <div class="segmented" role="radiogroup" aria-label="Ansprache">
-            <button type="button" class="seg-btn" id="form-du" data-formality="du" role="radio" aria-checked="false">Du</button>
-            <button type="button" class="seg-btn active" id="form-sie" data-formality="sie" role="radio" aria-checked="true">Sie</button>
-          </div>
-        </div>
-
-        <!-- E-Mail Betreff -->
-        <div class="field-block" id="email-subject-block">
-          <label for="input-subject" class="field-label">Betreff (oder Thema für KI)</label>
-          <input id="input-subject" type="text" placeholder="Leer lassen für KI-Vorschlag" class="pill-input" autocomplete="off" />
-        </div>
-
-        <!-- Textfeld + Diktieren + Zeichenzähler -->
-        <div class="field-block">
-          <div class="textarea-head">
-            <label for="input-text" class="field-label no-mb" id="input-text-label">Inhalt / Stichpunkte</label>
-            <button type="button" class="clear-btn" id="btn-clear" hidden>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 6h18"/>
-                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
-                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
-              </svg>
-              <span>Eingabe leeren</span>
-            </button>
-          </div>
-
-          <textarea
-            id="input-text"
-            rows="6"
-            maxlength="5000"
-            class="composer-textarea"
-            placeholder="z. B. Termin nächste Woche verschieben, Unterlagen nachreichen…"
-          ></textarea>
-
-          <div class="dictation-live" id="dictation-live" hidden>
+        <!-- Die ikonische schwebende Lovable Composer-Box (exakt wie im Screenshot!) -->
+        <div class="lovable-composer" id="lovable-composer">
+          <!-- Live-Diktat-Anzeige -->
+          <div class="dictation-pill" id="dictation-live" hidden>
             <span class="rec-dot"></span>
             <span id="dictation-interim">Höre zu (Deutsch)…</span>
           </div>
 
-          <div class="textarea-foot">
-            <button type="button" class="dictate-btn" id="btn-dictate" aria-pressed="false" title="Text diktieren (Strg/⌘+D)">
-              <svg id="icon-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                <line x1="12" y1="19" x2="12" y2="22"/>
-              </svg>
-              <svg id="icon-mic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
-                <line x1="2" y1="2" x2="22" y2="22"/>
-                <path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/>
-                <path d="M5 10v2a7 7 0 0 0 12 5"/>
-                <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/>
-                <path d="M9 9v3a3 3 0 0 0 5.12 2.12"/>
-                <line x1="12" y1="19" x2="12" y2="22"/>
-              </svg>
-              <span id="dictate-label">Diktieren</span>
-            </button>
+          <textarea
+            id="input-text"
+            class="lovable-textarea"
+            rows="4"
+            maxlength="5000"
+            placeholder="Schreibe oder diktiere deinen Text…"
+            aria-label="Text eingeben"
+          ></textarea>
 
-            <span class="char-counter" id="char-counter">0 / 5000 Zeichen</span>
+          <!-- Untere Steuerleiste IN der Composer-Box: [+] links | [Tonalität ⌄] [🎙] [✨] rechts -->
+          <div class="composer-bar">
+            <div class="composer-bar-left">
+              <button type="button" class="cbar-icon-btn" id="btn-composer-plus" title="Anrede, Vorlagen & Optionen" aria-label="Optionen hinzufügen">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19"/>
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+              </button>
+
+              <button type="button" class="cbar-icon-btn subtle" id="btn-clear" title="Text leeren" aria-label="Eingabe leeren" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="composer-bar-right">
+              <!-- Blauer Tonalität-Dropdown-Trigger (exakt wie "Chat ⌄" im Screenshot!) -->
+              <div class="tone-popover-anchor">
+                <button type="button" class="cbar-blue-trigger" id="btn-tone-trigger" aria-haspopup="true" aria-expanded="false">
+                  <span id="composer-tone-label">Formell</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m6 9 6 6 6-6"/>
+                  </svg>
+                </button>
+
+                <!-- Floating Tonalität-Quick-Popover -->
+                <div class="tone-popover" id="tone-popover" hidden>
+                  <div class="tpop-head">
+                    <span>Tonalität &amp; Ansprache</span>
+                    <div class="mini-seg" role="radiogroup" aria-label="Du oder Sie">
+                      <button type="button" class="mseg-btn" id="pop-du" data-formality="du">Du</button>
+                      <button type="button" class="mseg-btn active" id="pop-sie" data-formality="sie">Sie</button>
+                    </div>
+                  </div>
+                  <div class="tpop-list" id="popover-tone-list"></div>
+                </div>
+              </div>
+
+              <!-- Mikrofon / Diktieren (exakt wie das Mic-Icon im Screenshot!) -->
+              <button type="button" class="cbar-icon-btn" id="btn-dictate" aria-pressed="false" title="Text diktieren (Strg/⌘+D)" aria-label="Text diktieren">
+                <svg id="icon-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                  <line x1="12" y1="19" x2="12" y2="22"/>
+                </svg>
+                <svg id="icon-mic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" hidden>
+                  <line x1="2" y1="2" x2="22" y2="22"/>
+                  <path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/>
+                  <path d="M5 10v2a7 7 0 0 0 12 5"/>
+                  <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/>
+                  <line x1="12" y1="19" x2="12" y2="22"/>
+                </svg>
+              </button>
+
+              <!-- Rechts: Hauptaktion (3 Varianten generieren — exakt an der Waveform/Action-Position!) -->
+              <button type="button" class="cbar-send-btn" id="btn-generate" title="3 Varianten erstellen (Strg/⌘+Enter)" aria-label="3 Varianten erstellen">
+                <svg id="cta-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+                </svg>
+                <span class="btn-spinner" id="cta-spinner" hidden></span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- Tonalität (Mehrfachauswahl) -->
-        <div class="field-block">
-          <span class="field-label">Tonalität</span>
-          <div class="tone-chips" id="tone-list" role="group" aria-label="Tonalität wählen"></div>
+        <!-- Dezente Quick-Meta-Zeile unter der Composer-Box -->
+        <div class="composer-subrow">
+          <span class="char-counter" id="char-counter">0 / 5000 Zeichen</span>
+          <button type="button" class="subrow-link" id="btn-quick-generate">3 Varianten erstellen →</button>
         </div>
+      </section>
 
-        <!-- Kompakte Schalter: Rechtschreibung, Emojis & Zielsprache -->
-        <div class="toggles-group">
-          <label class="switch-row" for="chk-proofread">
-            <span class="inline-label">Rechtschreibung &amp; Zeichensetzung</span>
-            <span class="switch-control">
-              <input type="checkbox" id="chk-proofread" checked />
-              <span class="switch-track"><span class="switch-thumb"></span></span>
-            </span>
-          </label>
-
-          <label class="switch-row" for="chk-emojis">
-            <span class="inline-label">Emojis hinzufügen</span>
-            <span class="switch-control">
-              <input type="checkbox" id="chk-emojis" />
-              <span class="switch-track"><span class="switch-thumb"></span></span>
-            </span>
-          </label>
-
-          <div class="inline-row">
-            <label for="quick-lang" class="inline-label">Zielsprache</label>
-            <select id="quick-lang" class="pill-select" aria-label="Zielsprache wählen"></select>
+      <!-- VIEW 2: STEUERELEMENTE (Mittlerer Tab ⊞ im Bottom Dock) -->
+      <section class="stage-view view-controls" id="view-controls" aria-label="Steuerelemente und Optionen">
+        <div class="glass-card controls-card">
+          <div class="card-head">
+            <h2 class="card-title">Steuerelemente</h2>
+            <div class="glass-seg" role="radiogroup" aria-label="Modus">
+              <button type="button" class="gseg-btn active" id="ctrl-mode-email" data-mode="email">E-Mail</button>
+              <button type="button" class="gseg-btn" id="ctrl-mode-message" data-mode="message">Nachricht</button>
+            </div>
           </div>
-        </div>
 
-        <!-- Sticky Mobile / Static Desktop Hauptbutton -->
-        <div class="cta-bar">
-          <button type="button" class="primary-cta" id="btn-generate">
-            <svg class="cta-icon-sparkles" id="cta-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
-            </svg>
-            <span class="btn-spinner" id="cta-spinner" hidden></span>
-            <span id="cta-label">3 E-Mail-Varianten erstellen</span>
+          <!-- E-Mail Felder -->
+          <div class="ctrl-group" id="ctrl-email-fields">
+            <div class="field-block">
+              <label for="input-email" class="field-label">Empfänger E-Mail</label>
+              <input id="input-email" type="email" inputmode="email" autocomplete="email" placeholder="name@beispiel.de" class="glass-input" />
+            </div>
+
+            <div class="field-block">
+              <span class="field-label">Anrede &amp; Name</span>
+              <div class="sal-row">
+                <div class="glass-seg sal-seg" role="radiogroup" aria-label="Anrede">
+                  <button type="button" class="gseg-btn active" id="sal-frau" data-sal="frau">Frau</button>
+                  <button type="button" class="gseg-btn" id="sal-herr" data-sal="herr">Herr</button>
+                  <button type="button" class="gseg-btn" id="sal-neutral" data-sal="neutral">Neutral</button>
+                </div>
+                <input id="input-recipient" type="text" placeholder="Müller" class="glass-input sal-input" autocomplete="off" aria-label="Name des Empfängers" />
+              </div>
+            </div>
+
+            <div class="field-block">
+              <label for="input-subject" class="field-label">Betreff (leer = KI-Vorschlag)</label>
+              <input id="input-subject" type="text" placeholder="Wird automatisch vorgeschlagen…" class="glass-input" autocomplete="off" />
+            </div>
+          </div>
+
+          <!-- Ansprache -->
+          <div class="inline-ctrl">
+            <span class="ctrl-label">Ansprache</span>
+            <div class="glass-seg" role="radiogroup" aria-label="Ansprache">
+              <button type="button" class="gseg-btn" id="form-du" data-formality="du">Du</button>
+              <button type="button" class="gseg-btn active" id="form-sie" data-formality="sie">Sie</button>
+            </div>
+          </div>
+
+          <!-- Tonalität -->
+          <div class="field-block">
+            <span class="field-label">Tonalität (Mehrfachauswahl)</span>
+            <div class="tone-chips" id="tone-list" role="group" aria-label="Tonalitäten"></div>
+          </div>
+
+          <!-- Zielsprache -->
+          <div class="inline-ctrl">
+            <label for="quick-lang" class="ctrl-label">Übersetzen</label>
+            <select id="quick-lang" class="glass-select" aria-label="Zielsprache wählen"></select>
+          </div>
+
+          <!-- Schalter: Rechtschreibung & Emojis -->
+          <div class="switches-box">
+            <label class="switch-row" for="chk-proofread">
+              <span class="ctrl-label">Rechtschreibung &amp; Zeichensetzung</span>
+              <span class="switch-control">
+                <input type="checkbox" id="chk-proofread" checked />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </span>
+            </label>
+
+            <label class="switch-row" for="chk-emojis">
+              <span class="ctrl-label">Emojis hinzufügen</span>
+              <span class="switch-control">
+                <input type="checkbox" id="chk-emojis" />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </span>
+            </label>
+          </div>
+
+          <button type="button" class="blue-pill-cta" id="btn-controls-apply">
+            <span>Übernehmen &amp; 3 Varianten erstellen</span>
           </button>
         </div>
       </section>
 
-      <!-- RECHTE KARTE: 3 Varianten Ergebnis -->
-      <section id="ergebnis" class="panel-card result-card" aria-label="Erstellte Varianten">
-        <div class="result-top-bar">
-          <div class="variant-tabs" role="tablist" aria-label="Varianten wählen">
-            <button type="button" class="variant-tab active" data-variant="0" role="tab" aria-selected="true" disabled>Variante 1</button>
-            <button type="button" class="variant-tab" data-variant="1" role="tab" aria-selected="false" disabled>Variante 2</button>
-            <button type="button" class="variant-tab" data-variant="2" role="tab" aria-selected="false" disabled>Variante 3</button>
-          </div>
-          <div class="result-badges">
-            <button type="button" class="mini-badge" id="badge-lang" hidden title="Sprache ändern"></button>
-            <button type="button" class="mini-badge ai-badge" id="badge-engine" title="KI-Einstellungen öffnen">
-              <span class="ai-dot" id="ai-dot"></span>
-              <span id="engine-label">Lokal</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Zustand 1: Laden -->
-        <div class="result-loading" id="result-loading" aria-live="polite" hidden>
-          <div class="skeleton-bar" style="width: 80%"></div>
-          <div class="skeleton-bar" style="width: 95%"></div>
-          <div class="skeleton-bar" style="width: 70%"></div>
-          <div class="skeleton-bar" style="width: 88%"></div>
-          <div class="skeleton-bar" style="width: 60%"></div>
-          <p class="loading-text" id="loading-text">Drei Varianten werden formuliert…</p>
-        </div>
-
-        <!-- Zustand 2: Leer -->
-        <div class="result-empty" id="result-empty">
-          <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
-          </svg>
-          <p class="empty-title">Noch keine Varianten</p>
-          <p class="empty-desc">Gib links deinen Text ein, wähle Tonfall und Ansprache – hier erscheinen dann drei Vorschläge.</p>
-        </div>
-
-        <!-- Zustand 3: E-Mail Ergebnis -->
-        <div class="result-email" id="result-email" hidden>
-          <div class="copy-actions-row">
-            <button type="button" class="pill-btn" id="btn-copy-recipient" disabled>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-              <span>Empfänger kopieren</span>
-            </button>
-            <button type="button" class="pill-btn" id="btn-copy-subject">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-              <span>Betreff kopieren</span>
-            </button>
-            <button type="button" class="pill-btn" id="btn-copy-body">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-              <span>Nachricht kopieren</span>
-            </button>
-            <div class="copy-all-wrap">
-              <button type="button" class="pill-btn solid" id="btn-copy-all">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                <span>Alles kopieren</span>
-              </button>
-              <button type="button" class="pill-btn accent" id="btn-open-mail" title="Direkt in E-Mail-App öffnen">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                <span>In Mail</span>
+      <!-- VIEW 3: ERGEBNIS (Rechter Tab 💬 im Bottom Dock — 3 Varianten) -->
+      <section class="stage-view view-result" id="view-result" aria-label="Ergebnis und 3 Varianten">
+        <div class="glass-card result-card">
+          <div class="result-top">
+            <div class="variant-tabs" role="tablist" aria-label="Varianten wählen">
+              <button type="button" class="vtab active" data-variant="0" role="tab" aria-selected="true" disabled>Variante 1</button>
+              <button type="button" class="vtab" data-variant="1" role="tab" aria-selected="false" disabled>Variante 2</button>
+              <button type="button" class="vtab" data-variant="2" role="tab" aria-selected="false" disabled>Variante 3</button>
+            </div>
+            <div class="result-meta">
+              <button type="button" class="mini-pill" id="badge-lang" hidden></button>
+              <button type="button" class="mini-pill" id="badge-engine">
+                <span class="ai-dot" id="ai-dot"></span>
+                <span id="engine-label">Lokal</span>
               </button>
             </div>
           </div>
 
-          <div class="result-box">
-            <div class="result-box-head">
-              <span class="field-label no-mb">Betreff</span>
-              <button type="button" class="icon-copy-btn" id="btn-copy-subject-icon" aria-label="Betreff kopieren" title="Betreff kopieren">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-              </button>
-            </div>
-            <input type="text" id="output-subject" class="editable-subject" aria-label="Generierter Betreff" />
+          <!-- Lade-Skeleton -->
+          <div class="result-loading" id="result-loading" hidden aria-live="polite">
+            <div class="skel" style="width: 78%"></div>
+            <div class="skel" style="width: 94%"></div>
+            <div class="skel" style="width: 68%"></div>
+            <div class="skel" style="width: 86%"></div>
+            <p class="loading-label" id="loading-text">Drei Varianten werden formuliert…</p>
           </div>
 
-          <div class="result-box result-box-grow">
-            <div class="result-box-head">
-              <span class="field-label no-mb">Nachricht</span>
-              <button type="button" class="icon-copy-btn" id="btn-copy-body-icon" aria-label="Nachricht kopieren" title="Nachricht kopieren">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-              </button>
-            </div>
-            <textarea id="output-email-body" class="editable-body" rows="8" aria-label="Generierter E-Mail-Text"></textarea>
-          </div>
-        </div>
-
-        <!-- Zustand 4: Nachricht Ergebnis (Blaue Chat-Sprechblase wie im Lovable-Vorbild) -->
-        <div class="result-message" id="result-message" hidden>
-          <div class="chat-bubble">
-            <textarea id="output-msg-body" class="editable-body bubble-body" rows="5" aria-label="Generierte Nachricht"></textarea>
-            <div class="bubble-foot">
-              <span id="output-msg-count">0 Zeichen</span>
-              <button type="button" class="icon-copy-btn" id="btn-copy-msg-icon" aria-label="Nachricht kopieren" title="Nachricht kopieren">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-              </button>
-            </div>
+          <!-- Leer-Zustand -->
+          <div class="result-empty" id="result-empty">
+            <svg class="empty-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+            </svg>
+            <p class="empty-title">Noch keine Varianten</p>
+            <p class="empty-desc">Schreibe oder diktiere deinen Text auf dem Start-Tab und tippe auf ✨ – hier erscheinen dann drei fertige Vorschläge.</p>
           </div>
 
-          <div class="msg-actions-row">
-            <button type="button" class="pill-btn solid full-grow" id="btn-copy-msg">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-              <span>Nachricht kopieren</span>
-            </button>
-            <button type="button" class="pill-btn accent" id="btn-send-msg">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-              <span>Senden</span>
-            </button>
+          <!-- E-Mail Ergebnis -->
+          <div class="result-email" id="result-email" hidden>
+            <div class="action-pills">
+              <button type="button" class="g-pill" id="btn-copy-recipient" disabled>Empfänger</button>
+              <button type="button" class="g-pill" id="btn-copy-subject">Betreff</button>
+              <button type="button" class="g-pill" id="btn-copy-body">Text</button>
+              <button type="button" class="g-pill solid" id="btn-copy-all">Alles kopieren</button>
+              <button type="button" class="g-pill blue-soft" id="btn-open-mail">In Mail</button>
+            </div>
+
+            <div class="result-box">
+              <div class="rbox-head">
+                <span class="field-label no-mb">Betreff</span>
+                <button type="button" class="rbox-copy" id="btn-copy-subject-icon" aria-label="Betreff kopieren">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                </button>
+              </div>
+              <input type="text" id="output-subject" class="edit-subject" aria-label="Betreff" />
+            </div>
+
+            <div class="result-box grow">
+              <div class="rbox-head">
+                <span class="field-label no-mb">Nachricht</span>
+                <button type="button" class="rbox-copy" id="btn-copy-body-icon" aria-label="Nachricht kopieren">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                </button>
+              </div>
+              <textarea id="output-email-body" class="edit-body" rows="7" aria-label="E-Mail Text"></textarea>
+            </div>
+          </div>
+
+          <!-- Nachricht Ergebnis (Blaue Glas-Sprechblase) -->
+          <div class="result-message" id="result-message" hidden>
+            <div class="blue-chat-bubble">
+              <textarea id="output-msg-body" class="edit-body bubble-ta" rows="5" aria-label="Nachrichtentext"></textarea>
+              <div class="bubble-meta">
+                <span id="output-msg-count">0 Zeichen</span>
+                <button type="button" class="rbox-copy" id="btn-copy-msg-icon" aria-label="Nachricht kopieren">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="msg-footer-btns">
+              <button type="button" class="blue-pill-cta flex-1" id="btn-copy-msg">Nachricht kopieren</button>
+              <button type="button" class="g-pill blue-soft tall" id="btn-send-msg">Senden</button>
+            </div>
           </div>
         </div>
       </section>
     </main>
+
+    <!-- =========================================================
+         SIGNATURE FLOATING GLASS BOTTOM DOCK (Exakt wie im Screenshot!)
+         3 Icons: Home (Schreiben) · Grid (Steuerelemente) · Chat (Ergebnis)
+         Aktiver Tab in leuchtender blauer Pill!
+         ========================================================= -->
+    <nav class="floating-dock" role="tablist" aria-label="Hauptnavigation">
+      <button type="button" class="dock-btn active" id="dock-home" data-view-btn="home" role="tab" aria-selected="true" aria-label="Schreiben" title="Schreiben">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z"/>
+          <path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 0 1-.75-.75v-4.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H5.625a1.875 1.875 0 0 1-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z"/>
+        </svg>
+      </button>
+
+      <button type="button" class="dock-btn" id="dock-controls" data-view-btn="controls" role="tab" aria-selected="false" aria-label="Steuerelemente" title="Steuerelemente">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7.5" height="7.5" rx="2"/>
+          <rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/>
+          <rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/>
+          <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>
+        </svg>
+      </button>
+
+      <button type="button" class="dock-btn" id="dock-result" data-view-btn="result" role="tab" aria-selected="false" aria-label="Ergebnis (3 Varianten)" title="Ergebnis">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span class="dock-dot" id="dock-ready-dot" hidden></span>
+      </button>
+    </nav>
   </div>
 
-  <!-- Slide-Over Menü (oben links) für Zusatzfunktionen -->
-  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
-  <aside class="drawer" id="menu-drawer" role="dialog" aria-modal="true" aria-label="Menü & Erweiterte Optionen" hidden>
-    <div class="drawer-head">
-      <div class="drawer-head-text">
-        <h2 class="drawer-title">Menü</h2>
-        <p class="drawer-sub" id="drawer-summary">E-Mail · Sie · Formell / Höflich</p>
-      </div>
-      <button type="button" class="circle-btn" id="btn-close-menu" aria-label="Menü schließen">
+  <!-- =========================================================
+       FLOATING GLASS MODAL-SHEET (Übersetzen · Vorlagen · Einstellungen)
+       ========================================================= -->
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+  <div class="glass-sheet" id="glass-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h3 id="sheet-title">Einstellungen</h3>
+      <button type="button" class="cbar-icon-btn" id="btn-sheet-close" aria-label="Schließen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <line x1="18" y1="6" x2="6" y2="18"/>
           <line x1="6" y1="6" x2="18" y2="18"/>
@@ -325,96 +452,53 @@
       </button>
     </div>
 
-    <nav class="drawer-tabs" role="tablist" aria-label="Menü-Reiter">
-      <button type="button" class="d-tab active" data-tab="sprache" role="tab" aria-selected="true">Übersetzen</button>
-      <button type="button" class="d-tab" data-tab="vorlagen" role="tab" aria-selected="false">Vorlagen</button>
-      <button type="button" class="d-tab" data-tab="entwuerfe" role="tab" aria-selected="false">Entwürfe</button>
-      <button type="button" class="d-tab" data-tab="einstellungen" role="tab" aria-selected="false">Einstellungen</button>
-    </nav>
-
-    <div class="drawer-content">
-      <!-- Reiter 1: Übersetzen -->
-      <section class="d-panel active" id="panel-sprache" role="tabpanel">
-        <div class="panel-meta-row">
-          <span class="meta-label">Zielsprache (12 Sprachen)</span>
-          <span class="count-pill" id="lang-active-pill">🇩🇪 Deutsch</span>
-        </div>
+    <div class="sheet-body">
+      <!-- Sheet Tab: Übersetzen (12 Sprachen) -->
+      <div class="sheet-section" id="sheet-translate" hidden>
         <div class="lang-grid" id="lang-grid" role="radiogroup" aria-label="Zielsprache wählen"></div>
-      </section>
+      </div>
 
-      <!-- Reiter 2: Vorlagen -->
-      <section class="d-panel" id="panel-vorlagen" role="tabpanel" hidden>
-        <div class="panel-meta-row">
-          <span class="meta-label">Schnellvorlagen</span>
-        </div>
-        <div class="action-list" id="templates-list"></div>
-      </section>
+      <!-- Sheet Tab: Vorlagen & Entwürfe -->
+      <div class="sheet-section" id="sheet-templates" hidden>
+        <div class="sheet-subhead">Schnellvorlagen</div>
+        <div class="sheet-list" id="templates-list"></div>
 
-      <!-- Reiter 3: Entwürfe -->
-      <section class="d-panel" id="panel-entwuerfe" role="tabpanel" hidden>
-        <div class="action-list">
-          <button type="button" class="action-row" id="btn-save-draft">
-            <span>💾</span>
-            <span>Aktuellen Text als Entwurf speichern</span>
-          </button>
-          <button type="button" class="action-row" id="btn-export-txt">
-            <span>📄</span>
-            <span>Ergebnis als Textdatei (.txt) exportieren</span>
-          </button>
+        <div class="sheet-subhead row-between">
+          <span>Entwürfe</span>
+          <div class="inline-actions">
+            <button type="button" class="mini-pill" id="btn-save-draft">💾 Speichern</button>
+            <button type="button" class="mini-pill" id="btn-export-txt">📄 .txt</button>
+          </div>
         </div>
-
-        <div class="panel-meta-row">
-          <span class="meta-label">Gespeicherte Entwürfe</span>
-          <span class="count-pill" id="draft-count">0</span>
-        </div>
-        <div class="action-list" id="drafts-list">
+        <div class="sheet-list" id="drafts-list">
           <p class="empty-note">Noch keine Entwürfe gespeichert.</p>
         </div>
-      </section>
+      </div>
 
-      <!-- Reiter 4: Einstellungen -->
-      <section class="d-panel" id="panel-einstellungen" role="tabpanel" hidden>
+      <!-- Sheet Tab: Gemini API & Absender -->
+      <div class="sheet-section" id="sheet-settings" hidden>
         <div class="field-block">
           <label for="input-sender" class="field-label">Dein Name (Absender-Signatur, optional)</label>
-          <input type="text" id="input-sender" class="pill-input" placeholder="z. B. Yakup" autocomplete="name" />
+          <input type="text" id="input-sender" class="glass-input" placeholder="z. B. Yakup" autocomplete="name" />
         </div>
 
         <div class="field-block">
           <label for="input-gemini-key" class="field-label">Google Gemini API-Schlüssel (optional)</label>
-          <input type="password" id="input-gemini-key" class="pill-input" placeholder="AIza…" autocomplete="off" />
-          <p class="helper-text">Ohne Schlüssel läuft die lokale Stil- &amp; Übersetzungs-Engine. Mit kostenlosem Gemini-Key werden alle 3 Varianten direkt per KI erzeugt (lokal gespeichert).</p>
-          <div class="key-btn-row">
-            <button type="button" class="pill-btn solid" id="btn-save-key">Schlüssel speichern</button>
-            <button type="button" class="pill-btn" id="btn-clear-key">Entfernen</button>
+          <input type="password" id="input-gemini-key" class="glass-input" placeholder="AIza…" autocomplete="off" />
+          <p class="helper-note">Ohne Schlüssel läuft die lokale Stil- &amp; Übersetzungs-Engine. Mit kostenlosem Gemini-Key werden alle 3 Varianten direkt per KI erzeugt (lokal gespeichert).</p>
+          <div class="key-btns">
+            <button type="button" class="blue-pill-cta flex-1" id="btn-save-key">Schlüssel speichern</button>
+            <button type="button" class="g-pill tall" id="btn-clear-key">Entfernen</button>
           </div>
         </div>
-
-        <div class="action-list">
-          <button type="button" class="action-row" id="btn-drawer-theme">
-            <span>🌓</span>
-            <span>Hell- / Dunkelmodus wechseln</span>
-          </button>
-          <button type="button" class="action-row" id="btn-drawer-fullscreen">
-            <span>⛶</span>
-            <span>Vollbildmodus ein/aus</span>
-          </button>
-          <button type="button" class="action-row danger" id="btn-reset-all">
-            <span>🗑️</span>
-            <span>Alle Felder zurücksetzen</span>
-          </button>
-        </div>
-      </section>
+      </div>
     </div>
+  </div>
 
-    <div class="drawer-foot">
-      <button type="button" class="primary-cta" id="btn-drawer-done">Fertig</button>
-    </div>
-  </aside>
-
-  <!-- Toast (top-center wie im Lovable-Vorbild) -->
+  <!-- Toast (top-center) -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="textEngine.js?v=202606"></script>
-  <script src="app.js?v=202606"></script>
+  <script src="textEngine.js?v=202607"></script>
+  <script src="app.js?v=202607"></script>
 </body>
 </html>
