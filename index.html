@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nachrichten &amp; E-Mail Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="macos-desktop">
+  <!-- macOS Apple Menu Bar -->
+  <header class="apple-menubar" role="menubar" aria-label="Apple Menüleiste">
+    <div class="menubar-left">
+      <!-- Apple Menu -->
+      <div class="menu-item-wrapper">
+        <button class="menubar-btn apple-logo-btn" data-menu="apple" aria-haspopup="true" aria-expanded="false" title="Apple-Menü">
+          <svg class="apple-svg" viewBox="0 0 170 170" fill="currentColor" aria-hidden="true">
+            <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.13-1.9-14.34-6.08-3.69-3.03-7.61-7.82-11.77-14.37-5.93-9.21-10.72-19.93-14.38-32.16-3.66-12.24-5.49-23.95-5.49-35.14 0-13.06 3.24-24.16 9.73-33.27 6.49-9.12 14.95-13.86 25.38-14.22 4.92 0 10.74 1.49 17.46 4.46 6.72 2.97 11.04 4.49 12.96 4.56 1.56 0 6.25-1.76 14.07-5.28 7.82-3.52 14.41-4.97 19.77-4.38 14.63 1.18 25.64 6.95 33.03 17.34-13.08 7.93-19.51 19.04-19.31 33.32.2 11.12 4.28 20.38 12.24 27.76 5.56 5.21 12.01 8.43 19.35 9.65-1.56 4.86-3.27 9.48-5.13 13.86zM119.22 31.01c0 8.59-3.13 16.61-9.39 24.06-7.55 8.83-16.69 13.94-26.6 13.13-.13-1.05-.21-2.16-.21-3.33 0-8.24 3.59-17.07 10.76-25.21 3.43-3.94 7.79-7.21 13.08-9.81 5.29-2.59 10.29-4.03 15.01-4.31.18 1.84.27 3.67.27 5.47h-2.92z"/>
+          </svg>
+        </button>
+        <div class="menubar-dropdown" id="menu-apple" role="menu">
+          <button class="dropdown-item" data-action="about" role="menuitem">Über Nachrichten &amp; E-Mail</button>
+          <div class="dropdown-separator"></div>
+          <button class="dropdown-item" data-action="settings" role="menuitem"><span>Einstellungen…</span><kbd>⌘,</kbd></button>
+          <div class="dropdown-separator"></div>
+          <button class="dropdown-item" data-action="toggle-fullscreen" role="menuitem"><span>Vollbildmodus ein/aus</span><kbd>⌃⌘F</kbd></button>
+          <button class="dropdown-item" data-action="toggle-theme" role="menuitem"><span>Erscheinungsbild wechseln</span><kbd>⌘⇧D</kbd></button>
+        </div>
+      </div>
+
+      <!-- App Menu -->
+      <div class="menu-item-wrapper">
+        <button class="menubar-btn app-name-btn" data-menu="app" aria-haspopup="true" aria-expanded="false">Nachrichten &amp; E-Mail</button>
+        <div class="menubar-dropdown" id="menu-app" role="menu">
+          <button class="dropdown-item" data-action="about" role="menuitem">Über diese App</button>
+          <div class="dropdown-separator"></div>
+          <button class="dropdown-item" data-action="settings" role="menuitem"><span>Einstellungen…</span><kbd>⌘,</kbd></button>
+          <div class="dropdown-separator"></div>
+          <button class="dropdown-item" data-action="reset-all" role="menuitem">Alle Felder zurücksetzen</button>
+        </div>
+      </div>
+
+      <!-- Ablage (File) -->
+      <div class="menu-item-wrapper">
+        <button class="menubar-btn" data-menu="file" aria-haspopup="true" aria-expanded="false">Ablage</button>
+        <div class="menubar-dropdown" id="menu-file" role="menu">
+          <button class="dropdown-item" data-action="mode-message" role="menuitem"><span>Neue Nachricht</span><kbd>⌘1</kbd></button>
+          <button class="dropdown-item" data-action="mode-email" role="menuitem"><span>Neue E-Mail</span><kbd>⌘2</kbd></button>
+          <div class="dropdown-separator"></div>
+          <button class="dropdown-item" data-action="save-draft" role="menuitem"><span>Entwurf sichern</span><kbd>⌘S</kbd></button>
+          <button class="dropdown-item" data-action="export-txt" role="menuitem"><span>Als Textdatei exportieren…</span><kbd>⌘⇧E</kbd></button>
+          <div class="dropdown-separator"></div>
+          <button class="dropdown-item" data-action="open-external" role="menuitem">In Apple Mail / Nachrichten öffnen</button>
+          <button class="dropdown-item" data-action="print" role="menuitem"><span>Drucken…</span><kbd>⌘P</kbd></button>
+        </div>
+      </div>
+
+      <!-- Bearbeiten (Edit) -->
+      <div class="menu-item-wrapper">
+        <button class="menubar-btn" data-menu="edit" aria-haspopup="true" aria-expanded="false">Bearbeiten</button>
+        <div class="menubar-dropdown" id="menu-edit" role="menu">
+          <button class="dropdown-item" data-action="generate" role="menuitem"><span>Text formulieren / aktualisieren</span><kbd>⌘↵</kbd></button>
+          <button class="dropdown-item" data-action="copy-output" role="menuitem"><span>Ergebnis kopieren</span><kbd>⌘⇧C</kbd></button>
+          <div class="dropdown-separator"></div>
+          <button class="dropdown-item" data-action="toggle-dictation" role="menuitem"><span>Diktat starten / stoppen</span><kbd>⌘D</kbd></button>
+          <button class="dropdown-item" data-action="insert-sample" role="menuitem">Beispieltext einfügen</button>
+          <div class="dropdown-separator"></div>
+          <button class="dropdown-item" data-action="clear-input" role="menuitem">Eingabe leeren</button>
+        </div>
+      </div>
+
+      <!-- Format -->
+      <div class="menu-item-wrapper">
+        <button class="menubar-btn" data-menu="format" aria-haspopup="true" aria-expanded="false">Format</button>
+        <div class="menubar-dropdown" id="menu-format" role="menu">
+          <div class="dropdown-label">Anredeform</div>
+          <button class="dropdown-item" data-action="formality-du" role="menuitem"><span class="check-slot" id="menu-check-du"></span><span>Du (persönlich)</span></button>
+          <button class="dropdown-item" data-action="formality-sie" role="menuitem"><span class="check-slot" id="menu-check-sie"></span><span>Sie (förmlich)</span></button>
+          <div class="dropdown-separator"></div>
+          <div class="dropdown-label">Empfänger-Anrede</div>
+          <button class="dropdown-item" data-action="salutation-herr" role="menuitem"><span class="check-slot" id="menu-check-herr"></span><span>Herr</span></button>
+          <button class="dropdown-item" data-action="salutation-frau" role="menuitem"><span class="check-slot" id="menu-check-frau"></span><span>Frau</span></button>
+          <button class="dropdown-item" data-action="salutation-damen-herren" role="menuitem"><span class="check-slot" id="menu-check-damen-herren"></span><span>Damen und Herren</span></button>
+          <div class="dropdown-separator"></div>
+          <button class="dropdown-item" data-action="toggle-proofread" role="menuitem"><span class="check-slot" id="menu-check-proofread"></span><span>Rechtschreibung &amp; Grammatik prüfen</span><kbd>⌘K</kbd></button>
+          <button class="dropdown-item" data-action="toggle-emojis" role="menuitem"><span class="check-slot" id="menu-check-emojis"></span><span>Passende Emojis</span><kbd>⌘E</kbd></button>
+          <button class="dropdown-item" data-action="reset-tones" role="menuitem">Tonalitäten zurücksetzen</button>
+        </div>
+      </div>
+
+      <!-- Darstellung (View) -->
+      <div class="menu-item-wrapper">
+        <button class="menubar-btn" data-menu="view" aria-haspopup="true" aria-expanded="false">Darstellung</button>
+        <div class="menubar-dropdown" id="menu-view" role="menu">
+          <button class="dropdown-item" data-action="toggle-sidebar" role="menuitem"><span>Seitenleiste ein-/ausblenden</span><kbd>⌘\</kbd></button>
+          <button class="dropdown-item" data-action="toggle-theme" role="menuitem"><span>Hell / Dunkel umschalten</span><kbd>⌘⇧D</kbd></button>
+          <div class="dropdown-separator"></div>
+          <button class="dropdown-item" data-action="toggle-fullscreen" role="menuitem"><span>Vollbildmodus ein/aus</span><kbd>⌃⌘F</kbd></button>
+        </div>
+      </div>
+
+      <!-- Hilfe (Help) -->
+      <div class="menu-item-wrapper">
+        <button class="menubar-btn" data-menu="help" aria-haspopup="true" aria-expanded="false">Hilfe</button>
+        <div class="menubar-dropdown" id="menu-help" role="menu">
+          <button class="dropdown-item" data-action="shortcuts" role="menuitem">Tastaturkurzbefehle</button>
+          <button class="dropdown-item" data-action="dictation-help" role="menuitem">Hilfe zur Diktierfunktion</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="menubar-right">
+      <button class="menubar-status-btn" id="menubar-dictation-indicator" title="Diktat aktiv — Klicken zum Stoppen" hidden>
+        <span class="mic-live-dot"></span>
+        <span>Diktat</span>
+      </button>
+      <button class="menubar-icon-btn" id="menubar-theme-btn" title="Hell-/Dunkelmodus wechseln" aria-label="Erscheinungsbild wechseln">
+        <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" hidden>
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+      <button class="menubar-icon-btn" id="menubar-fullscreen-btn" title="Vollbildmodus umschalten (⌃⌘F)" aria-label="Vollbildmodus">
+        <svg id="fs-icon-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 3 21 3 21 9"/>
+          <polyline points="9 21 3 21 3 15"/>
+          <line x1="21" y1="3" x2="14" y2="10"/>
+          <line x1="3" y1="21" x2="10" y2="14"/>
+        </svg>
+        <svg id="fs-icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" hidden>
+          <polyline points="4 14 10 14 10 20"/>
+          <polyline points="20 10 14 10 14 4"/>
+          <line x1="14" y1="10" x2="21" y2="3"/>
+          <line x1="3" y1="21" x2="10" y2="14"/>
+        </svg>
+      </button>
+      <span class="menubar-clock" id="menubar-clock" aria-live="off">So. 6. Dez. 12:33</span>
+    </div>
+  </header>
+
+  <!-- Main macOS Application Window -->
+  <div class="desktop-stage" id="desktop-stage">
+    <main class="mac-window" id="mac-window" role="application" aria-label="Nachrichten und E-Mail Studio">
+      <!-- Sidebar (Vibrancy Translucent Panel) -->
+      <aside class="mac-sidebar" id="mac-sidebar" aria-label="Seitenleiste">
+        <!-- Traffic Lights -->
+        <div class="window-controls">
+          <div class="traffic-lights" role="group" aria-label="Fenstersteuerung">
+            <button class="traffic-btn close" id="btn-traffic-close" title="Eingaben zurücksetzen" aria-label="Zurücksetzen">
+              <span class="traffic-glyph">×</span>
+            </button>
+            <button class="traffic-btn minimize" id="btn-traffic-minimize" title="Seitenleiste einklappen" aria-label="Seitenleiste einklappen">
+              <span class="traffic-glyph">−</span>
+            </button>
+            <button class="traffic-btn fullscreen" id="btn-traffic-fullscreen" title="Vollbildmodus ein/aus" aria-label="Vollbildmodus">
+              <span class="traffic-glyph">⤢</span>
+            </button>
+          </div>
+          <span class="sidebar-badge" id="engine-badge" title="Text-Engine">Lokal</span>
+        </div>
+
+        <div class="sidebar-scroll">
+          <!-- Mode Navigation -->
+          <section class="sidebar-section">
+            <h2 class="sidebar-heading">Verfassen</h2>
+            <nav class="sidebar-nav" aria-label="Modus wählen">
+              <button class="sidebar-item active" data-mode="message" id="nav-message">
+                <span class="sidebar-icon icon-messages" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 3C6.48 3 2 6.84 2 11.58c0 2.58 1.32 4.89 3.43 6.46-.14 1.31-.68 2.6-1.45 3.48-.15.17-.02.44.21.41 1.85-.24 3.51-.95 4.71-1.88.99.28 2.04.43 3.1.43 5.52 0 10-3.84 10-8.9C22 6.84 17.52 3 12 3z"/>
+                  </svg>
+                </span>
+                <span class="sidebar-label">Nachricht</span>
+                <span class="sidebar-shortcut">⌘1</span>
+              </button>
+              <button class="sidebar-item" data-mode="email" id="nav-email">
+                <span class="sidebar-icon icon-mail" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h13A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-13zm2.15-.5L12 10.64 18.85 5H5.15zm13.85 2.09-6.36 5.23a1 1 0 0 1-1.28 0L5 7.09V18.5c0 .28.22.5.5.5h13a.5.5 0 0 0 .5-.5V7.09z"/>
+                  </svg>
+                </span>
+                <span class="sidebar-label">E-Mail</span>
+                <span class="sidebar-shortcut">⌘2</span>
+              </button>
+            </nav>
+          </section>
+
+          <!-- Templates -->
+          <section class="sidebar-section">
+            <h2 class="sidebar-heading">Schnellvorlagen</h2>
+            <div class="sidebar-list" id="templates-list">
+              <!-- Populated by JS -->
+            </div>
+          </section>
+
+          <!-- Saved Drafts -->
+          <section class="sidebar-section">
+            <div class="sidebar-heading-row">
+              <h2 class="sidebar-heading">Entwürfe</h2>
+              <span class="draft-count" id="draft-count">0</span>
+            </div>
+            <div class="sidebar-list" id="drafts-list">
+              <p class="sidebar-empty">Noch keine Entwürfe gespeichert.</p>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Main Content Column -->
+      <div class="mac-main">
+        <!-- Unified macOS Toolbar -->
+        <div class="mac-toolbar">
+          <div class="toolbar-left">
+            <button class="toolbar-icon-btn" id="btn-toggle-sidebar" title="Seitenleiste ein-/ausblenden (⌘\)" aria-label="Seitenleiste umschalten">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+                <line x1="9" y1="4" x2="9" y2="20"/>
+              </svg>
+            </button>
+
+            <!-- Mode Segmented Control -->
+            <div class="segmented-control" role="tablist" aria-label="Nachricht oder E-Mail wählen">
+              <button class="segment-btn active" id="seg-message" data-mode="message" role="tab" aria-selected="true">
+                <span class="seg-dot msg"></span>
+                Nachricht
+              </button>
+              <button class="segment-btn" id="seg-email" data-mode="email" role="tab" aria-selected="false">
+                <span class="seg-dot mail"></span>
+                E-Mail
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar-center">
+            <span class="toolbar-title" id="toolbar-title">Neue Nachricht verfassen</span>
+          </div>
+
+          <div class="toolbar-right">
+            <button class="toolbar-btn" id="btn-save-draft" title="Entwurf sichern (⌘S)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                <polyline points="17 21 17 13 7 13 7 21"/>
+                <polyline points="7 3 7 8 15 8"/>
+              </svg>
+              <span>Sichern</span>
+            </button>
+            <button class="toolbar-btn" id="btn-toolbar-fullscreen" title="Vollbildmodus (⌃⌘F)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9"/>
+                <polyline points="9 21 3 21 3 15"/>
+                <line x1="21" y1="3" x2="14" y2="10"/>
+                <line x1="3" y1="21" x2="10" y2="14"/>
+              </svg>
+              <span id="toolbar-fs-label">Vollbild</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Split Workspace: Composer + Live Output Preview -->
+        <div class="workspace-split">
+          <!-- Left Pane: Controls & Input -->
+          <section class="pane composer-pane" aria-label="Text verfassen und anpassen">
+            <div class="pane-scroll">
+              <!-- Card 1: Anrede & Empfänger -->
+              <div class="mac-card">
+                <div class="card-header">
+                  <h3 class="card-title">Anrede &amp; Empfänger</h3>
+                  <span class="card-preview-pill" id="salutation-preview-pill">Hallo Herr …</span>
+                </div>
+
+                <div class="form-grid-2">
+                  <!-- Du / Sie -->
+                  <div class="form-field">
+                    <label class="field-label">Anredeform</label>
+                    <div class="segmented-control full-width" role="radiogroup" aria-label="Anredeform Du oder Sie">
+                      <button type="button" class="segment-btn active" data-formality="du" id="btn-formality-du" role="radio" aria-checked="true">Du</button>
+                      <button type="button" class="segment-btn" data-formality="sie" id="btn-formality-sie" role="radio" aria-checked="false">Sie</button>
+                    </div>
+                  </div>
+
+                  <!-- Herr / Frau / Damen und Herren -->
+                  <div class="form-field">
+                    <label class="field-label">Empfänger-Anrede</label>
+                    <div class="segmented-control full-width compact-seg" role="radiogroup" aria-label="Herr, Frau oder Damen und Herren">
+                      <button type="button" class="segment-btn active" data-salutation="herr" id="btn-sal-herr" role="radio" aria-checked="true">Herr</button>
+                      <button type="button" class="segment-btn" data-salutation="frau" id="btn-sal-frau" role="radio" aria-checked="false">Frau</button>
+                      <button type="button" class="segment-btn" data-salutation="damen-herren" id="btn-sal-damen-herren" role="radio" aria-checked="false">Damen &amp; Herren</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-grid-2 mt-10">
+                  <div class="form-field" id="recipient-name-field">
+                    <label class="field-label" for="input-recipient-name">Name des Empfängers <span class="optional-tag">(optional)</span></label>
+                    <input type="text" id="input-recipient-name" class="mac-input" placeholder="z. B. Lukas oder Müller" autocomplete="off" />
+                  </div>
+                  <div class="form-field">
+                    <label class="field-label" for="input-sender-name">Dein Name <span class="optional-tag">(optional)</span></label>
+                    <input type="text" id="input-sender-name" class="mac-input" placeholder="z. B. Alex" autocomplete="off" />
+                  </div>
+                </div>
+
+                <!-- E-Mail specific fields -->
+                <div class="email-only-fields" id="email-only-fields" hidden>
+                  <div class="form-grid-2 mt-10">
+                    <div class="form-field">
+                      <label class="field-label" for="input-recipient-email">E-Mail-Adresse <span class="optional-tag">(optional)</span></label>
+                      <input type="email" id="input-recipient-email" class="mac-input" placeholder="name@beispiel.de" autocomplete="off" />
+                    </div>
+                    <div class="form-field">
+                      <label class="field-label" for="input-email-subject">Betreff <span class="optional-tag">(leer = automatisch)</span></label>
+                      <input type="text" id="input-email-subject" class="mac-input" placeholder="Wird automatisch vorgeschlagen…" autocomplete="off" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 2: Text eintippen oder diktieren -->
+              <div class="mac-card">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <h3 class="card-title">Dein Text</h3>
+                    <span class="input-mode-hint">Eintippen oder per Mikrofon diktieren</span>
+                  </div>
+                  <div class="card-actions">
+                    <button type="button" class="mac-pill-btn mic-btn" id="btn-dictate" title="Text diktieren (⌘D)">
+                      <svg class="mic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" y1="19" x2="12" y2="22"/>
+                      </svg>
+                      <span id="dictate-btn-label">Diktieren</span>
+                    </button>
+                    <button type="button" class="mac-subtle-btn" id="btn-clear-input" title="Textfeld leeren">Leeren</button>
+                  </div>
+                </div>
+
+                <!-- Dictation Live Status Bar -->
+                <div class="dictation-bar" id="dictation-bar" hidden>
+                  <div class="waveform" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                  <div class="dictation-status-text">
+                    <strong id="dictation-status-title">Höre zu (Deutsch)…</strong>
+                    <span id="dictation-interim">Sprechen Sie jetzt deutlich in Ihr Mikrofon.</span>
+                  </div>
+                  <button type="button" class="mac-pill-btn stop-btn" id="btn-stop-dictation">Stoppen</button>
+                </div>
+
+                <div class="textarea-wrapper">
+                  <textarea
+                    id="input-text"
+                    class="mac-textarea"
+                    rows="5"
+                    placeholder="Schreibe hier deine Stichpunkte oder deinen Text – oder klicke oben auf „Diktieren“ und sprich einfach los…"
+                  ></textarea>
+                </div>
+
+                <div class="textarea-footer">
+                  <span class="char-counter" id="char-counter">0 Wörter · 0 Zeichen</span>
+                  <div class="footer-quick-actions">
+                    <button type="button" class="link-btn" id="btn-insert-sample">Beispiel einfügen</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 3: Tonalitäten (Mehrfachauswahl) & Emojis -->
+              <div class="mac-card">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <h3 class="card-title">Text-Tonalitäten</h3>
+                    <span class="input-mode-hint">Mehrfachauswahl möglich</span>
+                  </div>
+                  <span class="selected-count-badge" id="tone-count-badge">1 aktiv</span>
+                </div>
+
+                <div class="tone-grid" id="tone-grid" role="group" aria-label="Text-Tonalitäten auswählen">
+                  <!-- Populated by JS -->
+                </div>
+
+                <div class="mac-divider"></div>
+
+                <!-- Rechtschreibung, Grammatik & Zeichensetzung -->
+                <div class="checkbox-row">
+                  <label class="mac-checkbox-label" for="checkbox-proofread">
+                    <input type="checkbox" id="checkbox-proofread" class="mac-checkbox" checked />
+                    <span class="mac-checkbox-box" aria-hidden="true">
+                      <svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="1.5 5.5 4.5 8.5 10.5 1.5"/>
+                      </svg>
+                    </span>
+                    <span class="checkbox-text-group">
+                      <span class="checkbox-title">Rechtschreibung, Grammatik &amp; Zeichensetzung korrigieren</span>
+                      <span class="checkbox-subtitle">Ergänzt und korrigiert automatisch , . ! ? : … sowie Rechtschreibung &amp; Grammatik</span>
+                    </span>
+                  </label>
+                  <span class="selected-count-badge" id="proofread-badge">Aktiv</span>
+                </div>
+
+                <div class="mac-divider"></div>
+
+                <!-- Emoji Checkbox & Options -->
+                <div class="checkbox-row">
+                  <label class="mac-checkbox-label" for="checkbox-emojis">
+                    <input type="checkbox" id="checkbox-emojis" class="mac-checkbox" />
+                    <span class="mac-checkbox-box" aria-hidden="true">
+                      <svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="1.5 5.5 4.5 8.5 10.5 1.5"/>
+                      </svg>
+                    </span>
+                    <span class="checkbox-text-group">
+                      <span class="checkbox-title">Passende Emojis hinzufügen</span>
+                      <span class="checkbox-subtitle">Fügt kontext- und tonalitätsgerechte Emojis automatisch ein</span>
+                    </span>
+                  </label>
+                  <div class="emoji-preview-strip" id="emoji-preview-strip" aria-hidden="true">
+                    <span>😊</span><span>✨</span><span>🙏</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Primary Action Row -->
+              <div class="composer-cta-row">
+                <button type="button" class="mac-primary-btn" id="btn-generate">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"/>
+                  </svg>
+                  <span id="btn-generate-label">Nachricht formulieren</span>
+                  <kbd class="btn-kbd">⌘↵</kbd>
+                </button>
+                <button type="button" class="mac-secondary-btn" id="btn-variant" title="Alternative Formulierung erzeugen">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="23 4 23 10 17 10"/>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                  </svg>
+                  <span>Variante</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right Pane: Apple Native Preview & Editable Output -->
+          <section class="pane preview-pane" aria-label="Vorschau und fertiger Text">
+            <div class="pane-scroll">
+              <div class="preview-header-bar">
+                <div class="preview-meta">
+                  <h3 class="preview-heading" id="preview-heading">Apple Nachrichten Vorschau</h3>
+                  <div class="active-tags" id="active-tags"></div>
+                </div>
+                <div class="preview-actions">
+                  <button type="button" class="mac-pill-btn" id="btn-copy-output" title="Text kopieren (⌘⇧C)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="9" y="9" width="13" height="13" rx="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span>Kopieren</span>
+                  </button>
+                  <button type="button" class="mac-pill-btn accent-pill" id="btn-open-external" title="In System-App öffnen">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="22" y1="2" x2="11" y2="13"/>
+                      <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                    </svg>
+                    <span id="open-external-label">Senden</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Messages (iMessage) Preview Shell -->
+              <div class="imessage-frame" id="imessage-frame">
+                <div class="imessage-topbar">
+                  <div class="imessage-avatar" id="imessage-avatar">H</div>
+                  <div class="imessage-contact">
+                    <span class="imessage-name" id="imessage-contact-name">Empfänger</span>
+                    <span class="imessage-sub">iMessage · Entwurf</span>
+                  </div>
+                </div>
+                <div class="imessage-canvas">
+                  <div class="imessage-timestamp" id="imessage-timestamp">Heute, 12:33</div>
+                  <div class="imessage-bubble-row">
+                    <div class="imessage-bubble" id="imessage-bubble">
+                      Tippe oder diktiere links deinen Text, um hier sofort deine fertig formulierte Nachricht zu sehen.
+                    </div>
+                  </div>
+                  <div class="imessage-delivery">Bereit zum Senden</div>
+                </div>
+              </div>
+
+              <!-- Apple Mail Preview Shell -->
+              <div class="mail-frame" id="mail-frame" hidden>
+                <div class="mail-header-fields">
+                  <div class="mail-field-row">
+                    <span class="mail-field-key">An:</span>
+                    <span class="mail-field-val" id="mail-preview-to">Empfänger</span>
+                  </div>
+                  <div class="mail-field-row">
+                    <span class="mail-field-key">Betreff:</span>
+                    <input type="text" id="mail-preview-subject" class="mail-subject-inline" value="Kurze Rückmeldung" aria-label="E-Mail-Betreff bearbeiten" />
+                  </div>
+                  <div class="mail-field-row subtle">
+                    <span class="mail-field-key">Datum:</span>
+                    <span class="mail-field-val" id="mail-preview-date">6. Dezember 2026</span>
+                  </div>
+                </div>
+                <div class="mail-body-preview" id="mail-body-preview">
+                  Tippe oder diktiere links deinen Text, um hier sofort deine fertig formulierte E-Mail zu sehen.
+                </div>
+              </div>
+
+              <!-- Direct Editable Output Card -->
+              <div class="mac-card output-editor-card">
+                <div class="card-header">
+                  <h3 class="card-title">Feinschliff (direkt bearbeitbar)</h3>
+                  <span class="char-counter" id="output-counter">0 Wörter</span>
+                </div>
+                <textarea
+                  id="output-text"
+                  class="mac-textarea output-textarea"
+                  rows="8"
+                  placeholder="Hier erscheint dein generierter Text zum direkten Bearbeiten oder Kopieren…"
+                ></textarea>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Overlay -->
+  <div class="mac-modal-overlay" id="modal-overlay" hidden>
+    <div class="mac-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">Dialog</h2>
+        <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label="Schließen">×</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer">
+        <button type="button" class="mac-primary-btn compact" id="modal-ok-btn">Fertig</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="mac-toast" id="mac-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="textEngine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
