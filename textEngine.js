@@ -379,7 +379,14 @@ window.TextEngine = (() => {
     ['morgen vormittag', 'morgen Vormittag'], ['gestern abend', 'gestern Abend'],
     ['ein termin', 'einen Termin'], ['ein vorschlag', 'einen Vorschlag'],
     ['wegen dem angebot', 'wegen des Angebots'], ['wegen dem termin', 'wegen des Termins'],
-    ['wegen dem projekt', 'wegen des Projekts'], ['wegen dem problem', 'wegen des Problems']
+    ['wegen dem projekt', 'wegen des Projekts'], ['wegen dem problem', 'wegen des Problems'],
+    ['den unterricht nicht teilnehmen', 'nicht am Unterricht teilnehmen'],
+    ['im unterricht nicht teilnehmen', 'nicht am Unterricht teilnehmen'],
+    ['den unterricht teilnehmen', 'am Unterricht teilnehmen'],
+    ['an den unterricht', 'am Unterricht'],
+    ['die ganze woche', 'die ganze Woche'],
+    ['den ganzen tag', 'den ganzen Tag'],
+    ['der ganze tag', 'der ganze Tag']
   ];
 
   const NOUN_SET = new Set([
@@ -499,6 +506,12 @@ window.TextEngine = (() => {
       if (next !== text) { corrections += 1; text = next; }
     }
 
+    // Fälschlich großgeschriebene häufige Adjektive nach Artikeln (z. B. "die Ganze Woche" -> "die ganze Woche")
+    apply(
+      new RegExp(`(^|${NW})(der|die|das|den|dem|des|ein|eine|einen|einem|einer|mein|meine|dein|deine|ihr|ihre|unser|unsere)\\s+(Ganze|Ganzen|Ganzer|Gesamte|Gesamten|Nächste|Nächsten|Letzte|Letzten|Kommende|Kommenden|Gute|Guten|Schöne|Schönen|Kurze|Kurzen|Kleine|Kleinen|Große|Großen|Neue|Neuen|Wichtige|Wichtigen)\\s+([A-ZÄÖÜ][a-zäöüß]+)`, 'g'),
+      (_, pre, art, adj, noun) => `${pre}${art} ${adj.toLowerCase()} ${noun}`
+    );
+
     // seid -> seit vor Zeitangaben
     apply(wordRx('seid\\s+(?:gestern|heute|letzter|letztem|einem|einer|zwei|drei|vielen|langem|kurzem|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|wochen|tagen|monaten|jahren)'),
       (_, pre, m) => pre + m.replace(/^seid/i, (w) => keepCase(w, 'seit'))
@@ -599,10 +612,45 @@ window.TextEngine = (() => {
   }
 
   /* ==========================================================================
-     5. NEU: Satz- & Sprechakt-orientierte Stil-Neuformulierung (v2.0)
-     Formuliert Sätze als Ganzes natürlich um – ohne Flickwerk & ohne Zusatztext!
+     5. Vollständige Satz- & Stichpunkt-Neuformulierung (v3.0)
+     Formuliert Stichpunkte & ganze Sätze fließend, grammatikalisch korrekt
+     und spürbar passend zur gewählten Tonalität in 3 Varianten um.
      ========================================================================== */
-  function rewriteSentenceByIntent(sentence, { formality, tones, variant = 0 }) {
+  function toDassClause(sentence) {
+    const clean = sentence.trim().replace(/[,.;!?]+$/, '').trim();
+    // Nicht anwenden bei trennbaren Verben am Satzende (z. B. "... kommt am Montag an")
+    if (/\s(an|auf|aus|ab|ein|mit|nach|vor|zu|zurück|weiter|weg|los|teil)$/i.test(clean)) return null;
+    const m = clean.match(/^((?:Der|Die|Das|Ein|Eine|Unser|Unsere|Mein|Meine|Ihr|Ihre)\s+[A-ZÄÖÜ][a-zäöüß-]+|[A-ZÄÖÜa-zäöüß][A-Za-zÄÖÜäöüß-]+)\s+(kann|können|muss|müssen|wird|werden|ist|sind|hat|haben|möchte|möchten|darf|dürfen|soll|sollen|bleibt|fällt|kommt|fehlt|prüfen|senden|schicken)\s+(.+)$/);
+    if (!m) return null;
+    const rawSubj = m[1];
+    const subj = /^(Ich|Wir|Er|Sie|Es|Man|Du|Ihr)$/.test(rawSubj) && rawSubj !== 'Sie'
+      ? rawSubj.toLowerCase()
+      : rawSubj.replace(/^(Der|Die|Das|Ein|Eine|Unser|Unsere|Mein|Meine)\s/, (a) => a.toLowerCase());
+    const verb = m[2].toLowerCase();
+    const rest = m[3].replace(/[,.;!?]+$/, '').trim();
+    if (/(^|\s)(dass|weil|obwohl)\s/i.test(rest)) return null;
+    return `dass ${subj} ${rest} ${verb}`;
+  }
+
+  function invertWithAdverb(adverb, sentence) {
+    const clean = sentence.trim();
+    const m = clean.match(/^(Ich|Wir|Er|Sie|Es|Man)\s+(prüfe|prüfen|sende|senden|schicke|schicken|kläre|klären|melde|melden|habe|haben|bin|sind|kann|können|werde|werden|möchte|möchten|reiche|reichen|bitte|bitten|danke|freue|freuen)\s+(.+)$/);
+    if (!m) return null;
+    const subj = m[1] === 'Sie' ? 'Sie' : m[1].toLowerCase();
+    return `${adverb} ${m[2].toLowerCase()} ${subj} ${m[3]}`;
+  }
+
+  function addSimpleArticle(phrase) {
+    if (/^(der|die|das|den|dem|ein|eine|einen|mein|meine|meinen|unser|unsere|unseren|ihr|ihre|ihren|dein|deine|deinen)\b/i.test(phrase)) {
+      return phrase;
+    }
+    if (/^(Termin|Vertrag|Vorschlag|Antrag|Bericht)\b/i.test(phrase)) return `den ${phrase}`;
+    if (/^(Treffen|Meeting|Gespräch|Angebot|Dokument|Projekt)\b/i.test(phrase)) return `das ${phrase}`;
+    if (/^(Unterlagen|Dokumente|Fragen|Bestätigung|Rechnung|Anfrage|Nachricht)\b/i.test(phrase)) return `die ${phrase}`;
+    return phrase;
+  }
+
+  function rewriteSentenceByIntent(sentence, { formality, tones, variant = 0, sentenceIndex = 0, totalSentences = 1 }) {
     const s = sentence.trim();
     if (!s) return '';
 
@@ -619,7 +667,147 @@ window.TextEngine = (() => {
     const isPersuasive = has('ueberzeugend');
     const isUrgent = has('dringend');
 
-    let out = s;
+    let out = s.replace(/[,.;!?]+$/, '').trim();
+
+    // 0A) Unterrichts- / Schul- / Kurs- / Arbeitsabwesenheit einer Person (z. B. "Mert kann leider die ganze Woche nicht am Unterricht teilnehmen")
+    const absMatch = out.match(/^([A-ZÄÖÜ][a-zäöüß-]+)\s+(?:kann|wird|muss)\s+(?:leider\s+)?(.+?)\s+(?:nicht\s+(?:am|an\s+dem|beim|in\s+der)\s+|dem\s+)?(Unterricht|Schule|Sportunterricht|Training|Kurs|Meeting|Termin|Praktikum)(?:\s+(?:nicht\s+)?(?:teilnehmen|besuchen|fernbleiben|erscheinen))?$/i);
+    if (absMatch) {
+      const person = absMatch[1];
+      const whenRaw = absMatch[2].replace(/\bleider\b/gi, '').replace(/\s+/g, ' ').trim();
+      const when = whenRaw || 'vorerst';
+      const place = absMatch[3];
+      const prep = /^schule$/i.test(place) ? 'die Schule' : `am ${place}`;
+      const prepFern = /^schule$/i.test(place) ? 'der Schule' : `dem ${place}`;
+
+      if (isShort) {
+        return [
+          `${person} kann ${when} leider nicht ${prep} teilnehmen.`,
+          `${person} fehlt ${when} entschuldigt im ${place}.`,
+          `${person} ist ${when} leider verhindert und nimmt nicht ${prep} teil.`
+        ][variant % 3];
+      }
+      if (isOfficial || isFormal) {
+        return [
+          `Hiermit möchte ich ${isSie ? 'Ihnen' : 'dir'} mitteilen, dass ${person} ${when} leider nicht ${prep} teilnehmen kann.`,
+          `Ich möchte ${isSie ? 'Sie' : 'dich'} darüber informieren, dass ${person} ${prepFern} ${when} bedauerlicherweise fernbleiben muss.`,
+          `Leider muss ich ${person} für ${when} vom ${place} entschuldigen, da eine Teilnahme nicht möglich ist.`
+        ][variant % 3];
+      }
+      if (isLoving || isCasual) {
+        return [
+          `Leider kann ${person} ${when} nicht ${prep} teilnehmen.`,
+          `Ich wollte ${isSie ? 'Ihnen' : 'dir'} kurz Bescheid geben, dass ${person} ${when} leider nicht ${prep} dabei sein kann.`,
+          `${person} schafft es ${when} leider nicht zum ${place}.`
+        ][variant % 3];
+      }
+      return [
+        `Ich möchte ${isSie ? 'Sie' : 'dich'} kurz informieren, dass ${person} ${when} leider nicht ${prep} teilnehmen kann.`,
+        `Leider kann ${person} ${when} nicht ${prep} erscheinen.`,
+        `Hiermit gebe ich ${isSie ? 'Ihnen' : 'dir'} Bescheid, dass ${person} ${when} vom ${place} entschuldigt ist.`
+      ][variant % 3];
+    }
+
+    // 0B) Sportkarenz / Sportbefreiung / Befreiung für Zeitraum (z. B. "Sportkarenz für 14 Tage")
+    const karenzMatch = out.match(/^(?:es\s+gilt\s+(?:eine\s+)?)?(Sportkarenz|Sportbefreiung|Befreiung(?:\s+vom\s+Sportunterricht)?|Krankschreibung|Pause|Schonung)(?:\s+(?:für|von|über)\s+(.+?))?$/i);
+    if (karenzMatch) {
+      const term = karenzMatch[1];
+      const dur = (karenzMatch[2] || '').trim();
+      const durDativ = dur.replace(/\b(\d+)\s+Tage\b/gi, '$1 Tagen').replace(/\b(\d+)\s+Monate\b/gi, '$1 Monaten');
+      const lead = sentenceIndex > 0 ? ['Zudem', 'Darüber hinaus', 'Außerdem'][variant % 3] : '';
+      const durFor = dur ? ` für ${dur}` : '';
+      const durDauer = durDativ ? ` für die Dauer von ${durDativ}` : '';
+      if (isShort) {
+        return [
+          `${lead ? lead + ' besteht ' : 'Es besteht '}eine ${term}${durFor}.`,
+          `${lead ? lead + ' gilt ' : 'Es gilt '}eine ${term}${durFor}.`,
+          `Eine ${term}${durFor} ist erforderlich.`
+        ][variant % 3];
+      }
+      if (isOfficial || isFormal) {
+        return [
+          `${lead ? lead + ' besteht ' : 'Es besteht '}eine ${term}${durDauer}.`,
+          `${lead ? lead + ' ist ' : 'Es ist '}${dur ? `für ${dur} ` : ''}eine ${term} erforderlich.`,
+          `${lead ? lead + ' gilt ' : 'Es gilt '}eine ${term}${durFor}.`
+        ][variant % 3];
+      }
+      return [
+        `${lead ? lead + ' gilt ' : 'Es gilt '}eine ${term}${durFor}.`,
+        `${lead ? lead + ' ist ' : 'Es ist '}eine ${term}${durDauer} nötig.`,
+        `${lead ? lead + ' besteht ' : 'Es besteht '}eine ${term}${durFor}.`
+      ][variant % 3];
+    }
+
+    // 0C) Bestätigung / Attest / Unterlagen wird/werden nachgereicht
+    const docFollowMatch = out.match(/^(?:eine\s+|die\s+)?(ärztliche\s+)?(Bestätigung|Bescheinigung|Krankschreibung|Unterlagen|Dokumente|Attest|Nachweis)\s+(?:wird|werden|folgt|folgen)\s*(nachgereicht|nachgesendet|nachgeliefert|zugesendet|geschickt|eingereicht)?$/i);
+    if (docFollowMatch) {
+      const adj = (docFollowMatch[1] || '').trim();
+      const doc = docFollowMatch[2];
+      const isPlural = /^(Unterlagen|Dokumente)$/i.test(doc);
+      const isNeut = /^Attest$/i.test(doc);
+      const isMasc = /^Nachweis$/i.test(doc);
+      const artDef = isPlural ? 'Die' : (isNeut ? 'Das' : (isMasc ? 'Der' : 'Die'));
+      const artIndef = isPlural ? 'Entsprechende' : (isNeut ? 'Ein entsprechendes' : (isMasc ? 'Ein entsprechender' : 'Eine entsprechende'));
+      const adjPart = adj ? `${adj} ` : '';
+      const docFull = `${adjPart}${doc}`;
+      const verbPass = isPlural ? 'werden' : 'wird';
+
+      if (isShort) {
+        return [
+          `${artDef} ${docFull} ${verbPass} umgehend nachgereicht.`,
+          `${artDef} ${docFull} reichen wir zeitnah nach.`,
+          `${artIndef} ${docFull} folgt in Kürze.`
+        ][variant % 3];
+      }
+      if (isOfficial || isFormal) {
+        return [
+          `${artDef} entsprechende ${docFull} ${verbPass} selbstverständlich umgehend nachgereicht.`,
+          `${artIndef} ${docFull} lassen wir ${isSie ? 'Ihnen' : 'dir'} schnellstmöglich zukommen.`,
+          `Selbstverständlich reichen wir ${artDef.toLowerCase()} ${docFull} umgehend nach.`
+        ][variant % 3];
+      }
+      return [
+        `${artDef} ${docFull} reichen wir selbstverständlich nach.`,
+        `${artIndef} ${docFull} schicke ich ${isSie ? 'Ihnen' : 'dir'} so bald wie möglich nach.`,
+        `${artDef} ${docFull} ${verbPass} natürlich noch nachgereicht.`
+      ][variant % 3];
+    }
+
+    // 0D) Infinitiv-Stichpunkte (z. B. "Termin nächste Woche verschieben", "Unterlagen nachreichen")
+    const infMatch = out.match(/^([A-ZÄÖÜa-zäöüß][^,.!?]{3,70}?)\s+(verschieben|verlegen|nachreichen|besprechen|klären|prüfen|bestätigen|absagen|stornieren|vereinbaren|senden|schicken|übermitteln|abstimmen)$/i);
+    if (infMatch && !/^(ich|wir|er|sie|es|du|ihr|können|könnten|kannst|möchte|möchten|bitte|würde|würden|sollen|wollen)\b/i.test(out)) {
+      const obj = addSimpleArticle(infMatch[1].trim());
+      const verb = infMatch[2].toLowerCase();
+      if (sentenceIndex === 0) {
+        if (isFormal || isOfficial) {
+          return [
+            `Gerne möchte ich ${obj} ${verb}.`,
+            `Ich möchte mich erkundigen, ob wir ${obj} ${verb} können.`,
+            `Hiermit möchte ich anfragen, ob wir ${obj} ${verb} können.`
+          ][variant % 3];
+        }
+        return [
+          `Ich würde gerne ${obj} ${verb}.`,
+          `Können wir ${obj} ${verb}?`,
+          `Lass${isSie ? 'en Sie' : ''} uns gerne ${obj} ${verb}.`
+        ][variant % 3];
+      } else {
+        if (isFormal || isOfficial) {
+          return [
+            `Zudem möchte ich ${obj} ${verb}.`,
+            `Darüber hinaus werde ich ${obj} ${verb}.`,
+            `Außerdem möchte ich ${obj} gerne ${verb}.`
+          ][variant % 3];
+        }
+        return [
+          `Außerdem möchte ich ${obj} ${verb}.`,
+          `Zudem werde ich ${obj} ${verb}.`,
+          `Darüber hinaus können wir ${obj} ${verb}.`
+        ][variant % 3];
+      }
+    }
+
+    // Restore original punctuation for full-sentence rules below
+    out = s;
 
     // A) Entschuldigung / Absage / Krankmeldung als ganzen Satz sauber umformulieren
     const sickMatch = out.match(/^(?:sorry,?\s*|entschuldig(?:e|en Sie)(?:\s+bitte)?,?\s*|tut mir leid,?\s*)?ich (?:bin|liege) (heute |morgen )?(?:leider )?(?:krank|flach)(?:\s+und\s+(?:kann|schaffe es)\s+(?:leider\s+)?nicht\s+(?:zum|am)\s+(meeting|treffen|termin|gespräch)(?:\s+(?:kommen|teilnehmen))?)?[.!?]?$/i);
@@ -901,6 +1089,44 @@ window.TextEngine = (() => {
       out = out.replace(/\s{2,}/g, ' ').trim();
     }
 
+    // E) Aktive Satzstruktur-Neuformulierung für allgemeine Sätze (damit sich V1/V2/V3 & Tonalitäten klar vom Original abheben!)
+    if (out === s && !/[?]$/.test(out)) {
+      const dass = toDassClause(out);
+      if (sentenceIndex === 0 && dass && !/^(hiermit|gerne möchte|ich möchte (?:Sie|dich|Ihnen|dir))/i.test(out)) {
+        if (isOfficial) {
+          out = [
+            `Hiermit teile ich ${isSie ? 'Ihnen' : 'dir'} mit, ${dass}.`,
+            `Hiermit möchte ich ${isSie ? 'Sie' : 'dich'} darüber informieren, ${dass}.`,
+            `Ich darf ${isSie ? 'Ihnen' : 'dir'} hiermit mitteilen, ${dass}.`
+          ][variant % 3];
+        } else if (isFormal) {
+          out = [
+            `Gerne möchte ich ${isSie ? 'Ihnen' : 'dir'} mitteilen, ${dass}.`,
+            `Ich möchte ${isSie ? 'Sie' : 'dich'} darüber informieren, ${dass}.`,
+            `Hiermit gebe ich ${isSie ? 'Ihnen' : 'dir'} kurz Bescheid, ${dass}.`
+          ][variant % 3];
+        } else if (isDetailed) {
+          out = [
+            `Ich möchte ${isSie ? 'dir' : 'dir'} kurz mitteilen, ${dass}.`.replace(isSie ? 'dir' : '__', isSie ? 'Ihnen' : '__'),
+            `Gerne gebe ich ${isSie ? 'Ihnen' : 'dir'} die Information weiter, ${dass}.`,
+            `Ich wollte ${isSie ? 'Sie' : 'dich'} kurz wissen lassen, ${dass}.`
+          ][variant % 3];
+        } else if (variant === 1) {
+          out = `Ich wollte ${isSie ? 'Ihnen' : 'dir'} kurz Bescheid geben, ${dass}.`;
+        } else if (variant === 2) {
+          out = `Gerne informiere ich ${isSie ? 'Sie' : 'dich'} darüber, ${dass}.`;
+        }
+      } else if (sentenceIndex > 0 && totalSentences > 1 && variant > 0 && !/^(zudem|außerdem|darüber hinaus|des weiteren|selbstverständlich|vielen dank|bitte)/i.test(out)) {
+        const adv = variant === 1 ? 'Zudem' : 'Außerdem';
+        const inverted = invertWithAdverb(adv, out);
+        if (inverted) {
+          out = inverted;
+        } else if (dass) {
+          out = `${variant === 1 ? 'Darüber hinaus gilt,' : 'Zudem möchte ich erwähnen,'} ${dass}.`;
+        }
+      }
+    }
+
     return out;
   }
 
@@ -1065,22 +1291,52 @@ window.TextEngine = (() => {
     return out.length ? out : ['😊'];
   }
 
-  function suggestSubject(rawText, tones) {
+  function suggestSubject(rawText, tones, variant = 0) {
     const clean = (rawText || '').trim();
     const prefix = tones.includes('dringend') ? 'Wichtig: ' : '';
     if (!clean) return `${prefix}Kurze Nachricht`;
-    if (/(termin|treffen|meeting|gespräch)/i.test(clean)) return `${prefix}Terminabstimmung`;
+
+    const nameMatch = clean.match(/^([A-ZÄÖÜ][a-zäöüß]{2,18})\s+(?:kann|ist|hat|muss|wird|fehlt|bleibt)\b/);
+    const person = nameMatch && !/^(Ich|Wir|Sie|Der|Die|Das|Ein|Eine|Heute|Morgen|Leider|Bitte)$/i.test(nameMatch[1]) ? nameMatch[1] : '';
+
+    if (/(unterricht|schule|sportkarenz|sportbefreiung)/i.test(clean)) {
+      const hasSport = /(sportkarenz|sportbefreiung)/i.test(clean);
+      const who = person ? `${person}: ` : '';
+      const opts = hasSport
+        ? [
+            `${who}Entschuldigung & Sportkarenz`,
+            `${who}Unterrichtsabwesenheit und Sportbefreiung`,
+            `Information zur Abwesenheit${person ? ` von ${person}` : ''} & Sportkarenz`
+          ]
+        : [
+            `${who}Entschuldigung vom Unterricht`,
+            `${who}Abwesenheitsmeldung`,
+            `Information zur Unterrichtsabwesenheit${person ? ` von ${person}` : ''}`
+          ];
+      return `${prefix}${opts[variant % opts.length]}`;
+    }
+    if (/(bestätigung|attest|bescheinigung)/i.test(clean)) {
+      return `${prefix}${['Nachreichung der Bestätigung', 'Information & Bestätigung', 'Kurze Mitteilung & Nachweis'][variant % 3]}`;
+    }
+    if (/(termin|treffen|meeting|gespräch)/i.test(clean)) {
+      return `${prefix}${['Terminabstimmung', 'Rückfrage zum Termin', 'Terminvorschlag'][variant % 3]}`;
+    }
     if (/(danke|dankeschön)/i.test(clean)) return `${prefix}Vielen Dank`;
     if (/(geburtstag|glückwunsch)/i.test(clean)) return 'Alles Gute zum Geburtstag!';
-    if (/(krank|absage|verschieben)/i.test(clean)) return `${prefix}Kurze Terminänderung`;
+    if (/(krank|absage|verschieben)/i.test(clean)) {
+      return `${prefix}${['Kurze Terminänderung', 'Abwesenheitsmeldung', 'Kurze Rückmeldung'][variant % 3]}`;
+    }
     if (/(angebot|anfrage|konditionen)/i.test(clean)) return `${prefix}Anfrage zu Ihrem Angebot`;
     if (/(unterlagen|anhang|dokument|freigabe)/i.test(clean)) return `${prefix}Unterlagen & Rückmeldung`;
-    const words = proofreadGerman(clean, tones).text.replace(/[^A-Za-zÄÖÜäöüß0-9\s-]/g, '').split(/\s+/).filter(Boolean).slice(0, 5);
+
+    const words = proofreadGerman(clean, tones).text.replace(/[^A-Za-zÄÖÜäöüß0-9\s-]/g, '').split(/\s+/).filter(Boolean).slice(0, 6);
+    const stopEnd = new Set(['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'und', 'oder', 'mit', 'für', 'von', 'zu', 'am', 'im', 'in', 'ganze', 'ganzen', 'sehr', 'leider']);
+    while (words.length > 2 && stopEnd.has(words[words.length - 1].toLowerCase())) words.pop();
     return words.length ? `${prefix}${words.join(' ')}` : `${prefix}Kurze Rückmeldung`;
   }
 
   /* ==========================================================================
-     7. Hauptfunktion: Lokale Neuformulierung (v2.0)
+     7. Hauptfunktion: Lokale Neuformulierung (v3.0)
      ========================================================================== */
   function generateLocal(options) {
     const {
@@ -1107,14 +1363,17 @@ window.TextEngine = (() => {
     const core = signInfo.body.trim();
 
     const greeting = buildSalutation({ mode, formality, salutation, recipientName: effRecipient, tones: activeTones, variant });
-    const subject = (customSubject || '').trim() || suggestSubject(core || rawText, activeTones);
+    const subject = (customSubject || '').trim() || suggestSubject(core || rawText, activeTones, variant);
 
     if (!core) {
       return { subject, salutation: greeting, text: '', corrections: 0, previewEmojis: pickEmojis('', activeTones), engine: 'local' };
     }
 
-    // 1. Du/Sie-Anpassung + Rechtschreibung/Zeichensetzung
-    let working = convertFormality(core, formality);
+    // 1. Du/Sie-Anpassung + Rechtschreibung/Zeichensetzung (Zeilenend-Kommas bei Stichpunkten bereinigen)
+    let working = convertFormality(core, formality)
+      .split('\n')
+      .map((l) => l.trim().replace(/,\s*$/, ''))
+      .join('\n');
     let corrections = working !== core ? 1 : 0;
 
     if (autoProofread) {
@@ -1123,21 +1382,46 @@ window.TextEngine = (() => {
       corrections += checked.corrections;
     }
 
-    // 2. Satz-für-Satz-Neuformulierung in die Ziel-Tonalität (ohne Zusatzsätze!)
-    const rewrittenParas = working.split('\n').map((para) => {
-      const tp = para.trim();
-      if (!tp) return '';
-      const prot = protectTokens(tp);
-      const segs = prot.text.match(/[^.!?…]+(?:[.!?…]+|$)/g) || [prot.text];
-      return segs
-        .map((seg) => {
-          const restored = restoreTokens(seg.trim(), prot.tokens);
-          return rewriteSentenceByIntent(restored, { formality, tones: activeTones, variant });
-        })
-        .filter(Boolean)
-        .join(' ');
-    });
-    working = rewrittenParas.join('\n').trim();
+    // 2. Prüfen ob Stichpunkte (mehrere kurze Zeilen) vorliegen -> zusammenhängend ausformulieren!
+    const rawLines = working.split('\n').map((l) => l.trim()).filter(Boolean);
+    const isBulletNotes = rawLines.length >= 2 && rawLines.every((l) => l.length <= 95);
+
+    if (isBulletNotes) {
+      const rewritten = rawLines
+        .map((line, idx) => rewriteSentenceByIntent(line, {
+          formality,
+          tones: activeTones,
+          variant,
+          sentenceIndex: idx,
+          totalSentences: rawLines.length
+        }))
+        .filter(Boolean);
+      working = rewritten.join(' ').trim();
+    } else {
+      let globalIdx = 0;
+      const rewrittenParas = working.split('\n').map((para) => {
+        const tp = para.trim();
+        if (!tp) return '';
+        const prot = protectTokens(tp);
+        const segs = prot.text.match(/[^.!?…]+(?:[.!?…]+|$)/g) || [prot.text];
+        return segs
+          .map((seg) => {
+            const restored = restoreTokens(seg.trim(), prot.tokens);
+            const res = rewriteSentenceByIntent(restored, {
+              formality,
+              tones: activeTones,
+              variant,
+              sentenceIndex: globalIdx,
+              totalSentences: segs.length
+            });
+            globalIdx += 1;
+            return res;
+          })
+          .filter(Boolean)
+          .join(' ');
+      });
+      working = rewrittenParas.join('\n').trim();
+    }
 
     // 3. Finale Zeichensetzung & Duplikat-Schutz
     if (autoProofread) {
@@ -1201,9 +1485,26 @@ window.TextEngine = (() => {
   }
 
   /* ==========================================================================
-     8. Google Gemini KI-Neuformulierung & Übersetzung (3 Varianten)
+     8. Google Gemini KI-Neuformulierung & Übersetzung (3 Varianten — v3.0)
+     - Aktuelle reale Modell-IDs (gemini-2.5-flash, gemini-3.6-flash, ...)
+     - Kein veralteter temperature-Parameter (verhindert 400 auf Gemini 3.5/3.6)
+     - Filtert Thinking-Parts sauber aus candidates[0].content.parts heraus
+     - Erzwingt vollständige Neuformulierung statt wörtlicher Übernahme
      ========================================================================== */
+  function extractGeminiJsonText(data) {
+    const parts = data?.candidates?.[0]?.content?.parts;
+    if (!Array.isArray(parts) || !parts.length) return '';
+    const answerParts = parts
+      .filter((p) => p && !p.thought && typeof p.text === 'string' && p.text.trim())
+      .map((p) => p.text);
+    const raw = (answerParts.length ? answerParts : parts.map((p) => p?.text || '')).join('\n').trim();
+    return raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+  }
+
   async function generateVariantsWithGemini(options, apiKey, signal = null) {
+    const cleanKey = String(apiKey || '').trim();
+    if (!cleanKey) throw new Error('Kein Gemini API-Schlüssel hinterlegt');
+
     const activeTones = options.tones && options.tones.length ? options.tones : ['formell'];
     const toneList = activeTones
       .map((id) => {
@@ -1227,81 +1528,133 @@ window.TextEngine = (() => {
     const isTranslated = langObj.code !== 'de';
 
     const prompt = [
-      'Du bist ein erstklassiger Texter und Stil-Assistent.',
-      `Erzeuge GENAU 3 deutlich unterschiedliche Varianten (1: nah am Original & klar, 2: strukturierter & flüssiger, 3: stilistisch ausdrucksstärker)${
-        isTranslated ? ` auf ${langObj.label} (${langObj.native})` : ' auf Deutsch'
-      }.`,
-      `Modus: ${options.mode === 'email' ? 'E-Mail mit genau EINER passenden Anrede, Text und genau EINER passenden Grußformel' : 'Kurznachricht (Chat/SMS), kein Betreff, keine förmliche Grußformel nötig'}.`,
-      `Ansprache: konsequent "${options.formality === 'sie' ? 'Sie (Sie/Ihnen/Ihr großgeschrieben)' : 'du (du/dir/dein)'}" in allen 3 Varianten.`,
+      'Du bist ein erstklassiger professioneller Texter und Stil-Experte.',
+      `AUFGABE: Formuliere den GESAMTEN Ausgangstext des Nutzers vollständig in flüssige, zusammenhängende, natürlich klingende Sätze als ${
+        options.mode === 'email' ? 'E-Mail' : 'Kurznachricht'
+      }${isTranslated ? ` auf ${langObj.label} (${langObj.native})` : ' auf Deutsch'} neu.`,
+      'WICHTIGSTE REGEL — VOLLSTÄNDIGE NEUFORMULIERUNG:',
+      '- Übernimm den Ausgangstext NIEMALS wörtlich und lass KEINE Stichpunkte, Fragmente oder holprigen Formulierungen stehen!',
+      '- Verbinde Stichpunkte und kurze Zeilen zu einem eleganten, flüssigen Fließtext mit stimmigen Übergängen.',
+      '- Stimme Wortwahl, Satzbau, Höflichkeitsgrad und Ausdruck im GESAMTEN Text spürbar auf diese Tonalität(en) ab: ' + toneList + '.',
+      '- Behalte alle Fakten, Namen, Daten, Zeiträume und Informationen vollständig bei, erfinde aber keine fremden Fakten hinzu.',
+      'WEITERE REGELN:',
+      '- Erzeuge GENAU 3 deutlich unterschiedliche, vollständig ausformulierte Varianten (Variante 1: klar & klassisch, Variante 2: besonders flüssig & stilvoll, Variante 3: eigenständig & ausdrucksstark).',
+      `- Modus: ${options.mode === 'email' ? 'E-Mail mit genau EINER passenden Anrede, ausformuliertem Haupttext und genau EINER passenden Grußformel' : 'Kurznachricht (Chat/SMS), kein Betreff, keine förmliche Grußformel nötig'}.`,
+      `- Ansprache: konsequent "${options.formality === 'sie' ? 'Sie (Sie/Ihnen/Ihr großgeschrieben)' : 'du (du/dir/dein)'}" in allen 3 Varianten.`,
       options.mode === 'email'
-        ? `Anrede: ${recipient}. Betreff: ${options.customSubject && options.customSubject.trim() ? `basiert auf "${options.customSubject.trim()}", leicht variierbar` : 'schlage je einen passenden kurzen Betreff vor'}.`
+        ? `- Anrede: ${recipient}. Betreff: ${options.customSubject && options.customSubject.trim() ? `basiert auf "${options.customSubject.trim()}", sinnvoll ausformuliert` : 'schlage für jede Variante einen prägnanten, passenden Betreff vor (NICHT einfach die ersten Wörter des Textes abschneiden!)'}.`
         : '',
-      effSender ? `Absendername: ${effSender}.` : 'Kein Absendername vorgegeben (keinen Platzhalter erfinden).',
-      `Tonalität: ${toneList}.`,
-      'WICHTIGE REGELN:',
-      '- Füge KEINE erfundenen Zusatzinhalte oder ungefragten Floskeln hinzu; bleibe inhaltlich treu.',
+      effSender ? `- Absendername: ${effSender}.` : '- Kein Absendername vorgegeben (keinen Platzhalter erfinden).',
       '- Prüfe ob im Ausgangstext schon Anrede oder Gruß stehen, damit es KEINE doppelten Anreden, KEINE doppelten Grüße und KEINE Satzwiederholungen gibt.',
       options.includeEmojis ? '- Füge sparsam passende Emojis ein.' : '- Verwende KEINE Emojis.',
       isTranslated
         ? `- Übersetze alle 3 Varianten (inkl. Betreff, Anrede und Gruß) idiomatisch und fehlerfrei auf ${langObj.label}.`
-        : '- Perfekte deutsche Rechtschreibung (Duden), Grammatik und Zeichensetzung.',
-      'Antworte ausschließlich als JSON: {"variants":[{"subject":"...","body":"..."},{"subject":"...","body":"..."},{"subject":"...","body":"..."}]}. Bei Nachrichten ist subject = "".',
+        : '- Korrigiere ausnahmslos alle Rechtschreib-, Grammatik- und Zeichensetzungsfehler nach Duden (z. B. Groß-/Kleinschreibung von Adjektiven, Präpositionen, Kommasetzung).',
+      'Antworte ausschließlich als valides JSON im Format: {"variants":[{"subject":"...","body":"..."},{"subject":"...","body":"..."},{"subject":"...","body":"..."}]}. Bei Nachrichten ist subject = "".',
       '',
       `Ausgangstext:\n"""${options.rawText}"""`
     ]
       .filter(Boolean)
       .join('\n');
 
-    const models = ['gemini-3.8-flash', 'gemini-2.5-flash'];
+    const schemaConfig = {
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: 'OBJECT',
+        properties: {
+          variants: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                subject: { type: 'STRING' },
+                body: { type: 'STRING' }
+              },
+              required: ['subject', 'body']
+            }
+          }
+        },
+        required: ['variants']
+      }
+    };
+
+    const models = ['gemini-2.5-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-2.0-flash'];
     let lastErr = null;
 
     for (const model of models) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const opts = {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.72
-          }
-        })
-      };
-      if (signal) opts.signal = signal;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cleanKey)}`;
 
-      const res = await fetch(url, opts);
-      if (!res.ok) {
-        lastErr = new Error(`Gemini Fehler (${res.status})`);
-        if (res.status === 401 || res.status === 403) throw lastErr;
-        continue;
-      }
-
-      const data = await res.json();
-      const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!rawJson) continue;
-
-      const m = rawJson.match(/\{[\s\S]*\}/);
-      const parsed = JSON.parse(m ? m[0] : rawJson);
-      const fallback = generateLocalVariants(options);
-      const list = Array.isArray(parsed.variants) ? parsed.variants.slice(0, 3) : [];
-      if (!list.length) continue;
-
-      const variants = [0, 1, 2].map((idx) => {
-        const item = list[idx] || list[list.length - 1];
-        return {
-          subject: options.mode === 'email' ? String(item.subject || fallback.variants[idx].subject).trim() : '',
-          body: String(item.body || item.text || fallback.variants[idx].body).trim()
+      for (const genConfig of [schemaConfig, { responseMimeType: 'application/json' }]) {
+        const fetchOpts = {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: genConfig
+          })
         };
-      });
+        if (signal) fetchOpts.signal = signal;
 
-      return {
-        variants,
-        salutation: fallback.salutation,
-        previewEmojis: fallback.previewEmojis,
-        engine: 'gemini',
-        model
-      };
+        let res;
+        try {
+          res = await fetch(url, fetchOpts);
+        } catch (netErr) {
+          if (netErr && netErr.name === 'AbortError') throw netErr;
+          lastErr = new Error('Netzwerkfehler bei Gemini API');
+          break;
+        }
+
+        if (!res.ok) {
+          let detail = '';
+          try {
+            const errJson = await res.json();
+            detail = errJson?.error?.message ? `: ${errJson.error.message}` : '';
+          } catch (_) {}
+          lastErr = new Error(`Gemini Fehler (${res.status})${detail}`);
+          if (res.status === 401 || res.status === 403) throw lastErr;
+          if (res.status === 400 && genConfig === schemaConfig) continue;
+          break;
+        }
+
+        const data = await res.json();
+        const rawJson = extractGeminiJsonText(data);
+        if (!rawJson) {
+          lastErr = new Error(`Leere Antwort von ${model}`);
+          continue;
+        }
+
+        let parsed;
+        try {
+          const m = rawJson.match(/\{[\s\S]*\}/);
+          parsed = JSON.parse(m ? m[0] : rawJson);
+        } catch (_) {
+          lastErr = new Error(`Ungültiges JSON von ${model}`);
+          continue;
+        }
+
+        const fallback = generateLocalVariants(options);
+        const list = Array.isArray(parsed.variants) ? parsed.variants.slice(0, 3) : [];
+        if (!list.length) {
+          lastErr = new Error(`Keine Varianten von ${model}`);
+          continue;
+        }
+
+        const variants = [0, 1, 2].map((idx) => {
+          const item = list[idx] || list[list.length - 1];
+          return {
+            subject: options.mode === 'email' ? String(item.subject || fallback.variants[idx].subject).trim() : '',
+            body: String(item.body || item.text || fallback.variants[idx].body).trim()
+          };
+        });
+
+        return {
+          variants,
+          salutation: fallback.salutation,
+          previewEmojis: fallback.previewEmojis,
+          engine: 'gemini',
+          model
+        };
+      }
     }
 
     throw lastErr || new Error('Gemini API nicht erreichbar');

@@ -28,6 +28,8 @@
     loading: false,
     variants: null,
     activeVariant: 0,
+    lastEngine: 'local', // 'gemini' | 'local' | 'fallback'
+    lastGeminiError: '',
     isRecording: false,
     menuOpen: false,
     tonePopOpen: false,
@@ -744,8 +746,15 @@
     // Result badges & Dock indicator
     el.badgeLang.hidden = !isTranslated;
     el.badgeLang.textContent = `${lang.flag} ${lang.label}`;
-    el.aiDot.classList.toggle('connected', hasGemini);
-    el.engineLabel.textContent = hasGemini ? 'Gemini KI' : 'Lokal';
+    const usedGemini = state.variants ? state.lastEngine === 'gemini' : hasGemini;
+    el.aiDot.classList.toggle('connected', usedGemini);
+    if (state.variants && state.lastEngine === 'fallback') {
+      el.engineLabel.textContent = 'Lokal (Fallback)';
+      el.badgeEngine.title = state.lastGeminiError || 'Gemini nicht erreichbar – API-Schlüssel prüfen';
+    } else {
+      el.engineLabel.textContent = usedGemini ? 'Gemini KI' : 'Lokal';
+      el.badgeEngine.title = 'KI-Einstellungen öffnen';
+    }
     el.dockReadyDot.hidden = !(state.variants && state.variants.length);
     el.btnCopyRecipient.disabled = !state.recipientEmail.trim();
   }
@@ -859,16 +868,23 @@
     renderResult();
 
     try {
+      state.lastGeminiError = '';
       if (state.geminiApiKey) {
         try {
           const res = await window.TextEngine.generateVariantsWithGemini(opts, state.geminiApiKey, abortCtrl?.signal || null);
           state.variants = res.variants;
           state.activeVariant = 0;
+          state.lastEngine = 'gemini';
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
-          showToast('Gemini nicht erreichbar – Lokale Engine aktiv');
+          const msg = err && err.message ? err.message : 'Gemini nicht erreichbar';
+          state.lastGeminiError = msg;
+          state.lastEngine = 'fallback';
+          showToast(`${msg.slice(0, 72)} – Lokale Neuformulierung aktiv`, 4500);
         }
+      } else {
+        state.lastEngine = 'local';
       }
 
       const localBundle = window.TextEngine.generateLocalVariants(opts);
@@ -883,7 +899,7 @@
           if (err && err.name === 'AbortError') return;
           state.variants = localBundle.variants;
           state.activeVariant = 0;
-          showToast('Übersetzung benötigt Internet oder Gemini-Schlüssel');
+          showToast('Übersetzung benötigt Internet oder Gemini-Schlüssel', 3500);
           return;
         }
       }
@@ -1131,11 +1147,11 @@
     savePrefs();
   }
 
-  function showToast(msg) {
+  function showToast(msg, duration = 2400) {
     el.toast.textContent = msg;
     el.toast.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.toast.hidden = true; }, 2200);
+    toastTimer = setTimeout(() => { el.toast.hidden = true; }, duration);
   }
 
   function esc(str) {
