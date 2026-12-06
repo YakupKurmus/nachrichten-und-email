@@ -10,15 +10,13 @@
 
 window.TextEngine = (() => {
   const TONES = [
-    { id: 'freundlich', label: 'Freundlich', desc: 'Warm, offen und sympathisch' },
-    { id: 'professionell', label: 'Professionell', desc: 'Klar, sachlich und geschäftsmäßig' },
-    { id: 'formell', label: 'Höflich & Formell', desc: 'Gehoben, respektvoll und verbindlich' },
-    { id: 'locker', label: 'Locker & Entspannt', desc: 'Natürlich, direkt und alltagsnah' },
     { id: 'kurz', label: 'Kurz & Prägnant', desc: 'Kompakt und direkt auf den Punkt' },
-    { id: 'ueberzeugend', label: 'Überzeugend', desc: 'Klar, bestimmt und lösungsorientiert' },
-    { id: 'wertschatzend', label: 'Wertschätzend', desc: 'Einfühlsam, respektvoll und dankbar' },
-    { id: 'dringend', label: 'Dringend / Wichtig', desc: 'Klar priorisiert und zeitnah' },
-    { id: 'humorvoll', label: 'Humorvoll', desc: 'Leicht, charmant und locker' }
+    { id: 'ausfuehrlich', label: 'Ausführlich / Lang', desc: 'Strukturiert, klar und vollständig ausformuliert' },
+    { id: 'formell', label: 'Formell / Höflich', desc: 'Gehoben, respektvoll und verbindlich' },
+    { id: 'freundlich', label: 'Freundlich', desc: 'Warm, offen und sympathisch' },
+    { id: 'persoenlich', label: 'Persönlich', desc: 'Authentisch, nahbar und menschlich' },
+    { id: 'liebevoll', label: 'Liebevoll', desc: 'Herzlich, warmherzig und einfühlsam' },
+    { id: 'amtlich', label: 'Amtlich / Behörde', desc: 'Sachlich, präzise und behördengerecht' }
   ];
 
   const LANGUAGES = [
@@ -45,7 +43,7 @@ window.TextEngine = (() => {
       formality: 'sie',
       salutation: 'frau',
       recipientName: 'Weber',
-      tones: ['professionell', 'freundlich'],
+      tones: ['formell', 'freundlich'],
       subject: 'Terminvorschlag für unser Gespräch',
       text: 'Ich möchte nächste Woche gern einen kurzen Termin mit Ihnen vereinbaren, um das neue Projekt zu besprechen. Passt es Ihnen am Dienstag- oder Donnerstagvormittag?'
     },
@@ -57,7 +55,7 @@ window.TextEngine = (() => {
       formality: 'du',
       salutation: 'herr',
       recipientName: 'Lukas',
-      tones: ['freundlich', 'kurz'],
+      tones: ['persoenlich', 'kurz'],
       subject: 'Kurze Terminänderung',
       text: 'Ich schaffe es heute leider nicht pünktlich um 15 Uhr. Können wir unser Treffen auf 16 Uhr oder morgen verschieben?'
     },
@@ -69,7 +67,7 @@ window.TextEngine = (() => {
       formality: 'du',
       salutation: 'frau',
       recipientName: 'Sarah',
-      tones: ['freundlich', 'wertschatzend'],
+      tones: ['liebevoll', 'persoenlich'],
       subject: 'Vielen Dank für deine Unterstützung',
       text: 'Vielen Dank für deine schnelle Hilfe gestern. Das hat mir wirklich sehr weitergeholfen und viel Zeit gespart.'
     },
@@ -79,23 +77,23 @@ window.TextEngine = (() => {
       label: 'Anfrage zum Angebot',
       mode: 'email',
       formality: 'sie',
-      salutation: 'damen-herren',
+      salutation: 'neutral',
       recipientName: '',
-      tones: ['professionell', 'formell'],
+      tones: ['formell'],
       subject: 'Anfrage zu Ihrem Angebot',
       text: 'Ich interessiere mich für Ihr aktuelles Angebot und hätte noch zwei Fragen zu den Konditionen und der Lieferzeit. Ich freue mich auf Ihre Rückmeldung.'
     },
     {
-      id: 'dringend',
-      icon: '⏰',
-      label: 'Dringende Freigabe',
+      id: 'behoerde',
+      icon: '🏛️',
+      label: 'Antrag / Behörde',
       mode: 'email',
       formality: 'sie',
-      salutation: 'herr',
-      recipientName: 'Schneider',
-      tones: ['professionell', 'dringend'],
-      subject: 'Wichtig: Rückmeldung bis heute 16:00 Uhr',
-      text: 'Für den Abschluss benötigen wir noch Ihre kurze Freigabe zu den Unterlagen im Anhang. Könnten Sie uns diese bis heute Nachmittag senden?'
+      salutation: 'neutral',
+      recipientName: '',
+      tones: ['amtlich', 'formell'],
+      subject: 'Nachreichung der angeforderten Unterlagen',
+      text: 'Bezugnehmend auf Ihr Schreiben sende ich Ihnen anbei die angeforderten Unterlagen zur weiteren Bearbeitung. Bitte bestätigen Sie mir kurz den Eingang.'
     },
     {
       id: 'geburtstag',
@@ -105,7 +103,7 @@ window.TextEngine = (() => {
       formality: 'du',
       salutation: 'frau',
       recipientName: 'Mia',
-      tones: ['freundlich', 'locker'],
+      tones: ['liebevoll', 'freundlich'],
       subject: 'Alles Gute zum Geburtstag!',
       text: 'Alles Gute zum Geburtstag! Ich wünsche dir einen wunderschönen Tag, viel Gesundheit und dass alle deine Wünsche in Erfüllung gehen.'
     }
@@ -610,11 +608,14 @@ window.TextEngine = (() => {
 
     const has = (t) => tones.includes(t);
     const isSie = formality === 'sie';
-    const isFormal = has('formell');
-    const isPro = has('professionell') && !has('locker');
-    const isCasual = has('locker') && !isFormal;
-    const isShort = has('kurz');
-    const isWarm = has('freundlich') || has('wertschatzend');
+    const isOfficial = has('amtlich');
+    const isFormal = has('formell') || isOfficial;
+    const isPro = (has('professionell') || isOfficial) && !has('persoenlich') && !has('liebevoll');
+    const isCasual = (has('persoenlich') || has('locker')) && !isFormal;
+    const isShort = has('kurz') && !has('ausfuehrlich');
+    const isDetailed = has('ausfuehrlich');
+    const isWarm = has('freundlich') || has('liebevoll') || has('wertschatzend');
+    const isLoving = has('liebevoll');
     const isPersuasive = has('ueberzeugend');
     const isUrgent = has('dringend');
 
@@ -627,28 +628,73 @@ window.TextEngine = (() => {
       const hasEvent = Boolean(sickMatch[2]);
       const eventWord = hasEvent ? (isFormal || isPro ? 'Termin' : 'Treffen') : '';
       if (isShort) {
-        return hasEvent
-          ? `Ich bin ${when} krank und kann nicht am ${eventWord} teilnehmen.`
-          : `Ich bin ${when} leider krank.`;
+        const opts = hasEvent
+          ? [
+              `Ich bin ${when} krank und kann nicht am ${eventWord} teilnehmen.`,
+              `Ich falle ${when} krankheitsbedingt beim ${eventWord} aus.`,
+              `Leider bin ich ${when} krank und muss den ${eventWord} absagen.`
+            ]
+          : [
+              `Ich bin ${when} leider krank.`,
+              `Ich falle ${when} krankheitsbedingt aus.`,
+              `Ich muss mich für ${when} krankmelden.`
+            ];
+        return opts[variant % opts.length];
       }
-      if (isFormal) {
-        return hasEvent
-          ? `Ich bitte um Entschuldigung – aus gesundheitlichen Gründen kann ich ${when} leider nicht an unserem ${eventWord} teilnehmen.`
-          : `Aus gesundheitlichen Gründen falle ich ${when} bedauerlicherweise aus.`;
+      if (isOfficial || isFormal) {
+        const opts = hasEvent
+          ? [
+              `Hiermit teile ich mit, dass ich ${when} krankheitsbedingt leider nicht am ${eventWord} teilnehmen kann.`,
+              `Ich bitte um Entschuldigung – aus gesundheitlichen Gründen kann ich ${when} leider nicht an unserem ${eventWord} teilnehmen.`,
+              `Aus gesundheitlichen Gründen ist mir eine Teilnahme am ${eventWord} ${when} bedauerlicherweise nicht möglich.`
+            ]
+          : [
+              `Aus gesundheitlichen Gründen falle ich ${when} bedauerlicherweise aus.`,
+              `Hiermit melde ich mich für ${when} aus gesundheitlichen Gründen ab.`,
+              `Bedauerlicherweise bin ich ${when} krankheitsbedingt verhindert.`
+            ];
+        return opts[variant % opts.length];
       }
-      if (isPro) {
-        return hasEvent
-          ? `Ich falle ${when} krankheitsbedingt leider aus und kann am ${eventWord} nicht teilnehmen.`
-          : `Ich falle ${when} krankheitsbedingt leider aus.`;
+      if (isLoving) {
+        const opts = hasEvent
+          ? [
+              `Es tut mir wirklich sehr leid, aber ich bin ${when} leider krank und schaffe es nicht zu unserem ${eventWord}.`,
+              `Ich wäre so gern dabei gewesen, liege aber ${when} leider krank im Bett und muss unser ${eventWord} absagen.`,
+              `Leider hat es mich ${when} erwischt und ich kann nicht zu unserem ${eventWord} kommen.`
+            ]
+          : [
+              `Leider hat es mich ${when} erwischt und ich bin krank.`,
+              `Es tut mir leid, ich liege ${when} leider krank im Bett.`,
+              `Ich bin ${when} leider nicht fit und muss mich auskurieren.`
+            ];
+        return opts[variant % opts.length];
       }
       if (isCasual) {
-        return hasEvent
-          ? `Sorry, ich liege ${when} leider flach und schaffe es nicht zum ${eventWord}.`
-          : `Sorry, ich liege ${when} leider flach.`;
+        const opts = hasEvent
+          ? [
+              `Sorry, ich bin ${when} leider krank und schaffe es nicht zum ${eventWord}.`,
+              `Tut mir leid, mich hat es ${when} erwischt – ich kann leider nicht zum ${eventWord} kommen.`,
+              `Ich liege ${when} leider flach und muss unser ${eventWord} absagen.`
+            ]
+          : [
+              `Sorry, ich liege ${when} leider flach.`,
+              `Mich hat es ${when} leider erwischt, ich bin krank.`,
+              `Ich bin ${when} leider krank und muss pausieren.`
+            ];
+        return opts[variant % opts.length];
       }
-      return hasEvent
-        ? `Es tut mir leid, ich bin ${when} leider krank und schaffe es nicht zum ${eventWord}.`
-        : `Es tut mir leid, ich bin ${when} leider krank.`;
+      const warmOpts = hasEvent
+        ? [
+            `Es tut mir leid, ich bin ${when} leider krank und schaffe es nicht zum ${eventWord}.`,
+            `Leider falle ich ${when} krankheitsbedingt aus und kann nicht am ${eventWord} teilnehmen.`,
+            `Ich muss für ${when} leider absagen, da ich krank bin und nicht zum ${eventWord} kommen kann.`
+          ]
+        : [
+            `Es tut mir leid, ich bin ${when} leider krank.`,
+            `Leider bin ich ${when} krankheitsbedingt verhindert.`,
+            `Ich muss mich für ${when} leider krankmelden.`
+          ];
+      return warmOpts[variant % warmOpts.length];
     }
 
     // B) Bitten um Unterlagen / Zusendung („Kannst du mir ... schicken?“ / „Bitte schick mir ...“)
@@ -656,38 +702,52 @@ window.TextEngine = (() => {
     if (sendMatch && sendMatch[1] && sendMatch[1].length > 2) {
       const obj = sendMatch[1].replace(/\s+(?:schicken|zusenden|zukommen lassen|senden)$/i, '').trim();
       if (isShort) {
-        return isSie
-          ? `Bitte senden Sie mir ${obj}.`
-          : `Bitte schick mir ${obj}.`;
+        const opts = isSie
+          ? [`Bitte senden Sie mir ${obj}.`, `Könnten Sie mir kurz ${obj} senden?`, `Bitte lassen Sie mir ${obj} zukommen.`]
+          : [`Bitte schick mir ${obj}.`, `Kannst du mir kurz ${obj} schicken?`, `Schick mir bitte ${obj}.`];
+        return opts[variant % opts.length];
       }
-      if (isFormal) {
-        return isSie
-          ? (variant % 2 === 0
-              ? `Wären Sie so freundlich, mir ${obj} zukommen zu lassen?`
-              : `Ich wäre Ihnen sehr dankbar, wenn Sie mir ${obj} zusenden könnten.`)
-          : `Wärst du so freundlich, mir ${obj} zuzusenden?`;
+      if (isOfficial || isFormal) {
+        const opts = isSie
+          ? [
+              `Ich bitte Sie, mir ${obj} zukommen zu lassen.`,
+              `Wären Sie so freundlich, mir ${obj} zuzusenden?`,
+              `Ich wäre Ihnen sehr dankbar, wenn Sie mir ${obj} übermitteln könnten.`
+            ]
+          : [
+              `Könntest du mir bitte ${obj} zusenden?`,
+              `Wärst du so freundlich, mir ${obj} zukommen zu lassen?`,
+              `Ich wäre dir dankbar, wenn du mir ${obj} schicken könntest.`
+            ];
+        return opts[variant % opts.length];
       }
-      if (isPro) {
-        return isSie
-          ? (isUrgent
-              ? `Bitte senden Sie mir ${obj} zeitnah zu.`
-              : `Könnten Sie mir bitte ${obj} zusenden?`)
-          : `Könntest du mir bitte ${obj} zusenden?`;
-      }
-      if (isCasual) {
-        return isSie
-          ? `Können Sie mir kurz ${obj} rüberschicken?`
-          : (variant % 2 === 0 ? `Schickst du mir kurz ${obj} rüber?` : `Kannst du mir kurz ${obj} schicken?`);
-      }
-      if (isPersuasive) {
-        return isSie
-          ? `Senden Sie mir am besten direkt ${obj} zu.`
-          : `Schick mir am besten direkt ${obj}.`;
+      if (isCasual || isLoving) {
+        const opts = isSie
+          ? [
+              `Könnten Sie mir bei Gelegenheit ${obj} schicken?`,
+              `Ich würde mich freuen, wenn Sie mir kurz ${obj} senden könnten.`,
+              `Hätten Sie die Möglichkeit, mir ${obj} zuzusenden?`
+            ]
+          : [
+              `Kannst du mir kurz ${obj} schicken?`,
+              `Magst du mir bei Gelegenheit ${obj} rüberschicken?`,
+              `Wäre super, wenn du mir ${obj} schicken könntest.`
+            ];
+        return opts[variant % opts.length];
       }
       if (isWarm) {
-        return isSie
-          ? `Ich würde mich sehr freuen, wenn Sie mir ${obj} zusenden könnten.`
-          : `Könntest du mir bitte kurz ${obj} schicken?`;
+        const opts = isSie
+          ? [
+              `Könnten Sie mir bitte ${obj} zusenden?`,
+              `Ich würde mich sehr freuen, wenn Sie mir ${obj} zukommen lassen könnten.`,
+              `Hätten Sie kurz Zeit, mir ${obj} zu schicken?`
+            ]
+          : [
+              `Könntest du mir bitte kurz ${obj} schicken?`,
+              `Ich würde mich sehr freuen, wenn du mir ${obj} schicken könntest.`,
+              `Hast du kurz Zeit, mir ${obj} zuzusenden?`
+            ];
+        return opts[variant % opts.length];
       }
     }
 
@@ -697,33 +757,68 @@ window.TextEngine = (() => {
       const details = out.match(/auf\s+(.+?)\s+verschieben/i);
       const targetTime = details ? ` auf ${details[1]}` : '';
       const ev = isFormal || isPro ? 'Termin' : 'Treffen';
-      if (isFormal) {
-        return isSie
-          ? `Wäre es möglich, unseren ${ev}${targetTime} zu verlegen?`
-          : `Wäre es möglich, unser ${ev}${targetTime} zu verschieben?`;
+      if (isOfficial || isFormal) {
+        const opts = isSie
+          ? [
+              `Wäre es möglich, unseren ${ev}${targetTime} zu verlegen?`,
+              `Ich möchte höflich anfragen, ob wir unseren ${ev}${targetTime} verschieben können.`,
+              `Lässt sich unser ${ev} bei Ihnen${targetTime} verschieben?`
+            ]
+          : [
+              `Wäre es möglich, unser ${ev}${targetTime} zu verschieben?`,
+              `Könnten wir unser ${ev}${targetTime} verlegen?`,
+              `Passt es dir, wenn wir unser ${ev}${targetTime} verschieben?`
+            ];
+        return opts[variant % opts.length];
       }
-      if (isPro) {
-        return `Können wir den ${ev}${targetTime} verschieben?`;
+      if (isCasual || isLoving) {
+        const opts = [
+          `Können wir unser ${ev}${targetTime} verschieben?`,
+          `Passt es ${isSie ? 'Ihnen' : 'dir'}, wenn wir das ${ev}${targetTime} verlegen?`,
+          `Wollen wir das ${ev}${targetTime} schieben?`
+        ];
+        return opts[variant % opts.length];
       }
-      if (isCasual) {
-        return `Wollen wir das ${ev}${targetTime} schieben?`;
-      }
+      const opts = [
+        `Können wir den ${ev}${targetTime} verschieben?`,
+        `Wäre es für ${isSie ? 'Sie' : 'dich'} in Ordnung, das ${ev}${targetTime} zu verlegen?`,
+        `Lässt sich unser ${ev}${targetTime} verschieben?`
+      ];
+      return opts[variant % opts.length];
     }
 
-    // D) Allgemeine stilistische Glättung auf Satzebene (saubere Phrasen, keine kaputte Grammatik!)
-    if (isFormal) {
-      const formalMap = [
+    // D) Allgemeine stilistische Glättung & Varianten-Variation auf Satzebene
+    if (isOfficial) {
+      const officialMap = [
         ['sorry', isSie ? 'Ich bitte um Entschuldigung' : 'Bitte entschuldige'],
-        ['ich wollte kurz fragen', 'gerne möchte ich mich erkundigen'],
-        ['ich wollte fragen', 'gerne möchte ich mich erkundigen'],
-        ['ich will', 'ich möchte gerne'],
+        ['ich wollte kurz fragen', 'hiermit erkundige ich mich'],
+        ['ich wollte fragen', 'hiermit möchte ich anfragen'],
+        ['ich will', 'ich beantrage beziehungsweise wünsche'],
         ['ich brauche', 'ich benötige'],
         ['wir brauchen', 'wir benötigen'],
         ['wegen', 'bezüglich'],
-        ['schicken', 'zukommen lassen'],
+        ['schicken', 'übermitteln'],
+        ['zusenden', 'übermitteln'],
+        ['klappt das', 'ist dies umsetzbar'],
+        ['klappt nicht', 'ist leider nicht möglich'],
+        ['super', 'erfreulich'],
+        ['cool', 'erfreulich'],
+        ['ok', 'einverstanden']
+      ];
+      for (const [a, b] of officialMap) out = replaceWord(out, a, (m) => keepCase(m, b));
+    } else if (isFormal) {
+      const formalMap = [
+        ['sorry', isSie ? 'Ich bitte um Entschuldigung' : 'Bitte entschuldige'],
+        ['ich wollte kurz fragen', variant === 1 ? 'gerne möchte ich kurz nachfragen' : 'gerne möchte ich mich erkundigen'],
+        ['ich wollte fragen', variant === 1 ? 'ich möchte höflich nachfragen' : 'gerne möchte ich mich erkundigen'],
+        ['ich will', 'ich möchte gerne'],
+        ['ich brauche', 'ich benötige'],
+        ['wir brauchen', 'wir benötigen'],
+        ['wegen', variant === 2 ? 'hinsichtlich' : 'bezüglich'],
+        ['schicken', variant === 2 ? 'zusenden' : 'zukommen lassen'],
         ['klappt das', 'lässt sich dies einrichten'],
         ['klappt nicht', 'lässt sich leider nicht einrichten'],
-        ['passt das', 'wäre dies für Sie passend'],
+        ['passt das', isSie ? 'wäre dies für Sie passend' : 'wäre dies für dich passend'],
         ['super', 'sehr erfreulich'],
         ['cool', 'sehr erfreulich'],
         ['ok', 'in Ordnung'],
@@ -731,34 +826,50 @@ window.TextEngine = (() => {
         ['echt', 'wirklich']
       ];
       for (const [a, b] of formalMap) out = replaceWord(out, a, (m) => keepCase(m, b));
-    } else if (isPro) {
-      const proMap = [
-        ['sorry', isSie ? 'Entschuldigen Sie bitte' : 'Entschuldige bitte'],
-        ['ich wollte mal fragen', 'ich habe eine kurze Rückfrage'],
-        ['ich wollte kurz fragen', 'ich habe eine kurze Rückfrage'],
-        ['guck mal', isSie ? 'bitte prüfen Sie' : 'bitte prüfe'],
-        ['schau mal', isSie ? 'bitte prüfen Sie' : 'bitte prüfe'],
-        ['Bescheid sagen', 'eine kurze Rückmeldung geben'],
-        ['klappt nicht', 'lässt sich leider nicht umsetzen'],
-        ['klappt das', 'lässt sich das einrichten'],
-        ['cool', 'sehr gut'],
-        ['mega', 'sehr'],
-        ['echt', 'wirklich'],
-        ['ok', 'in Ordnung']
-      ];
-      for (const [a, b] of proMap) out = replaceWord(out, a, (m) => keepCase(m, b));
-    } else if (isCasual) {
+    } else if (isCasual || isLoving) {
       const casualMap = [
-        ['zukommen lassen', 'rüberschicken'],
+        ['zukommen lassen', variant === 2 ? 'schicken' : 'rüberschicken'],
+        ['übermitteln', 'schicken'],
         ['bezüglich', 'wegen'],
         ['bedauerlicherweise', 'leider'],
         ['benötige', 'brauche'],
         ['benötigen', 'brauchen'],
-        ['vereinbaren', 'ausmachen'],
+        ['vereinbaren', variant === 1 ? 'abstimmen' : 'ausmachen'],
         ['Entschuldigen Sie bitte', isSie ? 'Tut mir leid' : 'Sorry'],
-        ['Entschuldige bitte', 'Sorry']
+        ['Entschuldige bitte', variant === 1 ? 'Tut mir leid' : 'Sorry']
       ];
       for (const [a, b] of casualMap) out = replaceWord(out, a, (m) => keepCase(m, b));
+    } else {
+      // Freundlich / Standard mit sanfter Varianten-Nuance
+      if (variant === 1) {
+        for (const [a, b] of [
+          ['ich wollte kurz fragen', 'ich habe eine kurze Frage'],
+          ['schicken', 'zusenden'],
+          ['Bescheid sagen', 'kurz Rückmeldung geben'],
+          ['klappt das', 'lässt sich das einrichten']
+        ]) {
+          out = replaceWord(out, a, (m) => keepCase(m, b));
+        }
+      } else if (variant === 2) {
+        for (const [a, b] of [
+          ['ich möchte', 'ich würde gerne'],
+          ['können wir', 'wäre es möglich, dass wir'],
+          ['vielen Dank', 'herzlichen Dank'],
+          ['super', 'wunderbar']
+        ]) {
+          out = replaceWord(out, a, (m) => keepCase(m, b));
+        }
+      }
+    }
+
+    if (isDetailed && variant > 0) {
+      for (const [a, b] of [
+        ['kurz', 'in Ruhe'],
+        ['Infos', 'Informationen'],
+        ['Info', 'Information']
+      ]) {
+        out = replaceWord(out, a, (m) => keepCase(m, b));
+      }
     }
 
     if (isPersuasive) {
@@ -838,15 +949,20 @@ window.TextEngine = (() => {
   function buildSalutation({ mode, formality, salutation, recipientName, tones, variant = 0 }) {
     const name = (recipientName || '').trim();
     const has = (t) => tones.includes(t);
-    const isFormal = has('formell') || (has('professionell') && formality === 'sie');
-    const isCasual = has('locker') || has('humorvoll');
+    const isOfficial = has('amtlich');
+    const isFormal = has('formell') || isOfficial || (has('professionell') && formality === 'sie');
+    const isCasual = has('persoenlich') || has('locker') || has('humorvoll');
+    const isLoving = has('liebevoll');
 
-    if (salutation === 'damen-herren') {
+    if (salutation === 'neutral' || salutation === 'damen-herren') {
       if (formality === 'sie') {
-        return isCasual && !has('formell') ? 'Guten Tag zusammen,' : 'Sehr geehrte Damen und Herren,';
+        if (isOfficial) return ['Sehr geehrte Damen und Herren,', 'Sehr geehrte Damen und Herren,', 'Guten Tag,'][variant % 3];
+        if (isFormal) return ['Sehr geehrte Damen und Herren,', 'Guten Tag,', 'Guten Tag, sehr geehrte Damen und Herren,'][variant % 3];
+        return ['Guten Tag,', 'Hallo,', 'Sehr geehrte Damen und Herren,'][variant % 3];
       }
-      const opts = isCasual ? ['Hallo zusammen,', 'Hey zusammen,'] : ['Hallo zusammen,', 'Liebe alle,'];
-      return opts[variant % opts.length];
+      return isLoving
+        ? ['Hallo,', 'Hey,', 'Hallo ihr Lieben,'][variant % 3]
+        : ['Hallo,', 'Hi,', 'Hey,'][variant % 3];
     }
 
     const isHerr = salutation === 'herr';
@@ -854,21 +970,29 @@ window.TextEngine = (() => {
     const fullFormal = name ? `${title} ${name}` : `${title} [Name]`;
 
     if (formality === 'sie') {
+      const prefix = isHerr ? 'Sehr geehrter' : 'Sehr geehrte';
+      if (isOfficial) {
+        return [`${prefix} ${fullFormal},`, `${prefix} ${fullFormal},`, `Guten Tag, ${fullFormal},`][variant % 3];
+      }
       if (isFormal && !isCasual) {
-        const prefix = isHerr ? 'Sehr geehrter' : 'Sehr geehrte';
         const opts = mode === 'email'
-          ? [`${prefix} ${fullFormal},`, `Guten Tag, ${fullFormal},`]
-          : [`Guten Tag, ${fullFormal},`, `${prefix} ${fullFormal},`];
+          ? [`${prefix} ${fullFormal},`, `Guten Tag, ${fullFormal},`, `${prefix} ${fullFormal},`]
+          : [`Guten Tag, ${fullFormal},`, `${prefix} ${fullFormal},`, `Hallo ${fullFormal},`];
         return opts[variant % opts.length];
       }
-      return [`Guten Tag, ${fullFormal},`, `Hallo ${fullFormal},`][variant % 2];
+      if (isLoving) {
+        const dear = isHerr ? 'Lieber' : 'Liebe';
+        return [`${dear} ${fullFormal},`, `Guten Tag, ${fullFormal},`, `Hallo ${fullFormal},`][variant % 3];
+      }
+      return [`Guten Tag, ${fullFormal},`, `Hallo ${fullFormal},`, `${prefix} ${fullFormal},`][variant % 3];
     } else {
       if (name) {
-        if (isCasual && !has('formell')) return [`Hey ${name},`, `Hi ${name},`, `Hallo ${name},`][variant % 3];
         const dear = isHerr ? 'Lieber' : 'Liebe';
+        if (isLoving) return [`${dear} ${name},`, `Hallo ${name},`, `Hey ${name},`][variant % 3];
+        if (isCasual && !has('formell')) return [`Hey ${name},`, `Hallo ${name},`, `Hi ${name},`][variant % 3];
         return [`Hallo ${name},`, `${dear} ${name},`, `Hi ${name},`][variant % 3];
       }
-      return isCasual ? ['Hey,', 'Hi,', 'Hallo,'][variant % 3] : ['Hallo,', 'Hi,'][variant % 2];
+      return isCasual ? ['Hey,', 'Hallo,', 'Hi,'][variant % 3] : ['Hallo,', 'Hi,', 'Hey,'][variant % 3];
     }
   }
 
@@ -876,19 +1000,21 @@ window.TextEngine = (() => {
     const has = (t) => tones.includes(t);
     const name = (senderName || '').trim();
 
-    if (mode === 'message' && !hadExisting && !name && has('kurz')) return '';
+    if (mode === 'message' && !hadExisting && !name) {
+      if (has('kurz') || variant === 0) return '';
+    }
 
     let formula = '';
     if (formality === 'sie') {
-      if (has('formell')) formula = ['Mit freundlichen Grüßen', 'Mit besten Grüßen'][variant % 2];
-      else if (has('wertschatzend') || has('freundlich')) formula = ['Herzliche Grüße', 'Freundliche Grüße', 'Beste Grüße'][variant % 3];
-      else if (has('locker')) formula = ['Viele Grüße', 'Beste Grüße'][variant % 2];
-      else formula = ['Mit freundlichen Grüßen', 'Beste Grüße'][variant % 2];
+      if (has('amtlich')) formula = ['Mit freundlichen Grüßen', 'Hochachtungsvoll', 'Mit freundlichen Grüßen'][variant % 3];
+      else if (has('formell')) formula = ['Mit freundlichen Grüßen', 'Mit besten Grüßen', 'Freundliche Grüße'][variant % 3];
+      else if (has('liebevoll') || has('freundlich')) formula = ['Herzliche Grüße', 'Freundliche Grüße', 'Beste Grüße'][variant % 3];
+      else formula = ['Mit freundlichen Grüßen', 'Beste Grüße', 'Viele Grüße'][variant % 3];
     } else {
-      if (has('formell') || has('professionell')) formula = ['Viele Grüße', 'Beste Grüße'][variant % 2];
-      else if (has('wertschatzend')) formula = ['Herzliche Grüße', 'Alles Liebe', 'Liebe Grüße'][variant % 3];
-      else if (has('locker') || has('humorvoll')) formula = ['Liebe Grüße', 'Bis bald', 'Viele Grüße'][variant % 3];
-      else formula = ['Liebe Grüße', 'Viele Grüße'][variant % 2];
+      if (has('amtlich') || has('formell')) formula = ['Viele Grüße', 'Beste Grüße', 'Freundliche Grüße'][variant % 3];
+      else if (has('liebevoll')) formula = ['Alles Liebe', 'Herzliche Grüße', 'Ganz liebe Grüße'][variant % 3];
+      else if (has('persoenlich')) formula = ['Liebe Grüße', 'Bis bald', 'Viele Grüße'][variant % 3];
+      else formula = ['Liebe Grüße', 'Viele Grüße', 'Beste Grüße'][variant % 3];
     }
 
     return name ? `${formula}\n${name}` : formula;
@@ -922,8 +1048,8 @@ window.TextEngine = (() => {
   ];
 
   const TONE_EMOJI = {
-    freundlich: '😊', professionell: '🤝', formell: '✨', locker: '👋',
-    kurz: '⚡️', ueberzeugend: '🎯', wertschatzend: '💛', dringend: '⏰', humorvoll: '😄'
+    freundlich: '😊', formell: '✨', kurz: '⚡️', ausfuehrlich: '📝',
+    persoenlich: '👋', liebevoll: '💛', amtlich: '📄'
   };
 
   function pickEmojis(text, tones) {
@@ -1031,7 +1157,7 @@ window.TextEngine = (() => {
       const e1 = emojis[0];
       const e2 = emojis[1] || e1;
       if (mode === 'message' && !isVeryFormal) {
-        finalGreeting = `${greeting.replace(/,$/, '')} ${activeTones.includes('locker') || activeTones.includes('freundlich') ? '👋' : e1},`;
+        finalGreeting = `${greeting.replace(/,$/, '')} ${activeTones.includes('persoenlich') || activeTones.includes('liebevoll') || activeTones.includes('freundlich') ? '👋' : e2},`;
       }
       finalBody = `${finalBody} ${e1}`;
       if (finalSignOff && !isVeryFormal) {
@@ -1055,49 +1181,71 @@ window.TextEngine = (() => {
     };
   }
 
+  function generateLocalVariants(options) {
+    const baseTones = options.tones && options.tones.length ? [...options.tones] : ['formell'];
+    const v0 = generateLocal({ ...options, tones: baseTones, variant: 0 });
+    const v1 = generateLocal({ ...options, tones: baseTones, variant: 1 });
+    const v2 = generateLocal({ ...options, tones: baseTones, variant: 2 });
+
+    const variants = [v0, v1, v2].map((v) => ({
+      subject: options.mode === 'email' ? v.subject : '',
+      body: v.text
+    }));
+
+    return {
+      variants,
+      salutation: v0.salutation,
+      previewEmojis: v0.previewEmojis,
+      engine: 'local'
+    };
+  }
+
   /* ==========================================================================
-     8. Google Gemini KI-Neuformulierung & Übersetzung (gemini-3.8-flash)
+     8. Google Gemini KI-Neuformulierung & Übersetzung (3 Varianten)
      ========================================================================== */
-  async function generateWithGemini(options, apiKey, signal = null) {
-    const activeTones = options.tones && options.tones.length ? options.tones : ['freundlich'];
+  async function generateVariantsWithGemini(options, apiKey, signal = null) {
+    const activeTones = options.tones && options.tones.length ? options.tones : ['formell'];
     const toneList = activeTones
       .map((id) => {
         const t = TONES.find((x) => x.id === id);
         return t ? `${t.label} (${t.desc})` : id;
       })
-      .join(' + ');
+      .join(', ');
 
     const salInfo = extractExistingSalutation(options.rawText || '');
     const signInfo = extractExistingSignOff(salInfo.body);
     const effRecipient = (options.recipientName || '').trim() || salInfo.name;
     const effSender = (options.senderName || '').trim() || signInfo.sender;
 
-    const salMap = { herr: 'Herr', frau: 'Frau', 'damen-herren': 'Damen und Herren' };
+    const salMap = { herr: 'Herr', frau: 'Frau', neutral: 'Neutral', 'damen-herren': 'Damen und Herren' };
     const recipient =
-      options.salutation === 'damen-herren'
-        ? 'Damen und Herren'
-        : `${salMap[options.salutation] || 'Herr'}${effRecipient ? ' ' + effRecipient : ''}`;
+      options.salutation === 'neutral' || options.salutation === 'damen-herren' || !effRecipient
+        ? (options.formality === 'sie' ? 'neutrale Anrede (z. B. "Guten Tag," oder "Sehr geehrte Damen und Herren,")' : 'neutrale Anrede (z. B. "Hallo,")')
+        : `${salMap[options.salutation] || 'Frau'} ${effRecipient}`;
 
     const langObj = LANGUAGES.find((l) => l.code === (options.targetLanguage || 'de')) || LANGUAGES[0];
     const isTranslated = langObj.code !== 'de';
 
     const prompt = [
-      'Du bist ein erstklassiger Schreib- und Stil-Assistent.',
-      `Formuliere den vorhandenen Ausgangstext des Nutzers vollständig, natürlich und stilistisch hochwertig als ${
-        options.mode === 'email' ? 'E-Mail' : 'Kurznachricht'
-      }${isTranslated ? ` auf ${langObj.label} (${langObj.native})` : ' auf Deutsch'} neu.`,
-      'REGELN:',
-      '- Stimme den gesamten Text über Wortwahl, Satzbau und Ausdruck spürbar auf diese Tonalität(en) ab: ' + toneList + '.',
-      '- Füge KEINE neuen Inhalte, KEINE ungefragten Einleitungs- oder Schlussfloskeln hinzu, die nicht im Ausgangstext stehen.',
-      '- Prüfe, ob im Ausgangstext bereits Anrede oder Grußformel vorhanden sind: Verwende genau EINE passende Anrede und höchstens EINE passende Grußformel (keine Doppelungen, keine Satzwiederholungen).',
-      `- Anredeform: ${options.formality === 'sie' ? 'Sie (förmlich)' : 'Du (persönlich)'} · Empfänger: ${recipient}.`,
-      effSender ? `- Absendername: ${effSender}.` : '- Kein Absendername vorgegeben (keinen Platzhalter erfinden).',
+      'Du bist ein erstklassiger Texter und Stil-Assistent.',
+      `Erzeuge GENAU 3 deutlich unterschiedliche Varianten (1: nah am Original & klar, 2: strukturierter & flüssiger, 3: stilistisch ausdrucksstärker)${
+        isTranslated ? ` auf ${langObj.label} (${langObj.native})` : ' auf Deutsch'
+      }.`,
+      `Modus: ${options.mode === 'email' ? 'E-Mail mit genau EINER passenden Anrede, Text und genau EINER passenden Grußformel' : 'Kurznachricht (Chat/SMS), kein Betreff, keine förmliche Grußformel nötig'}.`,
+      `Ansprache: konsequent "${options.formality === 'sie' ? 'Sie (Sie/Ihnen/Ihr großgeschrieben)' : 'du (du/dir/dein)'}" in allen 3 Varianten.`,
+      options.mode === 'email'
+        ? `Anrede: ${recipient}. Betreff: ${options.customSubject && options.customSubject.trim() ? `basiert auf "${options.customSubject.trim()}", leicht variierbar` : 'schlage je einen passenden kurzen Betreff vor'}.`
+        : '',
+      effSender ? `Absendername: ${effSender}.` : 'Kein Absendername vorgegeben (keinen Platzhalter erfinden).',
+      `Tonalität: ${toneList}.`,
+      'WICHTIGE REGELN:',
+      '- Füge KEINE erfundenen Zusatzinhalte oder ungefragten Floskeln hinzu; bleibe inhaltlich treu.',
+      '- Prüfe ob im Ausgangstext schon Anrede oder Gruß stehen, damit es KEINE doppelten Anreden, KEINE doppelten Grüße und KEINE Satzwiederholungen gibt.',
       options.includeEmojis ? '- Füge sparsam passende Emojis ein.' : '- Verwende KEINE Emojis.',
       isTranslated
-        ? `- Übersetze den gesamten Text inkl. Anrede, Betreff und Gruß idiomatisch und fehlerfrei auf ${langObj.label}.`
-        : '- Perfekte deutsche Rechtschreibung (Duden), Grammatik und Zeichensetzung (, . ! ? : …; bei E-Mails nach Anredekomma kleinschreiben sofern kein Substantiv/Sie; kein Komma nach der Grußformel).',
-      options.variant > 0 ? `- Erzeuge eine deutlich andere stilistische Variante #${options.variant + 1} bei gleichem Inhalt.` : '',
-      `Antworte ausschließlich als JSON: {"subject": "${options.mode === 'email' ? 'Kurzer Betreff' : ''}", "text": "Fertiger Text"}`,
+        ? `- Übersetze alle 3 Varianten (inkl. Betreff, Anrede und Gruß) idiomatisch und fehlerfrei auf ${langObj.label}.`
+        : '- Perfekte deutsche Rechtschreibung (Duden), Grammatik und Zeichensetzung.',
+      'Antworte ausschließlich als JSON: {"variants":[{"subject":"...","body":"..."},{"subject":"...","body":"..."},{"subject":"...","body":"..."}]}. Bei Nachrichten ist subject = "".',
       '',
       `Ausgangstext:\n"""${options.rawText}"""`
     ]
@@ -1116,7 +1264,7 @@ window.TextEngine = (() => {
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
             responseMimeType: 'application/json',
-            temperature: options.variant > 0 ? 0.85 : 0.6
+            temperature: 0.72
           }
         })
       };
@@ -1133,20 +1281,44 @@ window.TextEngine = (() => {
       const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!rawJson) continue;
 
-      const parsed = JSON.parse(rawJson);
-      const meta = generateLocal(options);
+      const m = rawJson.match(/\{[\s\S]*\}/);
+      const parsed = JSON.parse(m ? m[0] : rawJson);
+      const fallback = generateLocalVariants(options);
+      const list = Array.isArray(parsed.variants) ? parsed.variants.slice(0, 3) : [];
+      if (!list.length) continue;
+
+      const variants = [0, 1, 2].map((idx) => {
+        const item = list[idx] || list[list.length - 1];
+        return {
+          subject: options.mode === 'email' ? String(item.subject || fallback.variants[idx].subject).trim() : '',
+          body: String(item.body || item.text || fallback.variants[idx].body).trim()
+        };
+      });
+
       return {
-        subject: (options.customSubject || '').trim() || parsed.subject || meta.subject,
-        salutation: meta.salutation,
-        text: (parsed.text || meta.text).trim(),
-        corrections: meta.corrections,
-        previewEmojis: meta.previewEmojis,
+        variants,
+        salutation: fallback.salutation,
+        previewEmojis: fallback.previewEmojis,
         engine: 'gemini',
         model
       };
     }
 
     throw lastErr || new Error('Gemini API nicht erreichbar');
+  }
+
+  async function generateWithGemini(options, apiKey, signal = null) {
+    const res = await generateVariantsWithGemini(options, apiKey, signal);
+    const v = res.variants[0] || { subject: '', body: '' };
+    return {
+      subject: v.subject,
+      salutation: res.salutation,
+      text: v.body,
+      corrections: 0,
+      previewEmojis: res.previewEmojis,
+      engine: res.engine,
+      model: res.model
+    };
   }
 
   /* ==========================================================================
@@ -1198,28 +1370,39 @@ window.TextEngine = (() => {
     return results.join(' ');
   }
 
+  async function translateMultiLine(str, targetLang, signal) {
+    if (!str || !str.trim()) return '';
+    const lines = str.split('\n');
+    const out = [];
+    for (const line of lines) {
+      const t = line.trim();
+      if (!t) { out.push(''); continue; }
+      if (/^[A-ZÄÖÜ][a-zäöüß-]+$/.test(t) && out.length >= 2) { out.push(t); continue; }
+      out.push(await translateLine(t, targetLang, signal));
+    }
+    return out.join('\n');
+  }
+
   async function translateResult(localRes, targetLang, signal = null) {
     if (!targetLang || targetLang === 'de') return localRes;
-
-    const translateMultiLine = async (str) => {
-      if (!str || !str.trim()) return '';
-      const lines = str.split('\n');
-      const out = [];
-      for (const line of lines) {
-        const t = line.trim();
-        if (!t) { out.push(''); continue; }
-        if (/^[A-ZÄÖÜ][a-zäöüß-]+$/.test(t) && out.length >= 2) { out.push(t); continue; }
-        out.push(await translateLine(t, targetLang, signal));
-      }
-      return out.join('\n');
-    };
-
     const [subject, text] = await Promise.all([
-      localRes.subject ? translateMultiLine(localRes.subject) : Promise.resolve(''),
-      localRes.text ? translateMultiLine(localRes.text) : Promise.resolve('')
+      localRes.subject ? translateMultiLine(localRes.subject, targetLang, signal) : Promise.resolve(''),
+      localRes.text ? translateMultiLine(localRes.text, targetLang, signal) : Promise.resolve('')
     ]);
-
     return { ...localRes, subject: subject || localRes.subject, text: text || localRes.text, engine: 'translate' };
+  }
+
+  async function translateVariants(localBundle, targetLang, signal = null) {
+    if (!targetLang || targetLang === 'de') return localBundle;
+    const translated = [];
+    for (const v of localBundle.variants) {
+      const [subject, body] = await Promise.all([
+        v.subject ? translateMultiLine(v.subject, targetLang, signal) : Promise.resolve(''),
+        v.body ? translateMultiLine(v.body, targetLang, signal) : Promise.resolve('')
+      ]);
+      translated.push({ subject: subject || v.subject, body: body || v.body });
+    }
+    return { ...localBundle, variants: translated, engine: 'translate' };
   }
 
   return {
@@ -1229,7 +1412,10 @@ window.TextEngine = (() => {
     buildSalutation,
     proofreadGerman,
     generateLocal,
+    generateLocalVariants,
     generateWithGemini,
-    translateResult
+    generateVariantsWithGemini,
+    translateResult,
+    translateVariants
   };
 })();
