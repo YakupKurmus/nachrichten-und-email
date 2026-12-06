@@ -211,8 +211,9 @@ window.TextEngine = (() => {
     const formulas =
       '(?:mit freundlichen grüßen|mit besten grüßen|mit herzlichen grüßen|freundliche grüße|herzliche grüße|liebe grüße|viele grüße|beste grüße|schöne grüße|sonnige grüße|alles liebe|bis bald|bis dann|lg|vg|mfg|kind regards|best regards)';
 
+    // Grußformel am Textende (nach Zeilenumbruch, Satzzeichen ODER direkt nach Leerzeichen beim Diktieren!)
     const rx = new RegExp(
-      `(?:\\n+|(?:[.!?]\\s+))(${formulas})\\s*[,!]?(?:\\s*\\n+\\s*([A-ZÄÖÜ][a-zäöüß-]+(?:\\s+[A-ZÄÖÜ][a-zäöüß-]+)?)|\\s+([A-ZÄÖÜ][a-zäöüß-]+))?\\s*[.!]?\\s*$`,
+      `(?:\\n+|(?:[.!?]\\s+)|\\s+)(${formulas})\\s*[,!]?(?:\\s*\\n+\\s*([A-ZÄÖÜ][a-zäöüß-]+(?:\\s+[A-ZÄÖÜ][a-zäöüß-]+)?)|\\s+([A-ZÄÖÜ][a-zäöüß-]+))?\\s*[.!]?\\s*$`,
       'i'
     );
     const m = text.match(rx);
@@ -680,8 +681,8 @@ window.TextEngine = (() => {
       }
       if (isPersuasive) {
         return isSie
-          ? `Senden Sie mir am besten direkt ${obj}, damit wir zügig vorankommen.`
-          : `Schick mir am besten direkt ${obj}, damit wir zügig weitermachen können.`;
+          ? `Senden Sie mir am besten direkt ${obj} zu.`
+          : `Schick mir am besten direkt ${obj}.`;
       }
       if (isWarm) {
         return isSie
