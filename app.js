@@ -28,7 +28,8 @@
     drafts: [],
     generatedSubject: 'Kurze Rückmeldung',
     generatedText: '',
-    isRecording: false
+    isRecording: false,
+    mobileTab: 'compose'
   };
 
   // DOM References
@@ -128,7 +129,21 @@
     modalFooter: $('modal-footer'),
     modalCloseBtn: $('modal-close-btn'),
     modalOkBtn: $('modal-ok-btn'),
-    toast: $('mac-toast')
+    toast: $('mac-toast'),
+
+    // iPhone / iOS Elements
+    metaThemeColor: $('meta-theme-color'),
+    iosNavTitle: $('ios-nav-title'),
+    iosDictationPill: $('ios-dictation-pill'),
+    iosThemeBtn: $('ios-theme-btn'),
+    iosThemeSun: $('ios-theme-sun'),
+    iosThemeMoon: $('ios-theme-moon'),
+    iosFullscreenBtn: $('ios-fullscreen-btn'),
+    iosSegMessage: $('ios-seg-message'),
+    iosSegEmail: $('ios-seg-email'),
+    iosSwitchDarkmode: $('ios-switch-darkmode'),
+    iosPreviewDot: $('ios-preview-dot'),
+    iosDraftBadge: $('ios-draft-badge')
   };
 
   let openMenuName = null;
@@ -147,6 +162,7 @@
     renderDrafts();
     bindMenuBar();
     bindControls();
+    bindMobileIOS();
     bindKeyboardShortcuts();
     startClock();
     applyTheme(state.theme);
@@ -423,11 +439,16 @@
     renderToneChips();
     syncAllUI();
     updateOutput(false);
+    if (isMobileViewport()) setMobileTab('compose');
     showToast(`Vorlage „${tpl.label}“ geladen`);
   }
 
   function renderDrafts() {
     el.draftCount.textContent = String(state.drafts.length);
+    if (el.iosDraftBadge) {
+      el.iosDraftBadge.textContent = String(state.drafts.length);
+      el.iosDraftBadge.hidden = state.drafts.length === 0;
+    }
     if (state.drafts.length === 0) {
       el.draftsList.innerHTML = '<p class="sidebar-empty">Noch keine Entwürfe gespeichert.</p>';
       return;
@@ -525,7 +546,12 @@
     el.btnInsertSample.addEventListener('click', insertSampleForCurrentMode);
 
     // Generate & Variant
-    el.btnGenerate.addEventListener('click', () => updateOutput(true));
+    el.btnGenerate.addEventListener('click', async () => {
+      await updateOutput(true);
+      if (isMobileViewport() && state.rawText.trim()) {
+        setMobileTab('preview');
+      }
+    });
     el.btnVariant.addEventListener('click', () => {
       state.variant += 1;
       updateOutput(true);
@@ -569,6 +595,80 @@
     // Sync browser fullscreen exits (e.g. pressing ESC)
     document.addEventListener('fullscreenchange', syncNativeFullscreenState);
     document.addEventListener('webkitfullscreenchange', syncNativeFullscreenState);
+  }
+
+  /* =========================================================
+     iPhone / iOS Mobile Navigation & Tab Bar
+     ========================================================= */
+  function isMobileViewport() {
+    return window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+  }
+
+  function bindMobileIOS() {
+    // Mode switch in iOS Navbar
+    if (el.iosSegMessage) el.iosSegMessage.addEventListener('click', () => setMode('message'));
+    if (el.iosSegEmail) el.iosSegEmail.addEventListener('click', () => setMode('email'));
+
+    // Navbar quick buttons
+    if (el.iosThemeBtn) el.iosThemeBtn.addEventListener('click', toggleTheme);
+    if (el.iosFullscreenBtn) el.iosFullscreenBtn.addEventListener('click', toggleFullscreen);
+    if (el.iosDictationPill) el.iosDictationPill.addEventListener('click', stopDictation);
+
+    // iOS Dark Mode Switch inside Menü tab
+    if (el.iosSwitchDarkmode) {
+      el.iosSwitchDarkmode.addEventListener('change', (e) => {
+        state.theme = e.target.checked ? 'dark' : 'light';
+        applyTheme(state.theme);
+        savePreferences();
+        showToast(state.theme === 'dark' ? 'Dunkelmodus aktiviert' : 'Hellmodus aktiviert');
+      });
+    }
+
+    // Bottom Tab Bar buttons
+    document.querySelectorAll('[data-mobile-tab-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setMobileTab(btn.dataset.mobileTabBtn);
+      });
+    });
+
+    // iOS Menü list actions
+    document.querySelectorAll('[data-ios-action]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.iosAction;
+        handleMenuAction(action);
+        if (action === 'insert-sample' || action === 'reset-all') {
+          setMobileTab('compose');
+        }
+      });
+    });
+
+    setMobileTab('compose');
+  }
+
+  function setMobileTab(tab) {
+    state.mobileTab = tab;
+    document.body.setAttribute('data-mobile-tab', tab);
+
+    document.querySelectorAll('[data-mobile-tab-btn]').forEach((btn) => {
+      const isActive = btn.dataset.mobileTabBtn === tab;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-current', isActive ? 'page' : 'false');
+    });
+
+    updateIosNavTitle();
+  }
+
+  function updateIosNavTitle() {
+    if (!el.iosNavTitle) return;
+    if (state.mobileTab === 'library') {
+      el.iosNavTitle.textContent = 'Vorlagen';
+    } else if (state.mobileTab === 'menu') {
+      el.iosNavTitle.textContent = 'Menü';
+    } else if (state.mobileTab === 'preview') {
+      el.iosNavTitle.textContent = state.mode === 'email' ? 'E-Mail-Vorschau' : 'Vorschau';
+    } else {
+      el.iosNavTitle.textContent = state.mode === 'email' ? 'E-Mail' : 'Nachricht';
+    }
   }
 
   /* =========================================================
@@ -621,6 +721,14 @@
     el.segMessage.setAttribute('aria-selected', String(!isEmail));
     el.segEmail.classList.toggle('active', isEmail);
     el.segEmail.setAttribute('aria-selected', String(isEmail));
+
+    if (el.iosSegMessage && el.iosSegEmail) {
+      el.iosSegMessage.classList.toggle('active', !isEmail);
+      el.iosSegMessage.setAttribute('aria-selected', String(!isEmail));
+      el.iosSegEmail.classList.toggle('active', isEmail);
+      el.iosSegEmail.setAttribute('aria-selected', String(isEmail));
+    }
+    updateIosNavTitle();
 
     el.toolbarTitle.textContent = isEmail ? 'Neue E-Mail verfassen' : 'Neue Nachricht verfassen';
     el.btnGenerateLabel.textContent = isEmail ? 'E-Mail formulieren' : 'Nachricht formulieren';
@@ -788,6 +896,9 @@
 
     renderVisualPreviewText(res.text);
     updateOutputCounter();
+    if (el.iosPreviewDot) {
+      el.iosPreviewDot.hidden = !res.text.trim();
+    }
   }
 
   function renderVisualPreviewText(text) {
@@ -847,6 +958,7 @@
         el.dictateBtnLabel.textContent = 'Aufnahme…';
         el.dictationBar.hidden = false;
         el.menubarDictationIndicator.hidden = false;
+        if (el.iosDictationPill) el.iosDictationPill.hidden = false;
         el.dictationStatusTitle.textContent = 'Höre zu (Deutsch)…';
         el.dictationInterim.textContent = 'Sprechen Sie jetzt deutlich in Ihr Mikrofon.';
       };
@@ -918,6 +1030,7 @@
     el.dictateBtnLabel.textContent = 'Diktieren';
     el.dictationBar.hidden = true;
     el.menubarDictationIndicator.hidden = true;
+    if (el.iosDictationPill) el.iosDictationPill.hidden = true;
   }
 
   /* =========================================================
@@ -990,9 +1103,16 @@
   }
 
   function applyTheme(theme) {
+    const isDark = theme === 'dark';
     document.documentElement.setAttribute('data-theme', theme);
-    el.themeIconSun.hidden = theme !== 'dark';
-    el.themeIconMoon.hidden = theme === 'dark';
+    el.themeIconSun.hidden = !isDark;
+    el.themeIconMoon.hidden = isDark;
+    if (el.iosThemeSun) el.iosThemeSun.hidden = !isDark;
+    if (el.iosThemeMoon) el.iosThemeMoon.hidden = isDark;
+    if (el.iosSwitchDarkmode) el.iosSwitchDarkmode.checked = isDark;
+    if (el.metaThemeColor) {
+      el.metaThemeColor.setAttribute('content', isDark ? '#000000' : '#f2f2f7');
+    }
   }
 
   function toggleSidebar() {
@@ -1153,6 +1273,7 @@
     renderToneChips();
     syncAllUI();
     updateOutput(false);
+    if (isMobileViewport()) setMobileTab('compose');
     showToast(`Entwurf „${draft.title}“ geöffnet`);
   }
 

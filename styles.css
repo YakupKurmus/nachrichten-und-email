@@ -1696,15 +1696,24 @@ body.is-fullscreen .mac-window {
   to { opacity: 1; transform: translate(-50%, 0); }
 }
 
-/* Responsive Breakpoints */
-@media (max-width: 1020px) {
+/* =========================================================
+   iPhone / iOS Components (Desktop: ausgeblendet)
+   ========================================================= */
+.ios-navbar,
+.ios-tabbar,
+.ios-menu-pane {
+  display: none;
+}
+
+/* =========================================================
+   Responsive Breakpoints (Tablet & iPhone / iOS Layout)
+   ========================================================= */
+@media (max-width: 1020px) and (min-width: 769px) {
   .workspace-split {
     grid-template-columns: 1fr;
     overflow-y: auto;
   }
-  .pane {
-    overflow: visible;
-  }
+  .pane,
   .pane-scroll {
     overflow: visible;
   }
@@ -1713,37 +1722,730 @@ body.is-fullscreen .mac-window {
     border-bottom: 1px solid var(--border-subtle);
   }
   .mac-sidebar {
-    width: 200px;
-    min-width: 200px;
+    width: 206px;
+    min-width: 206px;
   }
 }
 
-@media (max-width: 760px) {
+/* =========================================================
+   iPhone / Mobile iOS 18 Design (<= 768px)
+   ========================================================= */
+@media (max-width: 768px) {
+  :root {
+    --ios-bg: #f2f2f7;
+    --ios-card: #ffffff;
+    --ios-bar-bg: rgba(249, 249, 251, 0.86);
+    --ios-separator: rgba(60, 60, 67, 0.14);
+  }
+
+  [data-theme="dark"] {
+    --ios-bg: #000000;
+    --ios-card: #1c1c1e;
+    --ios-bar-bg: rgba(24, 24, 26, 0.86);
+    --ios-separator: rgba(84, 84, 88, 0.45);
+    --window-bg: #000000;
+    --surface: #1c1c1e;
+    --surface-elevated: #2c2c2e;
+    --surface-subtle: #2c2c2e;
+  }
+
+  html, body {
+    height: 100dvh;
+    font-size: 15px;
+    background: var(--ios-bg);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .macos-desktop {
+    height: 100dvh;
+    background: var(--ios-bg);
+  }
+
+  /* macOS-Elemente auf iPhone ausblenden */
+  .apple-menubar,
+  .mac-toolbar,
+  .window-controls,
+  .btn-kbd,
+  .sidebar-shortcut {
+    display: none !important;
+  }
+
+  /* iOS Navigation Bar */
+  .ios-navbar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: calc(max(10px, env(safe-area-inset-top))) 16px 12px;
+    background: var(--ios-bar-bg);
+    backdrop-filter: saturate(190%) blur(24px);
+    -webkit-backdrop-filter: saturate(190%) blur(24px);
+    border-bottom: 0.5px solid var(--ios-separator);
+    z-index: 900;
+    flex-shrink: 0;
+  }
+
+  .ios-navbar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .ios-large-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--text-primary);
+  }
+
+  .ios-navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ios-nav-icon-btn {
+    appearance: none;
+    border: none;
+    background: var(--seg-bg);
+    color: var(--accent);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .ios-nav-icon-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .ios-nav-pill {
+    appearance: none;
+    border: none;
+    background: var(--red);
+    color: #ffffff;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ios-nav-pill .mic-live-dot {
+    background: #ffffff;
+  }
+
+  .ios-segmented {
+    padding: 3px;
+    border-radius: 10px;
+  }
+
+  .ios-segmented .segment-btn {
+    min-height: 34px;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+
+  /* Modus-Leiste in Vorlagen/Menü-Tabs kompakt ausblenden */
+  body[data-mobile-tab="library"] .ios-mode-strip,
+  body[data-mobile-tab="menu"] .ios-mode-strip {
+    display: none;
+  }
+
+  /* Hauptbereich füllt den Screen zwischen Navbar & Tabbar */
   .desktop-stage {
     padding: 0;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
   }
+
   .mac-window {
+    max-width: none;
     border-radius: 0;
     border: none;
+    box-shadow: none;
+    background: var(--ios-bg);
+    position: relative;
   }
+
+  .mac-main {
+    background: var(--ios-bg);
+    height: 100%;
+  }
+
+  .workspace-split {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* Tab-Steuerung: nur jeweils 1 iOS-Screen sichtbar */
+  .composer-pane,
+  .preview-pane,
+  .ios-menu-pane,
   .mac-sidebar {
-    position: absolute;
-    left: 0;
-    top: 28px;
-    bottom: 0;
-    z-index: 500;
-    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.18);
+    display: none !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    height: 100%;
+    border: none !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    position: static !important;
+    box-shadow: none !important;
+    background: var(--ios-bg) !important;
   }
+
+  body[data-mobile-tab="compose"] .composer-pane {
+    display: flex !important;
+  }
+
+  body[data-mobile-tab="preview"] .preview-pane {
+    display: flex !important;
+  }
+
+  body[data-mobile-tab="library"] .mac-sidebar {
+    display: flex !important;
+  }
+
+  body[data-mobile-tab="library"] .mac-main {
+    display: none !important;
+  }
+
+  body[data-mobile-tab="menu"] .ios-menu-pane {
+    display: flex !important;
+  }
+
+  /* Flüssiges iOS-Scrolling mit Platz für Tab Bar */
+  .pane-scroll,
+  .sidebar-scroll {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 16px calc(92px + env(safe-area-inset-bottom));
+    gap: 14px;
+  }
+
+  /* iOS Grouped Inset Cards */
+  .mac-card {
+    background: var(--ios-card);
+    border: none;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+
+  .card-header {
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .input-mode-hint {
+    font-size: 12.5px;
+  }
+
+  .card-preview-pill,
+  .selected-count-badge {
+    font-size: 12px;
+    padding: 4px 10px;
+  }
+
   .form-grid-2 {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
-  .toolbar-center {
-    display: none;
+
+  .field-label {
+    font-size: 13px;
+  }
+
+  /* 16px verhindert ungewolltes Safari-Zoomen auf dem iPhone */
+  .mac-input,
+  .mac-textarea,
+  .mail-subject-inline {
+    font-size: 16px !important;
+    border-radius: 11px;
+    padding: 11px 13px;
+  }
+
+  .mac-input {
+    min-height: 44px;
+  }
+
+  .mac-textarea {
+    min-height: 125px;
+  }
+
+  .output-textarea {
+    min-height: 155px;
+  }
+
+  /* Touch-freundliche Segmented Controls & Buttons (44px Apple HIG) */
+  .segmented-control {
+    padding: 3px;
+    border-radius: 10px;
+  }
+
+  .segmented-control.full-width .segment-btn {
+    min-height: 38px;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+
+  .segmented-control.compact-seg .segment-btn {
+    font-size: 13px;
+    padding: 8px 4px;
+  }
+
+  .mac-pill-btn {
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .mac-subtle-btn {
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+
+  /* Tonalitäten-Chips: große iPhone Pills */
+  .tone-grid {
+    gap: 8px;
+  }
+
+  .tone-chip {
+    min-height: 38px;
+    padding: 8px 13px;
+    font-size: 14px;
+    border-radius: 99px;
+  }
+
+  .tone-chip-check {
+    width: 16px;
+    height: 16px;
+    font-size: 10px;
+  }
+
+  /* Kontrollkästchen touch-freundlich */
+  .checkbox-row {
+    min-height: 44px;
+  }
+
+  .mac-checkbox-box {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+  }
+
+  .mac-checkbox-box svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .checkbox-title {
+    font-size: 14.5px;
+  }
+
+  .checkbox-subtitle {
+    font-size: 12px;
+  }
+
+  /* Haupt-Aktionsleiste im iPhone-Stil */
+  .composer-cta-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+
+  .mac-primary-btn {
+    height: 50px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .mac-secondary-btn {
+    height: 50px;
+    border-radius: 14px;
+    font-size: 15px;
+    padding: 0 16px;
+    background: var(--ios-card);
+  }
+
+  /* Vorschau-Header & Aktionsbuttons auf iPhone */
+  .preview-header-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .preview-heading {
+    font-size: 17px;
+  }
+
+  .preview-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .preview-actions .mac-pill-btn {
+    height: 46px;
+    border-radius: 13px;
+    justify-content: center;
+    font-size: 15px;
+  }
+
+  .imessage-frame,
+  .mail-frame {
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+
+  .imessage-bubble {
+    font-size: 15.5px;
+    max-width: 92%;
+    padding: 11px 15px;
+    border-radius: 20px 20px 6px 20px;
+  }
+
+  .mail-body-preview {
+    font-size: 15.5px;
+    padding: 16px;
+  }
+
+  /* Vorlagen & Entwürfe Tab als iOS Inset Grouped List */
+  .mac-sidebar .sidebar-section:first-child {
+    display: none; /* Modus-Wechsel ist bereits oben in der iOS Navbar */
+  }
+
+  .sidebar-heading {
+    font-size: 12.5px;
+    margin: 0 0 8px 14px;
+  }
+
+  .sidebar-list {
+    background: var(--ios-card);
+    border-radius: 16px;
+    overflow: hidden;
+    gap: 0;
+  }
+
+  .template-item {
+    min-height: 50px;
+    padding: 12px 16px;
+    border-radius: 0;
+    font-size: 15.5px;
+    border-bottom: 0.5px solid var(--ios-separator);
+  }
+
+  .template-item:last-child {
+    border-bottom: none;
+  }
+
+  .template-emoji {
+    font-size: 18px;
+    width: 26px;
+  }
+
+  .draft-row {
+    min-height: 56px;
+    padding: 4px 10px 4px 16px;
+    border-radius: 0;
+    border-bottom: 0.5px solid var(--ios-separator);
+  }
+
+  .draft-row:last-child {
+    border-bottom: none;
+  }
+
+  .draft-title {
+    font-size: 15px;
+  }
+
+  .draft-meta {
+    font-size: 12px;
+  }
+
+  .draft-delete-btn {
+    opacity: 1;
+    width: 34px;
+    height: 34px;
+    font-size: 19px;
+  }
+
+  .sidebar-empty {
+    padding: 14px 16px;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  /* iOS Menü / Einstellungen-Tab */
+  .ios-group-section {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .ios-group-title {
+    margin: 0 0 0 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .ios-grouped-list {
+    background: var(--ios-card);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ios-list-row {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    width: 100%;
+    min-height: 50px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font-size: 15.5px;
+    text-align: left;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .ios-list-row:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 59px;
+    right: 0;
+    bottom: 0;
+    height: 0.5px;
+    background: var(--ios-separator);
+  }
+
+  .ios-list-row:active:not(.static-row) {
+    background: var(--sidebar-hover);
+  }
+
+  .ios-list-row.destructive .ios-row-label {
+    color: var(--red);
+  }
+
+  .ios-row-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .ios-row-icon.blue { background: rgba(0, 122, 255, 0.14); }
+  .ios-row-icon.green { background: rgba(52, 199, 89, 0.16); }
+  .ios-row-icon.indigo { background: rgba(88, 86, 214, 0.15); }
+  .ios-row-icon.orange { background: rgba(255, 149, 0, 0.16); }
+  .ios-row-icon.teal { background: rgba(48, 176, 199, 0.16); color: var(--accent); font-weight: 700; }
+  .ios-row-icon.dark { background: rgba(142, 142, 147, 0.2); }
+  .ios-row-icon.gray { background: rgba(142, 142, 147, 0.16); }
+  .ios-row-icon.red { background: rgba(255, 59, 48, 0.14); }
+
+  .ios-row-label {
+    flex: 1;
+    font-weight: 450;
+  }
+
+  .ios-chevron {
+    color: var(--text-tertiary);
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  /* Echter iOS UISwitch */
+  .ios-switch {
+    position: relative;
+    display: inline-block;
+    width: 51px;
+    height: 31px;
+    flex-shrink: 0;
+  }
+
+  .ios-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .ios-switch-slider {
+    position: absolute;
+    inset: 0;
+    border-radius: 99px;
+    background: rgba(120, 120, 128, 0.32);
+    transition: background 0.2s ease;
+    cursor: pointer;
+  }
+
+  .ios-switch-slider::before {
+    content: "";
+    position: absolute;
+    width: 27px;
+    height: 27px;
+    left: 2px;
+    top: 2px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ios-switch input:checked + .ios-switch-slider {
+    background: var(--green);
+  }
+
+  .ios-switch input:checked + .ios-switch-slider::before {
+    transform: translateX(20px);
+  }
+
+  /* Native iPhone Bottom Tab Bar */
+  .ios-tabbar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 7px 6px calc(max(8px, env(safe-area-inset-bottom)));
+    background: var(--ios-bar-bg);
+    backdrop-filter: saturate(190%) blur(26px);
+    -webkit-backdrop-filter: saturate(190%) blur(26px);
+    border-top: 0.5px solid var(--ios-separator);
+    z-index: 950;
+  }
+
+  .ios-tab {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-tertiary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 3px 4px;
+    font-size: 10.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.14s ease, transform 0.1s ease;
+  }
+
+  .ios-tab:active {
+    transform: scale(0.94);
+  }
+
+  .ios-tab svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .ios-tab.active {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .ios-tab-icon-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .ios-tab-dot {
+    position: absolute;
+    top: -1px;
+    right: -3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    border: 1.5px solid var(--ios-card);
+  }
+
+  .ios-tab-badge {
+    position: absolute;
+    top: -4px;
+    right: -8px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 99px;
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* iOS Bottom Sheet für Modals */
+  .mac-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .mac-modal {
+    max-width: none;
+    border-radius: 22px 22px 0 0;
+    border: none;
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: iosSheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes iosSheetUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  /* Toast über der iOS Tab Bar */
+  .mac-toast {
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 32px);
+    text-align: center;
+    font-size: 13.5px;
   }
 }
 
 @media print {
-  .apple-menubar, .mac-sidebar, .mac-toolbar, .composer-pane, .preview-header-bar, .output-editor-card {
+  .apple-menubar, .ios-navbar, .ios-tabbar, .mac-sidebar, .mac-toolbar, .composer-pane, .ios-menu-pane, .preview-header-bar, .output-editor-card {
     display: none !important;
   }
   .desktop-stage, .mac-window, .workspace-split, .preview-pane, .pane-scroll {

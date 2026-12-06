@@ -10,7 +10,7 @@ Eine deutschsprachige Web-App im **Apple macOS Design** zum Verfassen, Diktieren
 - **Rechtschreibung, Grammatik & Zeichensetzung**: Automatische deutsche Prüfung für `,`, `.`, `!`, `?`, `:`, `…`, Kommasetzung, Groß-/Kleinschreibung, `dass`/`das`, `seit`/`seid`, Du-/Sie-Konjugation und DIN-5008-E-Mail-Regeln (`⌘K`).
 - **Passende Emojis**: Zuschaltbares Kontrollkästchen (`⌘E`) für kontext- und tonalitätsgerechte Emojis.
 - **Anredeform & Empfänger**: Auswahl zwischen **Du** und **Sie** sowie **Herr**, **Frau** oder **Damen & Herren**.
-- **Apple-Layout, Apple-Menüleiste & Vollbildmodus**: Transluzente macOS-Menüleiste, Hell-/Dunkelmodus (`⌘⇧D`), Schnellvorlagen, Entwurfsverwaltung (`⌘S`) und Vollbildmodus (`⌃⌘F` / `F11`).
+- **Apple-Layout (macOS & iPhone/iOS)**: Auf dem Desktop mit transluzenter macOS-Menüleiste, Seitenleiste & Vollbildmodus (`⌃⌘F` / `F11`); auf Mobilgeräten automatisch im nativen **iPhone / iOS-Design** mit iOS-Navigationsleiste, Grouped Cards, Bottom Tab Bar (*Verfassen, Vorschau, Vorlagen, Menü*), iOS-Switches und Home-Screen-Unterstützung.
 - **100 % lokal nutzbar** (+ optionaler Gemini-API-Schlüssel in den Einstellungen `⌘,`).
 
 ## Starten

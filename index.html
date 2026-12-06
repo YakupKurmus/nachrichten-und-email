@@ -2,11 +2,58 @@
 <html lang="de" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Nachrichten &amp; Mail" />
+  <meta name="theme-color" content="#f2f2f7" id="meta-theme-color" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
   <title>Nachrichten &amp; E-Mail Studio</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="macos-desktop">
+<body class="macos-desktop" data-mobile-tab="compose">
+  <!-- iPhone / iOS Top Navigation Bar (nur auf Mobilgeräten sichtbar) -->
+  <header class="ios-navbar" aria-label="iPhone Navigation">
+    <div class="ios-navbar-top">
+      <h1 class="ios-large-title" id="ios-nav-title">Nachricht</h1>
+      <div class="ios-navbar-actions">
+        <button type="button" class="ios-nav-pill recording" id="ios-dictation-pill" hidden aria-label="Diktat stoppen">
+          <span class="mic-live-dot"></span>
+          <span>Stopp</span>
+        </button>
+        <button type="button" class="ios-nav-icon-btn" id="ios-theme-btn" aria-label="Hell- oder Dunkelmodus wechseln" title="Erscheinungsbild">
+          <svg id="ios-theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="ios-theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button type="button" class="ios-nav-icon-btn" id="ios-fullscreen-btn" aria-label="Vollbildmodus umschalten" title="Vollbildmodus">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"/>
+            <polyline points="9 21 3 21 3 15"/>
+            <line x1="21" y1="3" x2="14" y2="10"/>
+            <line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="ios-mode-strip" id="ios-mode-strip">
+      <div class="segmented-control full-width ios-segmented" role="tablist" aria-label="Nachricht oder E-Mail wählen">
+        <button type="button" class="segment-btn active" id="ios-seg-message" data-mode="message" role="tab" aria-selected="true">
+          <span class="seg-dot msg"></span>
+          Nachricht
+        </button>
+        <button type="button" class="segment-btn" id="ios-seg-email" data-mode="email" role="tab" aria-selected="false">
+          <span class="seg-dot mail"></span>
+          E-Mail
+        </button>
+      </div>
+    </div>
+  </header>
   <!-- macOS Apple Menu Bar -->
   <header class="apple-menubar" role="menubar" aria-label="Apple Menüleiste">
     <div class="menubar-left">
@@ -523,10 +570,122 @@
               </div>
             </div>
           </section>
+
+          <!-- iOS / iPhone Menü & Einstellungen (nur auf Mobilgeräten als Tab sichtbar) -->
+          <section class="pane ios-menu-pane" id="ios-menu-pane" aria-label="iPhone Menü und Einstellungen">
+            <div class="pane-scroll">
+              <div class="ios-group-section">
+                <h3 class="ios-group-title">Aktionen</h3>
+                <div class="ios-grouped-list">
+                  <button type="button" class="ios-list-row" data-ios-action="save-draft">
+                    <span class="ios-row-icon blue">💾</span>
+                    <span class="ios-row-label">Entwurf sichern</span>
+                    <span class="ios-chevron">›</span>
+                  </button>
+                  <button type="button" class="ios-list-row" data-ios-action="copy-output">
+                    <span class="ios-row-icon green">📋</span>
+                    <span class="ios-row-label">Ergebnis kopieren</span>
+                    <span class="ios-chevron">›</span>
+                  </button>
+                  <button type="button" class="ios-list-row" data-ios-action="export-txt">
+                    <span class="ios-row-icon indigo">📄</span>
+                    <span class="ios-row-label">Als Textdatei exportieren</span>
+                    <span class="ios-chevron">›</span>
+                  </button>
+                  <button type="button" class="ios-list-row" data-ios-action="insert-sample">
+                    <span class="ios-row-icon orange">✨</span>
+                    <span class="ios-row-label">Beispieltext einfügen</span>
+                    <span class="ios-chevron">›</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="ios-group-section">
+                <h3 class="ios-group-title">Darstellung &amp; App</h3>
+                <div class="ios-grouped-list">
+                  <div class="ios-list-row static-row">
+                    <span class="ios-row-icon dark">🌙</span>
+                    <span class="ios-row-label">Dunkelmodus</span>
+                    <label class="ios-switch" aria-label="Dunkelmodus umschalten">
+                      <input type="checkbox" id="ios-switch-darkmode" />
+                      <span class="ios-switch-slider"></span>
+                    </label>
+                  </div>
+                  <button type="button" class="ios-list-row" data-ios-action="toggle-fullscreen">
+                    <span class="ios-row-icon teal">⤢</span>
+                    <span class="ios-row-label">Vollbildmodus ein/aus</span>
+                    <span class="ios-chevron">›</span>
+                  </button>
+                  <button type="button" class="ios-list-row" data-ios-action="settings">
+                    <span class="ios-row-icon gray">⚙️</span>
+                    <span class="ios-row-label">Einstellungen &amp; KI-Schlüssel</span>
+                    <span class="ios-chevron">›</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="ios-group-section">
+                <h3 class="ios-group-title">Hilfe &amp; Zurücksetzen</h3>
+                <div class="ios-grouped-list">
+                  <button type="button" class="ios-list-row" data-ios-action="dictation-help">
+                    <span class="ios-row-icon blue">🎙️</span>
+                    <span class="ios-row-label">Tipps zum Diktieren &amp; Satzzeichen</span>
+                    <span class="ios-chevron">›</span>
+                  </button>
+                  <button type="button" class="ios-list-row" data-ios-action="about">
+                    <span class="ios-row-icon gray">ℹ️</span>
+                    <span class="ios-row-label">Über Nachrichten &amp; E-Mail</span>
+                    <span class="ios-chevron">›</span>
+                  </button>
+                  <button type="button" class="ios-list-row destructive" data-ios-action="reset-all">
+                    <span class="ios-row-icon red">🗑️</span>
+                    <span class="ios-row-label">Alle Felder zurücksetzen</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
     </main>
   </div>
+
+  <!-- iPhone / iOS Bottom Tab Bar (nur auf Mobilgeräten sichtbar) -->
+  <nav class="ios-tabbar" aria-label="iPhone Tab-Leiste">
+    <button type="button" class="ios-tab active" data-mobile-tab-btn="compose" aria-label="Verfassen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9"/>
+        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+      </svg>
+      <span>Verfassen</span>
+    </button>
+    <button type="button" class="ios-tab" data-mobile-tab-btn="preview" aria-label="Vorschau">
+      <span class="ios-tab-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span class="ios-tab-dot" id="ios-preview-dot" hidden></span>
+      </span>
+      <span>Vorschau</span>
+    </button>
+    <button type="button" class="ios-tab" data-mobile-tab-btn="library" aria-label="Vorlagen und Entwürfe">
+      <span class="ios-tab-icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        <span class="ios-tab-badge" id="ios-draft-badge" hidden>0</span>
+      </span>
+      <span>Vorlagen</span>
+    </button>
+    <button type="button" class="ios-tab" data-mobile-tab-btn="menu" aria-label="Menü">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      <span>Menü</span>
+    </button>
+  </nav>
 
   <!-- Modal Overlay -->
   <div class="mac-modal-overlay" id="modal-overlay" hidden>
