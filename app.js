@@ -1,6 +1,6 @@
 /* ==========================================================================
-   app.js — TextFlow Controller (v4.0 — Lovable Mobile UI in Blautönen)
-   Floating Pill Menü · Glass Composer (+ / Tonalität ⌄ / 🎙 / ✨) · Bottom Dock
+   app.js — TextFlow Controller (v4.2 — Lovable Mobile UI in Blautönen)
+   Eine Variante + Neu generieren · Einheitliches Teilen (Mail / WhatsApp / Teilen)
    ========================================================================== */
 
 (() => {
@@ -26,8 +26,8 @@
     geminiApiKey: '',
     theme: 'dark',
     loading: false,
-    variants: null,
-    activeVariant: 0,
+    result: null, // { subject, body } | null
+    attempt: 0,
     lastEngine: 'local', // 'gemini' | 'local' | 'fallback'
     lastGeminiError: '',
     isRecording: false,
@@ -102,6 +102,7 @@
     btnControlsApply: $('btn-controls-apply'),
 
     // View 3: Ergebnis
+    btnRegenerate: $('btn-regenerate'),
     badgeLang: $('badge-lang'),
     badgeEngine: $('badge-engine'),
     aiDot: $('ai-dot'),
@@ -111,16 +112,20 @@
     resultEmpty: $('result-empty'),
     resultEmail: $('result-email'),
     resultMessage: $('result-message'),
+
+    // E-Mail Ergebnis
+    emailToBar: $('email-to-bar'),
+    emailToVal: $('email-to-val'),
     btnCopyRecipient: $('btn-copy-recipient'),
-    btnCopySubject: $('btn-copy-subject'),
-    btnCopyBody: $('btn-copy-body'),
-    btnCopyAll: $('btn-copy-all'),
-    btnOpenMail: $('btn-open-mail'),
-    btnWhatsappEmail: $('btn-whatsapp-email'),
     btnCopySubjectIcon: $('btn-copy-subject-icon'),
     btnCopyBodyIcon: $('btn-copy-body-icon'),
     outputSubject: $('output-subject'),
     outputEmailBody: $('output-email-body'),
+    btnOpenMail: $('btn-open-mail'),
+    btnCopyEmail: $('btn-copy-email'),
+    btnShareEmail: $('btn-share-email'),
+
+    // Nachricht Ergebnis
     outputMsgBody: $('output-msg-body'),
     outputMsgCount: $('output-msg-count'),
     btnCopyMsgIcon: $('btn-copy-msg-icon'),
@@ -221,7 +226,7 @@
   }
 
   /* ==========================================================================
-     Render Lists (Tones in Controls + Quick Popover, Languages, Templates, Drafts)
+     Render Lists
      ========================================================================== */
   function toggleTone(id) {
     const idx = state.tones.indexOf(id);
@@ -289,8 +294,8 @@
     const lang = getLang();
     showToast(code === 'de' ? 'Sprache: Deutsch' : `Zielsprache: ${lang.flag} ${lang.label}`);
     if (fromSheet) closeSheet();
-    if (state.rawText.trim() && state.variants) {
-      generateVariants(false);
+    if (state.rawText.trim() && state.result) {
+      generateResult({ regenerate: false, openResultTab: false });
     }
   }
 
@@ -318,7 +323,7 @@
         syncUI();
         closeSheet();
         showToast(`Vorlage „${tpl.label}“ geladen`);
-        generateVariants(true);
+        generateResult({ regenerate: false, openResultTab: true });
       });
       el.templatesList.appendChild(btn);
     });
@@ -403,18 +408,16 @@
     el.fmenuReset.addEventListener('click', () => { closeMenu(); resetAll(); });
 
     el.btnTheme.addEventListener('click', toggleTheme);
-
-    // Hero chip -> Steuerelemente
     el.heroStatusChip.addEventListener('click', () => setView('controls'));
 
-    // Composer controls
+    // Composer
     el.inputText.addEventListener('input', (e) => {
       state.rawText = e.target.value.slice(0, 5000);
       if (e.target.value.length > 5000) e.target.value = state.rawText;
       autoGrowComposer();
       syncUI();
       if (!state.rawText.trim()) {
-        state.variants = null;
+        state.result = null;
         renderResult();
       }
     });
@@ -426,7 +429,8 @@
 
     el.btnClear.addEventListener('click', () => {
       state.rawText = '';
-      state.variants = null;
+      state.result = null;
+      state.attempt = 0;
       el.inputText.value = '';
       autoGrowComposer();
       syncUI();
@@ -451,8 +455,8 @@
     }));
 
     el.btnDictate.addEventListener('click', toggleDictation);
-    el.btnGenerate.addEventListener('click', () => generateVariants(true));
-    el.btnQuickGenerate.addEventListener('click', () => generateVariants(true));
+    el.btnGenerate.addEventListener('click', () => generateResult({ regenerate: false, openResultTab: true }));
+    el.btnQuickGenerate.addEventListener('click', () => generateResult({ regenerate: false, openResultTab: true }));
 
     // View 2: Steuerelemente
     el.ctrlModeEmail.addEventListener('click', () => switchMode('email'));
@@ -464,7 +468,7 @@
 
     el.inputEmail.addEventListener('input', (e) => {
       state.recipientEmail = e.target.value;
-      el.btnCopyRecipient.disabled = !state.recipientEmail.trim();
+      renderResult();
     });
     el.inputRecipient.addEventListener('input', (e) => {
       state.recipientName = e.target.value;
@@ -481,56 +485,46 @@
 
     el.btnControlsApply.addEventListener('click', () => {
       if (state.rawText.trim()) {
-        generateVariants(true);
+        generateResult({ regenerate: false, openResultTab: true });
       } else {
         setView('home');
         el.inputText.focus();
       }
     });
 
-    // View 3: Ergebnis
-    document.querySelectorAll('[data-variant]').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        if (!state.variants) return;
-        state.activeVariant = Number(tab.dataset.variant);
-        renderResult();
-      });
-    });
-
+    // View 3: Ergebnis & Neu generieren
+    el.btnRegenerate.addEventListener('click', () => generateResult({ regenerate: true, openResultTab: false }));
     el.badgeLang.addEventListener('click', () => openSheet('translate'));
     el.badgeEngine.addEventListener('click', () => openSheet('settings'));
 
     el.outputSubject.addEventListener('input', (e) => {
-      const v = getActiveVariant();
-      if (v) v.subject = e.target.value;
+      if (state.result) state.result.subject = e.target.value;
     });
     el.outputEmailBody.addEventListener('input', (e) => {
-      const v = getActiveVariant();
-      if (v) v.body = e.target.value;
+      if (state.result) state.result.body = e.target.value;
       autoResize(el.outputEmailBody);
     });
     el.outputMsgBody.addEventListener('input', (e) => {
-      const v = getActiveVariant();
-      if (v) v.body = e.target.value;
+      if (state.result) state.result.body = e.target.value;
       el.outputMsgCount.textContent = `${e.target.value.length} Zeichen`;
       autoResize(el.outputMsgBody);
     });
 
-    el.btnCopyRecipient.addEventListener('click', () => copyText(el.btnCopyRecipient, state.recipientEmail.trim(), false));
-    el.btnCopySubject.addEventListener('click', () => copyText(el.btnCopySubject, getActiveVariant()?.subject || '', false));
-    el.btnCopySubjectIcon.addEventListener('click', () => copyText(el.btnCopySubjectIcon, getActiveVariant()?.subject || '', true));
-    el.btnCopyBody.addEventListener('click', () => copyText(el.btnCopyBody, getActiveVariant()?.body || '', false));
-    el.btnCopyBodyIcon.addEventListener('click', () => copyText(el.btnCopyBodyIcon, getActiveVariant()?.body || '', true));
-    el.btnCopyAll.addEventListener('click', () => copyText(el.btnCopyAll, buildAllEmailText(), false));
-    el.btnOpenMail.addEventListener('click', openExternal);
-    el.btnWhatsappEmail.addEventListener('click', shareToWhatsApp);
+    // E-Mail Kopieren & Teilen (analog zu Nachricht)
+    el.btnCopyRecipient.addEventListener('click', () => copyText(el.btnCopyRecipient, state.recipientEmail.trim(), true));
+    el.btnCopySubjectIcon.addEventListener('click', () => copyText(el.btnCopySubjectIcon, state.result?.subject || '', true));
+    el.btnCopyBodyIcon.addEventListener('click', () => copyText(el.btnCopyBodyIcon, state.result?.body || '', true));
+    el.btnOpenMail.addEventListener('click', openMailApp);
+    el.btnCopyEmail.addEventListener('click', () => copyText(el.btnCopyEmail, buildAllEmailText(), false));
+    el.btnShareEmail.addEventListener('click', shareEmail);
 
+    // Nachricht Kopieren & Teilen
     el.btnWhatsappMsg.addEventListener('click', shareToWhatsApp);
-    el.btnCopyMsg.addEventListener('click', () => copyText(el.btnCopyMsg, getActiveVariant()?.body || '', false));
-    el.btnCopyMsgIcon.addEventListener('click', () => copyText(el.btnCopyMsgIcon, getActiveVariant()?.body || '', true));
-    el.btnSendMsg.addEventListener('click', openExternal);
+    el.btnCopyMsg.addEventListener('click', () => copyText(el.btnCopyMsg, state.result?.body || '', false));
+    el.btnCopyMsgIcon.addEventListener('click', () => copyText(el.btnCopyMsgIcon, state.result?.body || '', true));
+    el.btnSendMsg.addEventListener('click', shareMessage);
 
-    // Floating Bottom Dock (3 Tabs: home, controls, result)
+    // Bottom Dock
     document.querySelectorAll('[data-view-btn]').forEach((btn) => {
       btn.addEventListener('click', () => setView(btn.dataset.viewBtn));
     });
@@ -538,7 +532,6 @@
     // Glass Sheet
     el.btnSheetClose.addEventListener('click', closeSheet);
     el.sheetBackdrop.addEventListener('click', closeSheet);
-
     el.btnSaveDraft.addEventListener('click', saveCurrentDraft);
     el.btnExportTxt.addEventListener('click', exportTxt);
 
@@ -563,7 +556,6 @@
       showToast('API-Schlüssel entfernt');
     });
 
-    // Close popovers on outside click / Escape
     document.addEventListener('click', (e) => {
       if (state.tonePopOpen && !el.tonePopover.contains(e.target) && !el.btnToneTrigger.contains(e.target)) {
         closeTonePopover();
@@ -581,7 +573,7 @@
       if (!mod) return;
       if (e.key.toLowerCase() === 'm') { e.preventDefault(); toggleMenu(); }
       else if (e.key.toLowerCase() === 'd') { e.preventDefault(); toggleDictation(); }
-      else if (e.key === 'Enter') { e.preventDefault(); generateVariants(true); }
+      else if (e.key === 'Enter') { e.preventDefault(); generateResult({ regenerate: false, openResultTab: true }); }
     });
   }
 
@@ -670,15 +662,11 @@
     return window.TextEngine.LANGUAGES.find((l) => l.code === state.targetLanguage) || window.TextEngine.LANGUAGES[0];
   }
 
-  function getActiveVariant() {
-    return state.variants ? state.variants[state.activeVariant] || state.variants[0] : null;
-  }
-
   function switchMode(mode) {
     if (state.mode === mode) return;
     state.mode = mode;
-    state.variants = null;
-    state.activeVariant = 0;
+    state.result = null;
+    state.attempt = 0;
     state.formality = mode === 'message' ? 'du' : 'sie';
     syncUI();
     renderResult();
@@ -690,8 +678,8 @@
     const lang = getLang();
     const isTranslated = lang.code !== 'de';
     const hasGemini = Boolean(state.geminiApiKey);
+    const hasResult = Boolean(state.result && state.result.body);
 
-    // Top-Left Pill & Floating Menu
     el.menuPillLabel.textContent = isEmail ? 'TextFlow · E-Mail' : 'TextFlow · Nachricht';
     el.fmenuAiLabel.textContent = hasGemini ? 'KI-Engine: Gemini KI' : 'KI-Engine: Lokal';
     el.fmenuLangLabel.textContent = `Übersetzen · ${lang.label}`;
@@ -700,7 +688,6 @@
     el.fmenuModeMessage.classList.toggle('active', !isEmail);
     el.fmenuModeMessage.setAttribute('aria-checked', String(!isEmail));
 
-    // Hero Greeting & Active Status Chip
     const primaryTone = window.TextEngine.TONES.find((t) => t.id === state.tones[0])?.label || 'Freundlich';
     const shortTone = primaryTone.split('/')[0].split('&')[0].trim();
     const toneSummary = state.tones.length > 1 ? `${shortTone} +${state.tones.length - 1}` : shortTone;
@@ -720,12 +707,14 @@
     el.btnClear.hidden = !state.rawText.length;
     el.charCounter.textContent = `${state.rawText.length} / 5000 Zeichen`;
 
-    // Composer Loading Spinner
     el.btnGenerate.disabled = state.loading;
     el.ctaSparkles.hidden = state.loading;
     el.ctaSpinner.hidden = !state.loading;
 
-    // Controls View Sync
+    el.btnRegenerate.disabled = state.loading || !state.rawText.trim();
+    el.btnRegenerate.classList.toggle('spinning', state.loading);
+
+    // Controls View
     el.ctrlModeEmail.classList.toggle('active', isEmail);
     el.ctrlModeMessage.classList.toggle('active', !isEmail);
     el.ctrlEmailFields.hidden = !isEmail;
@@ -747,20 +736,19 @@
     el.chkProofread.checked = state.autoProofread;
     el.chkEmojis.checked = state.includeEmojis;
 
-    // Result badges & Dock indicator
+    // Result badges & Dock dot
     el.badgeLang.hidden = !isTranslated;
     el.badgeLang.textContent = `${lang.flag} ${lang.label}`;
-    const usedGemini = state.variants ? state.lastEngine === 'gemini' : hasGemini;
+    const usedGemini = hasResult ? state.lastEngine === 'gemini' : hasGemini;
     el.aiDot.classList.toggle('connected', usedGemini);
-    if (state.variants && state.lastEngine === 'fallback') {
+    if (hasResult && state.lastEngine === 'fallback') {
       el.engineLabel.textContent = 'Lokal (Fallback)';
       el.badgeEngine.title = state.lastGeminiError || 'Gemini nicht erreichbar – API-Schlüssel prüfen';
     } else {
       el.engineLabel.textContent = usedGemini ? 'Gemini KI' : 'Lokal';
       el.badgeEngine.title = 'KI-Einstellungen öffnen';
     }
-    el.dockReadyDot.hidden = !(state.variants && state.variants.length);
-    el.btnCopyRecipient.disabled = !state.recipientEmail.trim();
+    el.dockReadyDot.hidden = !hasResult;
   }
 
   function autoGrowComposer() {
@@ -776,52 +764,46 @@
 
   function renderResult() {
     const isEmail = state.mode === 'email';
-    const hasVariants = Array.isArray(state.variants) && state.variants.length > 0;
-    const v = getActiveVariant();
+    const hasResult = Boolean(state.result && state.result.body);
     const lang = getLang();
     const dir = lang.rtl ? 'rtl' : 'ltr';
 
-    document.querySelectorAll('[data-variant]').forEach((tab) => {
-      const idx = Number(tab.dataset.variant);
-      const active = hasVariants && state.activeVariant === idx;
-      tab.disabled = !hasVariants || state.loading;
-      tab.classList.toggle('active', active);
-      tab.setAttribute('aria-selected', String(active));
-    });
-
     el.resultLoading.hidden = !state.loading;
-    el.resultEmpty.hidden = state.loading || hasVariants;
-    el.resultEmail.hidden = state.loading || !hasVariants || !isEmail;
-    el.resultMessage.hidden = state.loading || !hasVariants || isEmail;
-    el.dockReadyDot.hidden = !hasVariants;
+    el.resultEmpty.hidden = state.loading || hasResult;
+    el.resultEmail.hidden = state.loading || !hasResult || !isEmail;
+    el.resultMessage.hidden = state.loading || !hasResult || isEmail;
+    el.dockReadyDot.hidden = !hasResult;
 
-    if (!v || state.loading) return;
+    if (!hasResult || state.loading) return;
 
     if (isEmail) {
-      el.outputSubject.value = v.subject || '';
-      el.outputEmailBody.value = v.body || '';
+      const toAddr = state.recipientEmail.trim();
+      el.emailToBar.hidden = !toAddr;
+      el.emailToVal.textContent = toAddr;
+
+      el.outputSubject.value = state.result.subject || '';
+      el.outputEmailBody.value = state.result.body || '';
       el.outputSubject.setAttribute('dir', dir);
       el.outputEmailBody.setAttribute('dir', dir);
-      el.btnCopyRecipient.disabled = !state.recipientEmail.trim();
-      el.btnCopySubject.disabled = !v.subject;
-      el.btnCopyBody.disabled = !v.body;
-      el.btnCopyAll.disabled = !v.body;
-      el.btnWhatsappEmail.disabled = !v.body;
+      el.btnOpenMail.disabled = !state.result.body;
+      el.btnCopyEmail.disabled = !state.result.body;
+      el.btnShareEmail.disabled = !state.result.body;
       requestAnimationFrame(() => autoResize(el.outputEmailBody));
     } else {
-      el.outputMsgBody.value = v.body || '';
+      el.outputMsgBody.value = state.result.body || '';
       el.outputMsgBody.setAttribute('dir', dir);
-      el.outputMsgCount.textContent = `${(v.body || '').length} Zeichen`;
-      el.btnCopyMsg.disabled = !v.body;
-      el.btnWhatsappMsg.disabled = !v.body;
+      el.outputMsgCount.textContent = `${(state.result.body || '').length} Zeichen`;
+      el.btnWhatsappMsg.disabled = !state.result.body;
+      el.btnCopyMsg.disabled = !state.result.body;
+      el.btnSendMsg.disabled = !state.result.body;
       requestAnimationFrame(() => autoResize(el.outputMsgBody));
     }
   }
 
   /* ==========================================================================
-     3-Variant Generation & Translation
+     Single-Variant Generation & Regenerate
      ========================================================================== */
-  function getOptions() {
+  function getOptions(previousText = '') {
     return {
       mode: state.mode,
       formality: state.formality,
@@ -833,22 +815,24 @@
       targetLanguage: state.targetLanguage,
       includeEmojis: state.includeEmojis,
       autoProofread: state.autoProofread,
-      customSubject: state.mode === 'email' ? state.customSubject : ''
+      customSubject: state.mode === 'email' ? state.customSubject : '',
+      variant: state.attempt,
+      previousText
     };
   }
 
   function scheduleAutoRefresh(delay = 320) {
-    if (!state.variants || !state.rawText.trim()) return;
+    if (!state.result || !state.rawText.trim()) return;
     if (state.geminiApiKey || state.targetLanguage !== 'de') return;
     clearTimeout(autoUpdateTimer);
     autoUpdateTimer = setTimeout(() => {
-      const localBundle = window.TextEngine.generateLocalVariants(getOptions());
-      state.variants = localBundle.variants;
+      const local = window.TextEngine.generateLocal(getOptions());
+      state.result = { subject: state.mode === 'email' ? local.subject : '', body: local.text };
       renderResult();
     }, delay);
   }
 
-  async function generateVariants(openResultTab = true) {
+  async function generateResult({ regenerate = false, openResultTab = true } = {}) {
     if (!state.rawText.trim()) {
       showToast('Bitte zuerst einen Text eingeben.');
       setView('home');
@@ -861,14 +845,18 @@
     if (abortCtrl) { try { abortCtrl.abort(); } catch (_) {} }
     abortCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
 
-    const opts = getOptions();
+    const prevBody = regenerate && state.result ? state.result.body : '';
+    state.attempt = regenerate ? state.attempt + 1 : 0;
+
+    const opts = getOptions(prevBody);
     const lang = getLang();
     const isTranslated = opts.targetLanguage !== 'de';
 
     state.loading = true;
-    el.loadingText.textContent = isTranslated
-      ? `Drei Varianten werden auf ${lang.label} formuliert…`
-      : 'Drei Varianten werden formuliert…';
+    el.loadingText.textContent = regenerate
+      ? (isTranslated ? `Neue Formulierung auf ${lang.label} wird erstellt…` : 'Neue Formulierung wird erstellt…')
+      : (isTranslated ? `Text wird auf ${lang.label} formuliert…` : 'Text wird neu formuliert…');
+
     if (openResultTab) setView('result');
     syncUI();
     renderResult();
@@ -877,10 +865,10 @@
       state.lastGeminiError = '';
       if (state.geminiApiKey) {
         try {
-          const res = await window.TextEngine.generateVariantsWithGemini(opts, state.geminiApiKey, abortCtrl?.signal || null);
-          state.variants = res.variants;
-          state.activeVariant = 0;
+          const res = await window.TextEngine.generateWithGemini(opts, state.geminiApiKey, abortCtrl?.signal || null);
+          state.result = { subject: state.mode === 'email' ? res.subject : '', body: res.text };
           state.lastEngine = 'gemini';
+          if (regenerate) showToast('Neu generiert');
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
@@ -893,25 +881,24 @@
         state.lastEngine = 'local';
       }
 
-      const localBundle = window.TextEngine.generateLocalVariants(opts);
+      const localRes = window.TextEngine.generateLocal(opts);
 
       if (isTranslated) {
         try {
-          const translated = await window.TextEngine.translateVariants(localBundle, opts.targetLanguage, abortCtrl?.signal || null);
-          state.variants = translated.variants;
-          state.activeVariant = 0;
+          const translated = await window.TextEngine.translateResult(localRes, opts.targetLanguage, abortCtrl?.signal || null);
+          state.result = { subject: state.mode === 'email' ? translated.subject : '', body: translated.text };
+          if (regenerate) showToast('Neu generiert');
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
-          state.variants = localBundle.variants;
-          state.activeVariant = 0;
+          state.result = { subject: state.mode === 'email' ? localRes.subject : '', body: localRes.text };
           showToast('Übersetzung benötigt Internet oder Gemini-Schlüssel', 3500);
           return;
         }
       }
 
-      state.variants = localBundle.variants;
-      state.activeVariant = 0;
+      state.result = { subject: state.mode === 'email' ? localRes.subject : '', body: localRes.text };
+      if (regenerate) showToast('Neu generiert');
     } finally {
       state.loading = false;
       syncUI();
@@ -920,16 +907,15 @@
   }
 
   /* ==========================================================================
-     Copy, Export, Mailto / SMS & Drafts
+     Copy, Share (E-Mail & Nachricht einheitlich), WhatsApp, Mail & Export
      ========================================================================== */
   function buildAllEmailText() {
-    const v = getActiveVariant();
-    if (!v) return '';
+    if (!state.result) return '';
     const recipient = state.recipientEmail.trim();
     return [
       recipient && `An: ${recipient}`,
-      v.subject && `Betreff: ${v.subject}`,
-      v.body
+      state.result.subject && `Betreff: ${state.result.subject}`,
+      state.result.body
     ].filter(Boolean).join('\n\n');
   }
 
@@ -964,37 +950,56 @@
     }
   }
 
-  function shareToWhatsApp() {
-    const v = getActiveVariant();
-    if (!v || !v.body.trim()) {
-      showToast('Noch kein Text zum Teilen vorhanden');
-      return;
-    }
-    const text = v.body.trim();
-    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    const win = window.open(url, '_blank', 'noopener,noreferrer');
-    if (!win) {
-      window.location.href = url;
-    }
-    showToast('WhatsApp wird geöffnet…');
-  }
-
-  function openExternal() {
-    const v = getActiveVariant();
-    if (!v || !v.body.trim()) {
+  function openMailApp() {
+    if (!state.result || !state.result.body.trim()) {
       showToast('Noch kein Text vorhanden');
       return;
     }
-    if (state.mode === 'email') {
-      const to = encodeURIComponent(state.recipientEmail.trim());
-      const sub = encodeURIComponent(v.subject || '');
-      const body = encodeURIComponent(v.body);
-      window.location.href = `mailto:${to}?subject=${sub}&body=${body}`;
-      showToast('E-Mail-App wird geöffnet…');
-    } else if (navigator.share) {
-      navigator.share({ text: v.body }).catch(() => {});
+    const to = encodeURIComponent(state.recipientEmail.trim());
+    const sub = encodeURIComponent(state.result.subject || '');
+    const body = encodeURIComponent(state.result.body);
+    window.location.href = `mailto:${to}?subject=${sub}&body=${body}`;
+    showToast('E-Mail-App wird geöffnet…');
+  }
+
+  function shareEmail() {
+    if (!state.result || !state.result.body.trim()) {
+      showToast('Noch kein Text vorhanden');
+      return;
+    }
+    if (navigator.share) {
+      const shareData = {
+        title: state.result.subject || 'E-Mail',
+        text: state.result.subject
+          ? `${state.result.subject}\n\n${state.result.body}`
+          : state.result.body
+      };
+      navigator.share(shareData).catch(() => {});
     } else {
-      window.location.href = `sms:?&body=${encodeURIComponent(v.body)}`;
+      openMailApp();
+    }
+  }
+
+  function shareToWhatsApp() {
+    if (!state.result || !state.result.body.trim()) {
+      showToast('Noch kein Text zum Teilen vorhanden');
+      return;
+    }
+    const url = `https://wa.me/?text=${encodeURIComponent(state.result.body.trim())}`;
+    const win = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!win) window.location.href = url;
+    showToast('WhatsApp wird geöffnet…');
+  }
+
+  function shareMessage() {
+    if (!state.result || !state.result.body.trim()) {
+      showToast('Noch kein Text vorhanden');
+      return;
+    }
+    if (navigator.share) {
+      navigator.share({ text: state.result.body }).catch(() => {});
+    } else {
+      window.location.href = `sms:?&body=${encodeURIComponent(state.result.body)}`;
       showToast('Nachrichten-App wird geöffnet…');
     }
   }
@@ -1004,8 +1009,7 @@
       showToast('Kein Text zum Speichern');
       return;
     }
-    const v = getActiveVariant();
-    const title = (state.mode === 'email' ? (v?.subject || state.customSubject) : '') || state.rawText.trim().slice(0, 42);
+    const title = (state.mode === 'email' ? (state.result?.subject || state.customSubject) : '') || state.rawText.trim().slice(0, 42);
     state.drafts.unshift({
       id: Date.now().toString(36),
       title,
@@ -1028,12 +1032,11 @@
   }
 
   function exportTxt() {
-    const v = getActiveVariant();
-    if (!v || !v.body.trim()) {
-      showToast('Zuerst Varianten erstellen');
+    if (!state.result || !state.result.body.trim()) {
+      showToast('Zuerst Text formulieren');
       return;
     }
-    const content = state.mode === 'email' ? buildAllEmailText() : v.body;
+    const content = state.mode === 'email' ? buildAllEmailText() : state.result.body;
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1055,8 +1058,8 @@
     state.targetLanguage = 'de';
     state.includeEmojis = false;
     state.autoProofread = true;
-    state.variants = null;
-    state.activeVariant = 0;
+    state.result = null;
+    state.attempt = 0;
 
     el.inputEmail.value = '';
     el.inputRecipient.value = '';

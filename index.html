@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#060b18" id="meta-theme-color" />
-  <meta name="description" content="Nachrichten und E-Mails im modernen Lovable-Design in drei Varianten neu formulieren – mit Anrede, Du/Sie, Tonalität, Rechtschreibung und Übersetzung." />
+  <meta name="description" content="Nachrichten und E-Mails im modernen Lovable-Design neu formulieren – mit Anrede, Du/Sie, Tonalität, Rechtschreibung, Übersetzung und WhatsApp-Teilen." />
   <link rel="icon" type="image/png" href="app-icon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
   <title>TextFlow — Nachrichten &amp; E-Mail Studio</title>
-  <link rel="stylesheet" href="styles.css?v=202609" />
+  <link rel="stylesheet" href="styles.css?v=202610" />
 </head>
 <body data-view="home">
   <!-- Ambient Lovable Blue Glow Hintergrund -->
@@ -217,8 +217,8 @@
                 </svg>
               </button>
 
-              <!-- Rechts: Hauptaktion (3 Varianten generieren — exakt an der Waveform/Action-Position!) -->
-              <button type="button" class="cbar-send-btn" id="btn-generate" title="3 Varianten erstellen (Strg/⌘+Enter)" aria-label="3 Varianten erstellen">
+              <!-- Rechts: Hauptaktion (Text neu formulieren) -->
+              <button type="button" class="cbar-send-btn" id="btn-generate" title="Text neu formulieren (Strg/⌘+Enter)" aria-label="Text neu formulieren">
                 <svg id="cta-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
                 </svg>
@@ -231,7 +231,7 @@
         <!-- Dezente Quick-Meta-Zeile unter der Composer-Box -->
         <div class="composer-subrow">
           <span class="char-counter" id="char-counter">0 / 5000 Zeichen</span>
-          <button type="button" class="subrow-link" id="btn-quick-generate">3 Varianten erstellen →</button>
+          <button type="button" class="subrow-link" id="btn-quick-generate">Text formulieren →</button>
         </div>
       </section>
 
@@ -312,20 +312,25 @@
           </div>
 
           <button type="button" class="blue-pill-cta" id="btn-controls-apply">
-            <span>Übernehmen &amp; 3 Varianten erstellen</span>
+            <span>Übernehmen &amp; formulieren</span>
           </button>
         </div>
       </section>
 
-      <!-- VIEW 3: ERGEBNIS (Rechter Tab 💬 im Bottom Dock — 3 Varianten) -->
-      <section class="stage-view view-result" id="view-result" aria-label="Ergebnis und 3 Varianten">
+      <!-- VIEW 3: ERGEBNIS (Rechter Tab 💬 im Bottom Dock — Eine Variante + Neu generieren) -->
+      <section class="stage-view view-result" id="view-result" aria-label="Ergebnis">
         <div class="glass-card result-card">
           <div class="result-top">
-            <div class="variant-tabs" role="tablist" aria-label="Varianten wählen">
-              <button type="button" class="vtab active" data-variant="0" role="tab" aria-selected="true" disabled>Variante 1</button>
-              <button type="button" class="vtab" data-variant="1" role="tab" aria-selected="false" disabled>Variante 2</button>
-              <button type="button" class="vtab" data-variant="2" role="tab" aria-selected="false" disabled>Variante 3</button>
-            </div>
+            <button type="button" class="regen-btn" id="btn-regenerate" disabled title="Andere Formulierung neu generieren">
+              <svg id="regen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 16h5v5"/>
+              </svg>
+              <span>Neu generieren</span>
+            </button>
+
             <div class="result-meta">
               <button type="button" class="mini-pill" id="badge-lang" hidden></button>
               <button type="button" class="mini-pill" id="badge-engine">
@@ -341,7 +346,7 @@
             <div class="skel" style="width: 94%"></div>
             <div class="skel" style="width: 68%"></div>
             <div class="skel" style="width: 86%"></div>
-            <p class="loading-label" id="loading-text">Drei Varianten werden formuliert…</p>
+            <p class="loading-label" id="loading-text">Text wird neu formuliert…</p>
           </div>
 
           <!-- Leer-Zustand -->
@@ -349,28 +354,24 @@
             <svg class="empty-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
             </svg>
-            <p class="empty-title">Noch keine Varianten</p>
-            <p class="empty-desc">Schreibe oder diktiere deinen Text auf dem Start-Tab und tippe auf ✨ – hier erscheinen dann drei fertige Vorschläge.</p>
+            <p class="empty-title">Noch kein Ergebnis</p>
+            <p class="empty-desc">Schreibe oder diktiere deinen Text auf dem Start-Tab und tippe auf ✨ – hier erscheint dann dein neu formulierter Text.</p>
           </div>
 
-          <!-- E-Mail Ergebnis -->
+          <!-- E-Mail Ergebnis (Teilen-Leiste sauber an Nachricht angepasst) -->
           <div class="result-email" id="result-email" hidden>
-            <div class="action-pills">
-              <button type="button" class="g-pill" id="btn-copy-recipient" disabled>Empfänger</button>
-              <button type="button" class="g-pill" id="btn-copy-subject">Betreff</button>
-              <button type="button" class="g-pill" id="btn-copy-body">Text</button>
-              <button type="button" class="g-pill solid" id="btn-copy-all">Alles kopieren</button>
-              <button type="button" class="g-pill blue-soft" id="btn-open-mail">In Mail</button>
-              <button type="button" class="g-pill whatsapp" id="btn-whatsapp-email" title="Über WhatsApp teilen">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.81 14.02c-.24.68-1.41 1.31-1.95 1.39-.5.07-1.13.1-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.2-1.18-1.57-1.18-2.99s.75-2.12 1.01-2.41c.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.16.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38Z"/></svg>
-                <span>WhatsApp</span>
+            <div class="email-to-bar" id="email-to-bar" hidden>
+              <span class="field-label no-mb">An</span>
+              <span class="email-to-val" id="email-to-val"></span>
+              <button type="button" class="rbox-copy" id="btn-copy-recipient" aria-label="Empfänger kopieren" title="Empfänger kopieren">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
               </button>
             </div>
 
             <div class="result-box">
               <div class="rbox-head">
                 <span class="field-label no-mb">Betreff</span>
-                <button type="button" class="rbox-copy" id="btn-copy-subject-icon" aria-label="Betreff kopieren">
+                <button type="button" class="rbox-copy" id="btn-copy-subject-icon" aria-label="Betreff kopieren" title="Betreff kopieren">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                 </button>
               </div>
@@ -380,11 +381,21 @@
             <div class="result-box grow">
               <div class="rbox-head">
                 <span class="field-label no-mb">Nachricht</span>
-                <button type="button" class="rbox-copy" id="btn-copy-body-icon" aria-label="Nachricht kopieren">
+                <button type="button" class="rbox-copy" id="btn-copy-body-icon" aria-label="Nachricht kopieren" title="Nachricht kopieren">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                 </button>
               </div>
               <textarea id="output-email-body" class="edit-body" rows="7" aria-label="E-Mail Text"></textarea>
+            </div>
+
+            <!-- Einheitliche Teilen-Leiste (1:1 wie bei Nachricht) -->
+            <div class="msg-footer-btns">
+              <button type="button" class="g-pill mail-cta tall flex-1" id="btn-open-mail" title="Direkt in der E-Mail-App öffnen">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <span>In Mail</span>
+              </button>
+              <button type="button" class="blue-pill-cta flex-1" id="btn-copy-email">Kopieren</button>
+              <button type="button" class="g-pill blue-soft tall" id="btn-share-email">Teilen</button>
             </div>
           </div>
 
@@ -394,7 +405,7 @@
               <textarea id="output-msg-body" class="edit-body bubble-ta" rows="5" aria-label="Nachrichtentext"></textarea>
               <div class="bubble-meta">
                 <span id="output-msg-count">0 Zeichen</span>
-                <button type="button" class="rbox-copy" id="btn-copy-msg-icon" aria-label="Nachricht kopieren">
+                <button type="button" class="rbox-copy" id="btn-copy-msg-icon" aria-label="Nachricht kopieren" title="Nachricht kopieren">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                 </button>
               </div>
@@ -435,7 +446,7 @@
         </svg>
       </button>
 
-      <button type="button" class="dock-btn" id="dock-result" data-view-btn="result" role="tab" aria-selected="false" aria-label="Ergebnis (3 Varianten)" title="Ergebnis">
+      <button type="button" class="dock-btn" id="dock-result" data-view-btn="result" role="tab" aria-selected="false" aria-label="Ergebnis" title="Ergebnis">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
         </svg>
@@ -493,7 +504,7 @@
         <div class="field-block">
           <label for="input-gemini-key" class="field-label">Google Gemini API-Schlüssel (optional)</label>
           <input type="password" id="input-gemini-key" class="glass-input" placeholder="AIza…" autocomplete="off" />
-          <p class="helper-note">Ohne Schlüssel läuft die lokale Stil- &amp; Übersetzungs-Engine. Mit kostenlosem Gemini-Key werden alle 3 Varianten direkt per KI erzeugt (lokal gespeichert).</p>
+          <p class="helper-note">Ohne Schlüssel läuft die lokale Stil- &amp; Übersetzungs-Engine. Mit kostenlosem Gemini-Key wird dein Text direkt per KI neu formuliert (lokal gespeichert).</p>
           <div class="key-btns">
             <button type="button" class="blue-pill-cta flex-1" id="btn-save-key">Schlüssel speichern</button>
             <button type="button" class="g-pill tall" id="btn-clear-key">Entfernen</button>
@@ -506,7 +517,7 @@
   <!-- Toast (top-center) -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="textEngine.js?v=202609"></script>
-  <script src="app.js?v=202609"></script>
+  <script src="textEngine.js?v=202610"></script>
+  <script src="app.js?v=202610"></script>
 </body>
 </html>
