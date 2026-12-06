@@ -1,11 +1,11 @@
-/* =========================================================
-   app.js — Nachrichten & E-Mail Studio
-   Minimal Fokus-Layout (Textbox & Text) + Modernes App-Menü
-   ========================================================= */
+/* ==========================================================================
+   app.js — TextFlow Web App Controller (v2.0)
+   Komplett neu geschrieben für die moderne Webbrowser-App
+   ========================================================================== */
 
 (() => {
-  const STORAGE_DRAFTS_KEY = 'ne_studio_drafts_v1';
-  const STORAGE_PREFS_KEY = 'ne_studio_prefs_v1';
+  const DRAFTS_KEY = 'textflow_drafts_v2';
+  const PREFS_KEY = 'textflow_prefs_v2';
 
   const state = {
     mode: 'message', // 'message' | 'email'
@@ -28,454 +28,235 @@
     generatedSubject: 'Kurze Rückmeldung',
     generatedText: '',
     isRecording: false,
-    mobileTab: 'compose',
     drawerOpen: false,
-    drawerTab: 'modus'
+    drawerTab: 'modus',
+    mobileView: 'write'
   };
 
   const $ = (id) => document.getElementById(id);
   const el = {
-    // Menüleiste (Desktop)
-    menubarClock: $('menubar-clock'),
-    menubarFullscreenBtn: $('menubar-fullscreen-btn'),
-    fsIconEnter: $('fs-icon-enter'),
-    fsIconExit: $('fs-icon-exit'),
-    menubarDictationIndicator: $('menubar-dictation-indicator'),
-
-    // Kopfzeile & Menü-Buttons
-    btnMainMenu: $('btn-main-menu'),
-    btnIosMenu: $('btn-ios-menu'),
-    toolbarTitle: $('toolbar-title'),
-    iosNavTitle: $('ios-nav-title'),
-    iosDictationPill: $('ios-dictation-pill'),
-    iosPreviewDot: $('ios-preview-dot'),
     metaThemeColor: $('meta-theme-color'),
+    btnOpenMenu: $('btn-open-menu'),
+    topModeMessage: $('top-mode-message'),
+    topModeEmail: $('top-mode-email'),
+    btnAiSettings: $('btn-ai-settings'),
+    aiDot: $('ai-dot'),
+    aiNavLabel: $('ai-nav-label'),
+    btnTheme: $('btn-theme'),
+    iconSun: $('icon-sun'),
+    iconMoon: $('icon-moon'),
+    btnFullscreen: $('btn-fullscreen'),
+    iconFsEnter: $('icon-fs-enter'),
+    iconFsExit: $('icon-fs-exit'),
+    mobileReadyDot: $('mobile-ready-dot'),
 
-    // Modernes Menü-Sheet
-    menuDrawer: $('app-menu-drawer'),
-    menuDrawerBackdrop: $('menu-drawer-backdrop'),
-    menuLiveSummary: $('menu-live-summary'),
-    btnCloseDrawer: $('btn-close-drawer'),
-    btnDrawerDone: $('btn-drawer-done'),
-    btnDrawerResetTones: $('btn-drawer-reset-tones'),
-    drawerSwitchDarkmode: $('drawer-switch-darkmode'),
-
-    // Reiter 1: Modus
-    segMessage: $('seg-message'),
-    segEmail: $('seg-email'),
-    emailOnlyFields: $('email-only-fields'),
-    inputRecipientEmail: $('input-recipient-email'),
-    inputEmailSubject: $('input-email-subject'),
-
-    // Reiter 2: Anrede
-    salutationPreviewPill: $('salutation-preview-pill'),
-    btnFormalityDu: $('btn-formality-du'),
-    btnFormalitySie: $('btn-formality-sie'),
-    btnSalHerr: $('btn-sal-herr'),
-    btnSalFrau: $('btn-sal-frau'),
-    btnSalDamenHerren: $('btn-sal-damen-herren'),
-    inputRecipientName: $('input-recipient-name'),
-    inputSenderName: $('input-sender-name'),
-
-    // Reiter 3: Tonalität
-    toneGrid: $('tone-grid'),
-    toneCountBadge: $('tone-count-badge'),
-
-    // Reiter 4: Übersetzen / Sprache
-    languageGrid: $('language-grid'),
-    languageActiveBadge: $('language-active-badge'),
-
-    // Reiter 5: Optionen
-    checkboxProofread: $('checkbox-proofread'),
-    proofreadBadge: $('proofread-badge'),
-    checkboxEmojis: $('checkbox-emojis'),
-    emojiPreviewStrip: $('emoji-preview-strip'),
-    aiEngineBadge: $('ai-engine-badge'),
-
-    // Reiter 6: Vorlagen & Entwürfe
-    templatesList: $('templates-list'),
-    draftsList: $('drafts-list'),
-    draftCount: $('draft-count'),
-
-    // Schreiben (Fokus Textbox)
-    dictationBar: $('dictation-bar'),
+    // Write panel
+    dictationBanner: $('dictation-banner'),
     dictationInterim: $('dictation-interim'),
     btnStopDictation: $('btn-stop-dictation'),
-    btnDictate: $('btn-dictate'),
-    dictateBtnLabel: $('dictate-btn-label'),
-    btnClearInput: $('btn-clear-input'),
     inputText: $('input-text'),
-    btnGenerate: $('btn-generate'),
-    btnGenerateLabel: $('btn-generate-label'),
+    btnDictate: $('btn-dictate'),
+    dictateLabel: $('dictate-label'),
+    btnClear: $('btn-clear'),
+    btnRewrite: $('btn-rewrite'),
+    rewriteBtnLabel: $('rewrite-btn-label'),
 
-    // Vorschau (Fokus Text)
-    aiStatusPill: $('ai-status-pill'),
-    aiStatusText: $('ai-status-text'),
-    previewLangPill: $('preview-lang-pill'),
-    previewLangLabel: $('preview-lang-label'),
-    previewSubjectRow: $('preview-subject-row'),
-    mailPreviewSubject: $('mail-preview-subject'),
+    // Result panel
+    aiWorkingBadge: $('ai-working-badge'),
+    aiWorkingText: $('ai-working-text'),
+    resultLangBadge: $('result-lang-badge'),
+    resultLangText: $('result-lang-text'),
+    subjectBar: $('subject-bar'),
+    outputSubject: $('output-subject'),
     outputText: $('output-text'),
     btnVariant: $('btn-variant'),
-    btnCopyOutput: $('btn-copy-output'),
-    btnOpenExternal: $('btn-open-external'),
-    openExternalLabel: $('open-external-label'),
+    btnCopy: $('btn-copy'),
+    btnSend: $('btn-send'),
+    sendBtnLabel: $('send-btn-label'),
 
-    // Apple-Menüleiste Checkmarks
-    menuCheckDu: $('menu-check-du'),
-    menuCheckSie: $('menu-check-sie'),
-    menuCheckHerr: $('menu-check-herr'),
-    menuCheckFrau: $('menu-check-frau'),
-    menuCheckDamenHerren: $('menu-check-damen-herren'),
-    menuCheckProofread: $('menu-check-proofread'),
-    menuCheckEmojis: $('menu-check-emojis'),
+    // Drawer & tabs
+    drawerBackdrop: $('drawer-backdrop'),
+    drawer: $('menu-drawer'),
+    drawerSummary: $('drawer-summary'),
+    btnCloseMenu: $('btn-close-menu'),
+    btnDrawerDone: $('btn-drawer-done'),
+
+    // Tab 1: Modus
+    cardModeMessage: $('card-mode-message'),
+    cardModeEmail: $('card-mode-email'),
+    drawerEmailFields: $('drawer-email-fields'),
+    inputEmail: $('input-email'),
+    inputSubject: $('input-subject'),
+
+    // Tab 2: Anrede
+    salutationPreview: $('salutation-preview'),
+    btnDu: $('btn-du'),
+    btnSie: $('btn-sie'),
+    btnHerr: $('btn-herr'),
+    btnFrau: $('btn-frau'),
+    btnDh: $('btn-dh'),
+    inputRecipient: $('input-recipient'),
+    inputSender: $('input-sender'),
+
+    // Tab 3: Tonalität
+    toneCount: $('tone-count'),
+    toneList: $('tone-list'),
+    btnResetTones: $('btn-reset-tones'),
+
+    // Tab 4: Übersetzen
+    langActivePill: $('lang-active-pill'),
+    langGrid: $('lang-grid'),
+
+    // Tab 5: Optionen
+    chkProofread: $('chk-proofread'),
+    chkEmojis: $('chk-emojis'),
+    emojiSample: $('emoji-sample'),
+    btnDrawerAi: $('btn-drawer-ai'),
+    drawerAiStatus: $('drawer-ai-status'),
+    btnSaveDraft: $('btn-save-draft'),
+    btnExportTxt: $('btn-export-txt'),
+    btnDrawerFullscreen: $('btn-drawer-fullscreen'),
+    btnResetAll: $('btn-reset-all'),
+
+    // Tab 6: Vorlagen
+    templatesList: $('templates-list'),
+    draftCount: $('draft-count'),
+    draftsList: $('drafts-list'),
 
     // Modal & Toast
-    modalOverlay: $('modal-overlay'),
+    modalBackdrop: $('modal-backdrop'),
     modalTitle: $('modal-title'),
     modalBody: $('modal-body'),
-    modalFooter: $('modal-footer'),
-    modalCloseBtn: $('modal-close-btn'),
-    modalOkBtn: $('modal-ok-btn'),
-    toast: $('mac-toast')
+    modalFoot: $('modal-foot'),
+    btnModalClose: $('btn-modal-close'),
+    toast: $('toast')
   };
 
-  let openMenuName = null;
   let toastTimer = null;
+  let rewriteTimer = null;
+  let abortCtrl = null;
+  let lastKey = '';
   let recognition = null;
-  let dictationBaseText = '';
-  let autoRewriteTimer = null;
-  let activeAbortController = null;
-  let lastAIKey = '';
+  let dictationBase = '';
 
-  /* =========================================================
-     Initialisierung
-     ========================================================= */
+  /* ==========================================================================
+     Init & Persistence
+     ========================================================================== */
   function init() {
-    loadPreferences();
+    loadPrefs();
     loadDrafts();
-    renderToneChips();
-    renderLanguageGrid();
+    renderTones();
+    renderLanguages();
     renderTemplates();
     renderDrafts();
-    bindMenuBar();
-    bindMenuSheet();
-    bindControls();
-    bindMobileNav();
-    bindKeyboardShortcuts();
-    startClock();
+    bindEvents();
     applyTheme(state.theme);
-    syncAllUI();
-    updateOutput(false);
+    syncUI();
+    runRewrite(false, false);
 
-    // Direkt Fokus auf die Textbox setzen (Desktop)
-    if (!isMobileViewport() && el.inputText) {
+    if (!isMobile() && el.inputText) {
       el.inputText.focus();
     }
   }
 
-  function loadPreferences() {
+  function loadPrefs() {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_PREFS_KEY) || '{}');
-      if (saved.theme === 'dark' || saved.theme === 'light') {
-        state.theme = saved.theme;
+      // Übernimmt bei Bedarf auch einen bereits früher gespeicherten Gemini-Schlüssel
+      const old = JSON.parse(localStorage.getItem('ne_studio_prefs_v1') || '{}');
+      const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+      const merged = { ...old, ...saved };
+
+      if (merged.theme === 'dark' || merged.theme === 'light') {
+        state.theme = merged.theme;
       } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
         state.theme = 'dark';
       }
-      if (saved.senderName) {
-        state.senderName = saved.senderName;
-        el.inputSenderName.value = saved.senderName;
+      if (merged.senderName) {
+        state.senderName = merged.senderName;
+        el.inputSender.value = merged.senderName;
       }
-      if (saved.geminiApiKey) {
-        state.geminiApiKey = saved.geminiApiKey;
+      if (merged.geminiApiKey) {
+        state.geminiApiKey = merged.geminiApiKey;
       }
-    } catch (_) {
-      // Ignorieren
-    }
+    } catch (_) {}
   }
 
-  function savePreferences() {
+  function savePrefs() {
     try {
-      localStorage.setItem(
-        STORAGE_PREFS_KEY,
-        JSON.stringify({
-          theme: state.theme,
-          senderName: state.senderName,
-          geminiApiKey: state.geminiApiKey
-        })
-      );
-    } catch (_) {
-      // Ignorieren
-    }
+      localStorage.setItem(PREFS_KEY, JSON.stringify({
+        theme: state.theme,
+        senderName: state.senderName,
+        geminiApiKey: state.geminiApiKey
+      }));
+    } catch (_) {}
   }
 
   function loadDrafts() {
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_DRAFTS_KEY) || '[]');
+      const saved = JSON.parse(localStorage.getItem(DRAFTS_KEY) || '[]');
       if (Array.isArray(saved)) state.drafts = saved;
     } catch (_) {
       state.drafts = [];
     }
   }
 
-  function persistDrafts() {
+  function saveDrafts() {
     try {
-      localStorage.setItem(STORAGE_DRAFTS_KEY, JSON.stringify(state.drafts));
-    } catch (_) {
-      // Ignorieren
-    }
+      localStorage.setItem(DRAFTS_KEY, JSON.stringify(state.drafts));
+    } catch (_) {}
   }
 
-  /* =========================================================
-     Modernes Menü-Sheet (oben links) mit Pill-Reitern
-     ========================================================= */
-  function bindMenuSheet() {
-    const toggleHandler = (e) => {
-      e.stopPropagation();
-      toggleDrawer();
-    };
-
-    if (el.btnMainMenu) el.btnMainMenu.addEventListener('click', toggleHandler);
-    if (el.btnIosMenu) el.btnIosMenu.addEventListener('click', toggleHandler);
-    if (el.btnCloseDrawer) el.btnCloseDrawer.addEventListener('click', closeDrawer);
-    if (el.btnDrawerDone) el.btnDrawerDone.addEventListener('click', closeDrawer);
-    if (el.menuDrawerBackdrop) el.menuDrawerBackdrop.addEventListener('click', closeDrawer);
-
-    document.querySelectorAll('[data-drawer-tab]').forEach((tabBtn) => {
-      tabBtn.addEventListener('click', () => {
-        setDrawerTab(tabBtn.dataset.drawerTab);
-      });
-    });
-
-    document.querySelectorAll('[data-drawer-action]').forEach((btn) => {
+  /* ==========================================================================
+     Rendering Dynamic Lists
+     ========================================================================== */
+  function renderTones() {
+    el.toneList.innerHTML = '';
+    window.TextEngine.TONES.forEach((t) => {
+      const active = state.tones.includes(t.id);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `tone-btn${active ? ' active' : ''}`;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.title = t.desc;
+      btn.textContent = active ? `✓ ${t.label}` : t.label;
       btn.addEventListener('click', () => {
-        const action = btn.dataset.drawerAction;
-        if (action === 'settings' || action === 'dictation-help' || action === 'reset-all') {
-          closeDrawer();
+        const idx = state.tones.indexOf(t.id);
+        if (idx >= 0) {
+          if (state.tones.length === 1) {
+            showToast('Mindestens eine Tonalität bleibt aktiv');
+            return;
+          }
+          state.tones.splice(idx, 1);
+        } else {
+          state.tones.push(t.id);
         }
-        handleMenuAction(action);
+        renderTones();
+        syncUI();
+        scheduleRewrite(350);
       });
-    });
-
-    if (el.btnDrawerResetTones) {
-      el.btnDrawerResetTones.addEventListener('click', () => handleMenuAction('reset-tones'));
-    }
-
-    if (el.drawerSwitchDarkmode) {
-      el.drawerSwitchDarkmode.addEventListener('change', (e) => {
-        state.theme = e.target.checked ? 'dark' : 'light';
-        applyTheme(state.theme);
-        savePreferences();
-        showToast(state.theme === 'dark' ? 'Dunkelmodus aktiviert' : 'Hellmodus aktiviert');
-      });
-    }
-  }
-
-  function openDrawer(tabName = null) {
-    closeAllMenus();
-    if (tabName) setDrawerTab(tabName);
-    state.drawerOpen = true;
-    el.menuDrawer.hidden = false;
-    el.menuDrawerBackdrop.hidden = false;
-    if (el.btnMainMenu) el.btnMainMenu.setAttribute('aria-expanded', 'true');
-    if (el.btnIosMenu) el.btnIosMenu.setAttribute('aria-expanded', 'true');
-  }
-
-  function closeDrawer() {
-    state.drawerOpen = false;
-    el.menuDrawer.hidden = true;
-    el.menuDrawerBackdrop.hidden = true;
-    if (el.btnMainMenu) el.btnMainMenu.setAttribute('aria-expanded', 'false');
-    if (el.btnIosMenu) el.btnIosMenu.setAttribute('aria-expanded', 'false');
-  }
-
-  function toggleDrawer() {
-    if (state.drawerOpen) closeDrawer();
-    else openDrawer();
-  }
-
-  function setDrawerTab(tabName) {
-    state.drawerTab = tabName;
-    document.querySelectorAll('[data-drawer-tab]').forEach((btn) => {
-      const active = btn.dataset.drawerTab === tabName;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-selected', String(active));
-      if (active && btn.scrollIntoView) {
-        btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-      }
-    });
-
-    ['modus', 'anrede', 'tonalitaet', 'sprache', 'optionen', 'vorlagen'].forEach((name) => {
-      const panel = $(`drawer-panel-${name}`);
-      if (panel) {
-        panel.hidden = name !== tabName;
-        panel.classList.toggle('active', name === tabName);
-      }
+      el.toneList.appendChild(btn);
     });
   }
 
-  /* =========================================================
-     Apple-Menüleiste (Desktop)
-     ========================================================= */
-  function bindMenuBar() {
-    const triggers = document.querySelectorAll('.menubar-btn[data-menu]');
-
-    triggers.forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const menuId = btn.dataset.menu;
-        if (openMenuName === menuId) closeAllMenus();
-        else openMenu(menuId);
-      });
-
-      btn.addEventListener('mouseenter', () => {
-        if (openMenuName && openMenuName !== btn.dataset.menu) {
-          openMenu(btn.dataset.menu);
-        }
-      });
-    });
-
-    document.querySelectorAll('.dropdown-item[data-action]').forEach((item) => {
-      item.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const action = item.dataset.action;
-        closeAllMenus();
-        handleMenuAction(action);
-      });
-    });
-
-    document.addEventListener('click', () => closeAllMenus());
-  }
-
-  function openMenu(name) {
-    closeAllMenus();
-    openMenuName = name;
-    const btn = document.querySelector(`.menubar-btn[data-menu="${name}"]`);
-    const dropdown = $(`menu-${name}`);
-    if (btn && dropdown) {
-      btn.classList.add('open');
-      btn.setAttribute('aria-expanded', 'true');
-      dropdown.classList.add('open');
-    }
-  }
-
-  function closeAllMenus() {
-    openMenuName = null;
-    document.querySelectorAll('.menubar-btn.open').forEach((b) => {
-      b.classList.remove('open');
-      b.setAttribute('aria-expanded', 'false');
-    });
-    document.querySelectorAll('.menubar-dropdown.open').forEach((d) => d.classList.remove('open'));
-  }
-
-  function handleMenuAction(action) {
-    switch (action) {
-      case 'about': showAboutModal(); break;
-      case 'settings': showSettingsModal(); break;
-      case 'dictation-help': showDictationHelpModal(); break;
-      case 'toggle-drawer': toggleDrawer(); break;
-      case 'toggle-fullscreen': toggleFullscreen(); break;
-      case 'toggle-theme': toggleTheme(); break;
-      case 'mode-message': setMode('message'); break;
-      case 'mode-email': setMode('email'); break;
-      case 'formality-du': setFormality('du'); break;
-      case 'formality-sie': setFormality('sie'); break;
-      case 'salutation-herr': setSalutation('herr'); break;
-      case 'salutation-frau': setSalutation('frau'); break;
-      case 'salutation-damen-herren': setSalutation('damen-herren'); break;
-      case 'toggle-proofread': setAutoProofread(!state.autoProofread); break;
-      case 'toggle-emojis': setIncludeEmojis(!state.includeEmojis); break;
-      case 'reset-tones':
-        state.tones = ['freundlich'];
-        renderToneChips();
-        syncAllUI();
-        updateOutput(false);
-        showToast('Tonalität zurückgesetzt');
-        break;
-      case 'generate': updateOutput(true); break;
-      case 'copy-output': copyOutput(); break;
-      case 'toggle-dictation': toggleDictation(); break;
-      case 'clear-input': clearInput(); break;
-      case 'save-draft': saveCurrentDraft(); break;
-      case 'export-txt': exportTextFile(); break;
-      case 'open-external': openInExternalApp(); break;
-      case 'print': window.print(); break;
-      case 'reset-all': resetAllFields(); break;
-    }
-  }
-
-  /* =========================================================
-     Rendering & Event-Bindung
-     ========================================================= */
-  function renderToneChips() {
-    el.toneGrid.innerHTML = '';
-    window.TextEngine.TONES.forEach((tone) => {
-      const active = state.tones.includes(tone.id);
+  function renderLanguages() {
+    el.langGrid.innerHTML = '';
+    window.TextEngine.LANGUAGES.forEach((l) => {
+      const active = state.targetLanguage === l.code;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `tone-chip${active ? ' active' : ''}`;
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      btn.title = tone.desc;
-      btn.innerHTML = `
-        <span class="tone-chip-check" aria-hidden="true">${active ? '✓' : ''}</span>
-        <span>${tone.label}</span>
-      `;
-      btn.addEventListener('click', () => toggleTone(tone.id));
-      el.toneGrid.appendChild(btn);
-    });
-  }
-
-  function toggleTone(toneId) {
-    const idx = state.tones.indexOf(toneId);
-    if (idx >= 0) {
-      if (state.tones.length === 1) {
-        showToast('Mindestens eine Tonalität bleibt aktiv');
-        return;
-      }
-      state.tones.splice(idx, 1);
-    } else {
-      state.tones.push(toneId);
-    }
-    renderToneChips();
-    syncAllUI();
-    scheduleAutoRewrite(350);
-  }
-
-  function renderLanguageGrid() {
-    if (!el.languageGrid) return;
-    el.languageGrid.innerHTML = '';
-    window.TextEngine.LANGUAGES.forEach((lang) => {
-      const active = state.targetLanguage === lang.code;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `lang-tile${active ? ' active' : ''}`;
+      btn.className = `lang-btn${active ? ' active' : ''}`;
       btn.setAttribute('role', 'radio');
       btn.setAttribute('aria-checked', String(active));
-      btn.innerHTML = `
-        <span class="lang-flag" aria-hidden="true">${lang.flag}</span>
-        <span class="lang-copy">
-          <strong>${lang.label}</strong>
-          <span>${lang.native}</span>
-        </span>
-      `;
-      btn.addEventListener('click', () => setTargetLanguage(lang.code));
-      el.languageGrid.appendChild(btn);
+      btn.innerHTML = `<span class="flag">${l.flag}</span><span><strong>${l.label}</strong><small>${l.native}</small></span>`;
+      btn.addEventListener('click', () => {
+        state.targetLanguage = l.code;
+        renderLanguages();
+        syncUI();
+        scheduleRewrite(200);
+        showToast(l.code === 'de' ? 'Sprache: Deutsch' : `Übersetze auf ${l.label}…`);
+      });
+      el.langGrid.appendChild(btn);
     });
-  }
-
-  function setTargetLanguage(langCode) {
-    state.targetLanguage = langCode || 'de';
-    renderLanguageGrid();
-    syncAllUI();
-    scheduleAutoRewrite(220);
-    const langObj = window.TextEngine.LANGUAGES.find((l) => l.code === state.targetLanguage);
-    if (langObj) {
-      showToast(
-        state.targetLanguage === 'de'
-          ? 'Sprache: Deutsch (Original)'
-          : `Übersetze auf ${langObj.label}…`
-      );
-    }
   }
 
   function renderTemplates() {
@@ -483,68 +264,85 @@
     window.TextEngine.TEMPLATES.forEach((tpl) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'template-item';
-      btn.innerHTML = `
-        <span class="template-emoji" aria-hidden="true">${tpl.emoji}</span>
-        <span class="sidebar-label">${tpl.label}</span>
-        <span class="list-chevron">›</span>
-      `;
-      btn.addEventListener('click', () => applyTemplate(tpl));
+      btn.className = 'action-row';
+      btn.innerHTML = `<span>${tpl.icon}</span><span>${tpl.label}</span>`;
+      btn.addEventListener('click', () => {
+        state.mode = tpl.mode;
+        state.formality = tpl.formality;
+        state.salutation = tpl.salutation;
+        state.recipientName = tpl.recipientName;
+        state.tones = [...tpl.tones];
+        state.customSubject = tpl.mode === 'email' ? tpl.subject : '';
+        state.rawText = tpl.text;
+        state.variant = 0;
+
+        el.inputRecipient.value = state.recipientName;
+        el.inputSubject.value = state.customSubject;
+        el.inputText.value = state.rawText;
+
+        renderTones();
+        syncUI();
+        closeDrawer();
+        if (isMobile()) setMobileView('write');
+        scheduleRewrite(200);
+        showToast(`Vorlage „${tpl.label}“ geladen`);
+      });
       el.templatesList.appendChild(btn);
     });
   }
 
-  function applyTemplate(tpl) {
-    state.mode = tpl.mode;
-    state.formality = tpl.formality;
-    state.salutation = tpl.salutation;
-    state.recipientName = tpl.recipientName;
-    state.tones = [...tpl.tones];
-    state.customSubject = tpl.mode === 'email' ? tpl.subject : '';
-    state.rawText = tpl.text;
-    state.variant = 0;
-
-    el.inputRecipientName.value = state.recipientName;
-    el.inputEmailSubject.value = state.customSubject;
-    el.inputText.value = state.rawText;
-
-    renderToneChips();
-    syncAllUI();
-    closeDrawer();
-    if (isMobileViewport()) setMobileTab('compose');
-    scheduleAutoRewrite(250);
-    showToast(`Vorlage „${tpl.label}“ geladen`);
-  }
-
   function renderDrafts() {
     el.draftCount.textContent = String(state.drafts.length);
-    if (state.drafts.length === 0) {
-      el.draftsList.innerHTML = '<p class="empty-hint">Noch keine Entwürfe gespeichert.</p>';
+    if (!state.drafts.length) {
+      el.draftsList.innerHTML = '<p class="empty-note">Noch keine Entwürfe gespeichert.</p>';
       return;
     }
 
     el.draftsList.innerHTML = '';
-    state.drafts.forEach((draft) => {
+    state.drafts.forEach((d) => {
       const row = document.createElement('div');
-      row.className = 'draft-row';
+      row.className = 'draft-item';
 
       const openBtn = document.createElement('button');
       openBtn.type = 'button';
-      openBtn.className = 'draft-open-btn';
-      openBtn.innerHTML = `
-        <span class="draft-title">${escapeHtml(draft.title)}</span>
-        <span class="draft-meta">${draft.mode === 'email' ? 'E-Mail' : 'Nachricht'} · ${escapeHtml(draft.date)}</span>
-      `;
-      openBtn.addEventListener('click', () => loadDraft(draft));
+      openBtn.className = 'draft-open';
+      openBtn.innerHTML = `<strong>${esc(d.title)}</strong><small>${d.mode === 'email' ? 'E-Mail' : 'Nachricht'} · ${esc(d.date)}</small>`;
+      openBtn.addEventListener('click', () => {
+        state.mode = d.mode;
+        state.formality = d.formality;
+        state.salutation = d.salutation;
+        state.recipientName = d.recipientName || '';
+        state.recipientEmail = d.recipientEmail || '';
+        state.customSubject = d.customSubject || '';
+        state.rawText = d.rawText || '';
+        state.tones = d.tones?.length ? [...d.tones] : ['freundlich'];
+        state.targetLanguage = d.targetLanguage || 'de';
+        state.includeEmojis = Boolean(d.includeEmojis);
+
+        el.inputRecipient.value = state.recipientName;
+        el.inputEmail.value = state.recipientEmail;
+        el.inputSubject.value = state.customSubject;
+        el.inputText.value = state.rawText;
+
+        renderTones();
+        renderLanguages();
+        syncUI();
+        closeDrawer();
+        if (isMobile()) setMobileView('write');
+        scheduleRewrite(200);
+        showToast('Entwurf geladen');
+      });
 
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
-      delBtn.className = 'draft-delete-btn';
-      delBtn.title = 'Entwurf löschen';
+      delBtn.className = 'draft-del';
+      delBtn.title = 'Löschen';
       delBtn.textContent = '×';
-      delBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        deleteDraft(draft.id);
+      delBtn.addEventListener('click', () => {
+        state.drafts = state.drafts.filter((x) => x.id !== d.id);
+        saveDrafts();
+        renderDrafts();
+        showToast('Entwurf gelöscht');
       });
 
       row.appendChild(openBtn);
@@ -553,226 +351,235 @@
     });
   }
 
-  function bindControls() {
-    el.segMessage.addEventListener('click', () => setMode('message'));
-    el.segEmail.addEventListener('click', () => setMode('email'));
+  /* ==========================================================================
+     Events
+     ========================================================================== */
+  function bindEvents() {
+    // Topbar & Drawer
+    el.btnOpenMenu.addEventListener('click', () => toggleDrawer());
+    el.btnCloseMenu.addEventListener('click', closeDrawer);
+    el.btnDrawerDone.addEventListener('click', closeDrawer);
+    el.drawerBackdrop.addEventListener('click', closeDrawer);
 
-    el.btnFormalityDu.addEventListener('click', () => setFormality('du'));
-    el.btnFormalitySie.addEventListener('click', () => setFormality('sie'));
-
-    el.btnSalHerr.addEventListener('click', () => setSalutation('herr'));
-    el.btnSalFrau.addEventListener('click', () => setSalutation('frau'));
-    el.btnSalDamenHerren.addEventListener('click', () => setSalutation('damen-herren'));
-
-    el.inputRecipientName.addEventListener('input', (e) => {
-      state.recipientName = e.target.value;
-      syncAllUI();
-      scheduleAutoRewrite(800);
+    document.querySelectorAll('[data-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => setDrawerTab(tab.dataset.tab));
     });
 
-    el.inputSenderName.addEventListener('input', (e) => {
-      state.senderName = e.target.value;
-      savePreferences();
-      scheduleAutoRewrite(800);
+    // Mode buttons
+    [el.topModeMessage, el.cardModeMessage].forEach((b) => b.addEventListener('click', () => setMode('message')));
+    [el.topModeEmail, el.cardModeEmail].forEach((b) => b.addEventListener('click', () => setMode('email')));
+
+    // Anrede
+    el.btnDu.addEventListener('click', () => { state.formality = 'du'; syncUI(); scheduleRewrite(250); });
+    el.btnSie.addEventListener('click', () => { state.formality = 'sie'; syncUI(); scheduleRewrite(250); });
+    el.btnHerr.addEventListener('click', () => { state.salutation = 'herr'; syncUI(); scheduleRewrite(250); });
+    el.btnFrau.addEventListener('click', () => { state.salutation = 'frau'; syncUI(); scheduleRewrite(250); });
+    el.btnDh.addEventListener('click', () => { state.salutation = 'damen-herren'; syncUI(); scheduleRewrite(250); });
+
+    el.inputRecipient.addEventListener('input', (e) => { state.recipientName = e.target.value; syncUI(); scheduleRewrite(700); });
+    el.inputSender.addEventListener('input', (e) => { state.senderName = e.target.value; savePrefs(); scheduleRewrite(700); });
+    el.inputEmail.addEventListener('input', (e) => { state.recipientEmail = e.target.value; });
+    el.inputSubject.addEventListener('input', (e) => { state.customSubject = e.target.value; scheduleRewrite(700); });
+
+    // Tones & Options
+    el.btnResetTones.addEventListener('click', () => {
+      state.tones = ['freundlich'];
+      renderTones();
+      syncUI();
+      scheduleRewrite(250);
     });
 
-    el.inputRecipientEmail.addEventListener('input', (e) => {
-      state.recipientEmail = e.target.value;
+    el.chkProofread.addEventListener('change', (e) => {
+      state.autoProofread = e.target.checked;
+      syncUI();
+      scheduleRewrite(250);
     });
 
-    el.inputEmailSubject.addEventListener('input', (e) => {
-      state.customSubject = e.target.value;
-      scheduleAutoRewrite(800);
+    el.chkEmojis.addEventListener('change', (e) => {
+      state.includeEmojis = e.target.checked;
+      syncUI();
+      scheduleRewrite(250);
     });
 
+    // Write panel
     el.inputText.addEventListener('input', (e) => {
       state.rawText = e.target.value;
-      el.btnClearInput.hidden = !state.rawText.length;
-      scheduleAutoRewrite(1050);
+      el.btnClear.hidden = !state.rawText.length;
+      scheduleRewrite(1000);
     });
 
-    // Wenn der Benutzer das Textfeld verlässt (Eingabe beendet), sofort neu formulieren
     el.inputText.addEventListener('blur', () => {
       if (state.rawText.trim()) {
-        clearTimeout(autoRewriteTimer);
-        updateOutput(true, false);
+        clearTimeout(rewriteTimer);
+        runRewrite(true, false);
       }
     });
 
-    el.checkboxProofread.addEventListener('change', (e) => setAutoProofread(e.target.checked));
-    el.checkboxEmojis.addEventListener('change', (e) => setIncludeEmojis(e.target.checked));
+    el.btnClear.addEventListener('click', () => {
+      state.rawText = '';
+      el.inputText.value = '';
+      el.btnClear.hidden = true;
+      runRewrite(false, false);
+      el.inputText.focus();
+    });
 
     el.btnDictate.addEventListener('click', toggleDictation);
     el.btnStopDictation.addEventListener('click', stopDictation);
-    el.menubarDictationIndicator.addEventListener('click', stopDictation);
-    el.btnClearInput.addEventListener('click', clearInput);
 
-    el.btnGenerate.addEventListener('click', async () => {
-      clearTimeout(autoRewriteTimer);
-      await updateOutput(true, true);
-      if (isMobileViewport() && state.rawText.trim()) {
-        setMobileTab('preview');
+    el.btnRewrite.addEventListener('click', async () => {
+      clearTimeout(rewriteTimer);
+      await runRewrite(true, true);
+      if (isMobile() && state.rawText.trim()) {
+        setMobileView('result');
       }
     });
 
-    el.btnVariant.addEventListener('click', () => {
-      clearTimeout(autoRewriteTimer);
-      state.variant += 1;
-      updateOutput(true, true);
-      showToast('Neue Variante wird formuliert…');
-    });
-
-    el.outputText.addEventListener('input', (e) => {
-      state.generatedText = e.target.value;
-    });
-
-    el.mailPreviewSubject.addEventListener('input', (e) => {
+    // Result panel
+    el.outputText.addEventListener('input', (e) => { state.generatedText = e.target.value; });
+    el.outputSubject.addEventListener('input', (e) => {
       state.generatedSubject = e.target.value;
       state.customSubject = e.target.value;
-      el.inputEmailSubject.value = e.target.value;
+      el.inputSubject.value = e.target.value;
+    });
+    el.resultLangBadge.addEventListener('click', () => openDrawer('sprache'));
+
+    el.btnVariant.addEventListener('click', () => {
+      clearTimeout(rewriteTimer);
+      state.variant += 1;
+      runRewrite(true, true);
+      showToast('Neue Variante wird erstellt…');
     });
 
-    el.btnCopyOutput.addEventListener('click', copyOutput);
-    el.btnOpenExternal.addEventListener('click', openInExternalApp);
-    if (el.previewLangPill) {
-      el.previewLangPill.addEventListener('click', () => openDrawer('sprache'));
+    el.btnCopy.addEventListener('click', copyOutput);
+    el.btnSend.addEventListener('click', openExternal);
+
+    // Topbar & Drawer Actions
+    el.btnAiSettings.addEventListener('click', openAiModal);
+    el.btnDrawerAi.addEventListener('click', () => { closeDrawer(); openAiModal(); });
+    el.btnTheme.addEventListener('click', toggleTheme);
+    el.btnFullscreen.addEventListener('click', toggleFullscreen);
+    el.btnDrawerFullscreen.addEventListener('click', toggleFullscreen);
+    el.btnSaveDraft.addEventListener('click', saveCurrentDraft);
+    el.btnExportTxt.addEventListener('click', exportTxt);
+    el.btnResetAll.addEventListener('click', () => { closeDrawer(); resetAll(); });
+
+    // Mobile view switch
+    document.querySelectorAll('[data-mobile-view-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => setMobileView(btn.dataset.mobileViewBtn));
+    });
+
+    // Modal
+    el.btnModalClose.addEventListener('click', closeModal);
+    el.modalBackdrop.addEventListener('click', (e) => { if (e.target === el.modalBackdrop) closeModal(); });
+
+    // Fullscreen sync & shortcuts
+    document.addEventListener('fullscreenchange', syncFs);
+    document.addEventListener('webkitfullscreenchange', syncFs);
+    document.addEventListener('keydown', onKeyDown);
+  }
+
+  function onKeyDown(e) {
+    if (e.key === 'Escape') {
+      if (state.drawerOpen) closeDrawer();
+      if (!el.modalBackdrop.hidden) closeModal();
+      return;
     }
-    $('btn-toolbar-fullscreen').addEventListener('click', toggleFullscreen);
-    el.menubarFullscreenBtn.addEventListener('click', toggleFullscreen);
-
-    $('btn-traffic-close').addEventListener('click', resetAllFields);
-    $('btn-traffic-minimize').addEventListener('click', toggleDrawer);
-    $('btn-traffic-fullscreen').addEventListener('click', toggleFullscreen);
-
-    el.modalCloseBtn.addEventListener('click', closeModal);
-    el.modalOkBtn.addEventListener('click', closeModal);
-    el.modalOverlay.addEventListener('click', (e) => {
-      if (e.target === el.modalOverlay) closeModal();
-    });
-
-    document.addEventListener('fullscreenchange', syncNativeFullscreenState);
-    document.addEventListener('webkitfullscreenchange', syncNativeFullscreenState);
+    if (e.key === 'F11') { e.preventDefault(); toggleFullscreen(); return; }
+    const mod = e.metaKey || e.ctrlKey;
+    if (!mod) return;
+    if (e.key.toLowerCase() === 'm') { e.preventDefault(); toggleDrawer(); }
+    else if (e.key.toLowerCase() === 'd') { e.preventDefault(); toggleDictation(); }
+    else if (e.key === 'Enter') { e.preventDefault(); runRewrite(true, true); }
   }
 
-  /* =========================================================
-     iPhone / Mobile Pill-Dock Navigation
-     ========================================================= */
-  function isMobileViewport() {
-    return window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+  /* ==========================================================================
+     Navigation, Drawer & UI Sync
+     ========================================================================== */
+  function isMobile() {
+    return window.matchMedia && window.matchMedia('(max-width: 820px)').matches;
   }
 
-  function bindMobileNav() {
-    if (el.iosDictationPill) el.iosDictationPill.addEventListener('click', stopDictation);
-
-    document.querySelectorAll('[data-mobile-tab-btn]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        setMobileTab(btn.dataset.mobileTabBtn);
-      });
+  function setMobileView(view) {
+    state.mobileView = view;
+    document.body.setAttribute('data-mobile-view', view);
+    document.querySelectorAll('[data-mobile-view-btn]').forEach((b) => {
+      const on = b.dataset.mobileViewBtn === view;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
     });
-
-    setMobileTab('compose');
-  }
-
-  function setMobileTab(tab) {
-    state.mobileTab = tab;
-    document.body.setAttribute('data-mobile-tab', tab);
-
-    document.querySelectorAll('[data-mobile-tab-btn]').forEach((btn) => {
-      const active = btn.dataset.mobileTabBtn === tab;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-current', active ? 'page' : 'false');
-    });
-
-    updateTitles();
-
-    // Beim Wechsel auf „Vorschau“ sicherstellen, dass der Text frisch von der KI formuliert wurde
-    if (tab === 'preview' && state.rawText.trim()) {
-      clearTimeout(autoRewriteTimer);
-      updateOutput(true, false);
+    if (view === 'result' && state.rawText.trim()) {
+      clearTimeout(rewriteTimer);
+      runRewrite(true, false);
     }
   }
 
-  function updateTitles() {
-    const modeTitle = state.mode === 'email' ? 'E-Mail' : 'Nachricht';
-    if (el.toolbarTitle) el.toolbarTitle.textContent = modeTitle;
-    if (el.iosNavTitle) {
-      el.iosNavTitle.textContent = state.mobileTab === 'preview' ? 'Vorschau' : modeTitle;
-    }
+  function openDrawer(tab = null) {
+    if (tab) setDrawerTab(tab);
+    state.drawerOpen = true;
+    el.drawer.hidden = false;
+    el.drawerBackdrop.hidden = false;
+    el.btnOpenMenu.setAttribute('aria-expanded', 'true');
   }
 
-  /* =========================================================
-     State-Setter & UI-Synchronisation
-     ========================================================= */
+  function closeDrawer() {
+    state.drawerOpen = false;
+    el.drawer.hidden = true;
+    el.drawerBackdrop.hidden = true;
+    el.btnOpenMenu.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleDrawer() {
+    if (state.drawerOpen) closeDrawer();
+    else openDrawer();
+  }
+
+  function setDrawerTab(tab) {
+    state.drawerTab = tab;
+    document.querySelectorAll('[data-tab]').forEach((b) => {
+      const on = b.dataset.tab === tab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+      if (on && b.scrollIntoView) b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    });
+    ['modus', 'anrede', 'tonalitaet', 'sprache', 'optionen', 'vorlagen'].forEach((id) => {
+      const p = $(`panel-${id}`);
+      if (p) { p.hidden = id !== tab; p.classList.toggle('active', id === tab); }
+    });
+  }
+
   function setMode(mode) {
     state.mode = mode;
-    syncAllUI();
-    scheduleAutoRewrite(250);
+    syncUI();
+    scheduleRewrite(200);
   }
 
-  function setFormality(formality) {
-    state.formality = formality;
-    syncAllUI();
-    scheduleAutoRewrite(250);
-  }
-
-  function setSalutation(salutation) {
-    state.salutation = salutation;
-    syncAllUI();
-    scheduleAutoRewrite(250);
-  }
-
-  function setAutoProofread(enabled) {
-    state.autoProofread = Boolean(enabled);
-    el.checkboxProofread.checked = state.autoProofread;
-    syncAllUI();
-    scheduleAutoRewrite(250);
-  }
-
-  function setIncludeEmojis(enabled) {
-    state.includeEmojis = Boolean(enabled);
-    el.checkboxEmojis.checked = state.includeEmojis;
-    syncAllUI();
-    scheduleAutoRewrite(250);
-  }
-
-  function syncAllUI() {
+  function syncUI() {
     const isEmail = state.mode === 'email';
 
-    el.segMessage.classList.toggle('active', !isEmail);
-    el.segMessage.setAttribute('aria-checked', String(!isEmail));
-    el.segEmail.classList.toggle('active', isEmail);
-    el.segEmail.setAttribute('aria-checked', String(isEmail));
+    el.topModeMessage.classList.toggle('active', !isEmail);
+    el.topModeEmail.classList.toggle('active', isEmail);
+    el.cardModeMessage.classList.toggle('active', !isEmail);
+    el.cardModeEmail.classList.toggle('active', isEmail);
 
-    el.emailOnlyFields.hidden = !isEmail;
-    el.previewSubjectRow.hidden = !isEmail;
-    el.openExternalLabel.textContent = isEmail ? 'In Mail' : 'Senden';
-    el.btnClearInput.hidden = !state.rawText.length;
+    el.drawerEmailFields.hidden = !isEmail;
+    el.subjectBar.hidden = !isEmail;
+    el.sendBtnLabel.textContent = isEmail ? 'In Mail öffnen' : 'Senden';
+    el.btnClear.hidden = !state.rawText.length;
 
-    updateTitles();
-
-    // Du / Sie
-    el.btnFormalityDu.classList.toggle('active', state.formality === 'du');
-    el.btnFormalityDu.setAttribute('aria-checked', String(state.formality === 'du'));
-    el.btnFormalitySie.classList.toggle('active', state.formality === 'sie');
-    el.btnFormalitySie.setAttribute('aria-checked', String(state.formality === 'sie'));
-
-    // Herr / Frau / Damen & Herren
-    el.btnSalHerr.classList.toggle('active', state.salutation === 'herr');
-    el.btnSalHerr.setAttribute('aria-checked', String(state.salutation === 'herr'));
-    el.btnSalFrau.classList.toggle('active', state.salutation === 'frau');
-    el.btnSalFrau.setAttribute('aria-checked', String(state.salutation === 'frau'));
-    el.btnSalDamenHerren.classList.toggle('active', state.salutation === 'damen-herren');
-    el.btnSalDamenHerren.setAttribute('aria-checked', String(state.salutation === 'damen-herren'));
+    // Anrede
+    el.btnDu.classList.toggle('active', state.formality === 'du');
+    el.btnSie.classList.toggle('active', state.formality === 'sie');
+    el.btnHerr.classList.toggle('active', state.salutation === 'herr');
+    el.btnFrau.classList.toggle('active', state.salutation === 'frau');
+    el.btnDh.classList.toggle('active', state.salutation === 'damen-herren');
 
     const isGroup = state.salutation === 'damen-herren';
-    el.inputRecipientName.disabled = isGroup;
-    el.inputRecipientName.placeholder = isGroup
+    el.inputRecipient.disabled = isGroup;
+    el.inputRecipient.placeholder = isGroup
       ? 'Nicht benötigt bei „Damen & Herren“'
-      : state.formality === 'sie'
-      ? state.salutation === 'herr' ? 'z. B. Müller' : 'z. B. Schmidt'
-      : state.salutation === 'herr' ? 'z. B. Lukas' : 'z. B. Anna';
+      : state.formality === 'sie' ? 'z. B. Weber' : 'z. B. Lukas';
 
-    const salPreview = window.TextEngine.buildSalutation({
+    el.salutationPreview.textContent = window.TextEngine.buildSalutation({
       mode: state.mode,
       formality: state.formality,
       salutation: state.salutation,
@@ -780,69 +587,39 @@
       tones: state.tones,
       variant: state.variant
     });
-    el.salutationPreviewPill.textContent = salPreview;
 
-    el.toneCountBadge.textContent = `${state.tones.length} aktiv`;
-    el.checkboxProofread.checked = state.autoProofread;
-    el.checkboxEmojis.checked = state.includeEmojis;
-    el.emojiPreviewStrip.classList.toggle('enabled', state.includeEmojis);
+    // Tones & Options
+    el.toneCount.textContent = `${state.tones.length} aktiv`;
+    el.chkProofread.checked = state.autoProofread;
+    el.chkEmojis.checked = state.includeEmojis;
+    el.emojiSample.classList.toggle('on', state.includeEmojis);
 
-    // Apple-Menüleiste Checkmarks
-    el.menuCheckDu.textContent = state.formality === 'du' ? '✓' : '';
-    el.menuCheckSie.textContent = state.formality === 'sie' ? '✓' : '';
-    el.menuCheckHerr.textContent = state.salutation === 'herr' ? '✓' : '';
-    el.menuCheckFrau.textContent = state.salutation === 'frau' ? '✓' : '';
-    el.menuCheckDamenHerren.textContent = state.salutation === 'damen-herren' ? '✓' : '';
-    el.menuCheckProofread.textContent = state.autoProofread ? '✓' : '';
-    el.menuCheckEmojis.textContent = state.includeEmojis ? '✓' : '';
+    // Language & RTL
+    const lang = window.TextEngine.LANGUAGES.find((l) => l.code === state.targetLanguage) || window.TextEngine.LANGUAGES[0];
+    const translated = lang.code !== 'de';
+    el.langActivePill.textContent = `${lang.flag} ${lang.label}`;
+    el.resultLangBadge.hidden = !translated;
+    el.resultLangText.textContent = `${lang.flag} ${lang.label}`;
+    const dir = lang.rtl ? 'rtl' : 'ltr';
+    el.outputText.setAttribute('dir', dir);
+    el.outputSubject.setAttribute('dir', dir);
 
-    // Zielsprache & RTL-Ausrichtung synchronisieren
-    const langObj =
-      window.TextEngine.LANGUAGES.find((l) => l.code === state.targetLanguage) || window.TextEngine.LANGUAGES[0];
-    const isTranslated = langObj.code !== 'de';
+    // AI status
+    const hasGemini = Boolean(state.geminiApiKey);
+    el.aiDot.classList.toggle('connected', hasGemini);
+    el.aiNavLabel.textContent = hasGemini ? 'Gemini KI' : 'Stil-KI';
+    el.drawerAiStatus.textContent = hasGemini ? 'Gemini KI' : 'Lokal';
 
-    if (el.languageActiveBadge) {
-      el.languageActiveBadge.textContent = `${langObj.flag} ${langObj.label}`;
-    }
-    if (el.previewLangPill && el.previewLangLabel) {
-      el.previewLangPill.hidden = !isTranslated;
-      el.previewLangLabel.textContent = `${langObj.flag} ${langObj.label}`;
-    }
-    const dir = langObj.rtl ? 'rtl' : 'ltr';
-    if (el.outputText) el.outputText.setAttribute('dir', dir);
-    if (el.mailPreviewSubject) el.mailPreviewSubject.setAttribute('dir', dir);
-
-    // Kurz-Untertitel im Menü-Header & KI-Badge
-    const firstTone = window.TextEngine.TONES.find((t) => t.id === state.tones[0])?.label || 'Freundlich';
-    const toneSummary = state.tones.length > 1 ? `${firstTone} +${state.tones.length - 1}` : firstTone;
-    const langSuffix = isTranslated ? ` · ${langObj.flag} ${langObj.label}` : '';
-    el.menuLiveSummary.textContent = `${isEmail ? 'E-Mail' : 'Nachricht'} · ${state.formality === 'sie' ? 'Sie' : 'Du'} · ${toneSummary}${langSuffix}`;
-    if (el.aiEngineBadge) {
-      el.aiEngineBadge.textContent = state.geminiApiKey ? 'Gemini KI' : 'Stil-KI';
-    }
+    // Drawer summary
+    const t0 = window.TextEngine.TONES.find((t) => t.id === state.tones[0])?.label || 'Freundlich';
+    const tText = state.tones.length > 1 ? `${t0} +${state.tones.length - 1}` : t0;
+    el.drawerSummary.textContent = `${isEmail ? 'E-Mail' : 'Nachricht'} · ${state.formality === 'sie' ? 'Sie' : 'Du'} · ${tText}${translated ? ` · ${lang.flag}` : ''}`;
   }
 
-  /* =========================================================
-     Automatische KI-Neuformulierung & Übersetzung
-     ========================================================= */
-  function buildRequestKey(options) {
-    return JSON.stringify([
-      options.mode,
-      options.formality,
-      options.salutation,
-      options.recipientName,
-      options.senderName,
-      options.rawText.trim(),
-      [...options.tones].sort(),
-      options.targetLanguage,
-      options.includeEmojis,
-      options.autoProofread,
-      options.customSubject,
-      options.variant
-    ]);
-  }
-
-  function getCurrentOptions() {
+  /* ==========================================================================
+     Auto-Rewrite & Translation Engine
+     ========================================================================== */
+  function getOptions() {
     return {
       mode: state.mode,
       formality: state.formality,
@@ -859,350 +636,250 @@
     };
   }
 
-  function scheduleAutoRewrite(delayMs = 1050) {
-    clearTimeout(autoRewriteTimer);
-
-    // Sofortige lokale Stil-Vorschau (bei Deutsch direkt endgültig; bei Übersetzung als schnelle Zwischenvorschau)
-    if (state.targetLanguage === 'de' || !state.generatedText) {
-      const localRes = window.TextEngine.generateLocal(getCurrentOptions());
-      applyGenerationResult(localRes);
-    }
-
-    if (!state.rawText.trim()) {
-      setAIStatus(false);
-      lastAIKey = '';
-      return;
-    }
-
-    autoRewriteTimer = setTimeout(() => {
-      updateOutput(true, false);
-    }, delayMs);
+  function makeKey(o) {
+    return JSON.stringify([
+      o.mode, o.formality, o.salutation, o.recipientName, o.senderName,
+      o.rawText.trim(), [...o.tones].sort(), o.targetLanguage,
+      o.includeEmojis, o.autoProofread, o.customSubject, o.variant
+    ]);
   }
 
-  function setAIStatus(active, label = 'KI formuliert neu…') {
-    if (el.aiStatusPill) el.aiStatusPill.hidden = !active;
-    if (el.aiStatusText && label) el.aiStatusText.textContent = label;
-    if (el.outputText) el.outputText.classList.toggle('is-rewriting', active);
+  function setBusy(on, label = 'Formuliere neu…') {
+    el.aiWorkingBadge.hidden = !on;
+    if (label) el.aiWorkingText.textContent = label;
+    el.outputText.classList.toggle('busy', on);
   }
 
-  async function updateOutput(useAIWhenConfigured = false, forceRefresh = false) {
-    const options = getCurrentOptions();
-    const trimmed = options.rawText.trim();
-
-    if (!trimmed) {
-      lastAIKey = '';
-      setAIStatus(false);
-      applyGenerationResult(window.TextEngine.generateLocal(options));
-      return;
-    }
-
-    const reqKey = buildRequestKey(options);
-    const isTranslating = options.targetLanguage !== 'de';
-    const langObj =
-      window.TextEngine.LANGUAGES.find((l) => l.code === options.targetLanguage) || window.TextEngine.LANGUAGES[0];
-
-    if (useAIWhenConfigured && !forceRefresh && reqKey === lastAIKey) {
-      return;
-    }
-
-    if (useAIWhenConfigured && state.geminiApiKey) {
-      if (activeAbortController) {
-        try { activeAbortController.abort(); } catch (_) {}
-      }
-      activeAbortController = typeof AbortController !== 'undefined' ? new AbortController() : null;
-
-      el.btnGenerate.disabled = true;
-      el.btnGenerateLabel.textContent = isTranslating ? 'Übersetze…' : 'Formuliere…';
-      setAIStatus(true, isTranslating ? `Gemini übersetzt auf ${langObj.label}…` : 'Gemini KI formuliert neu…');
-
-      try {
-        const res = await window.TextEngine.generateWithGemini(
-          options,
-          state.geminiApiKey,
-          activeAbortController ? activeAbortController.signal : null
-        );
-        lastAIKey = reqKey;
-        applyGenerationResult(res);
-        setAIStatus(false);
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-        showToast('Gemini nicht erreichbar – Fallback aktiv');
-      } finally {
-        el.btnGenerate.disabled = false;
-        el.btnGenerateLabel.textContent = 'Formulieren';
-        setAIStatus(false);
-      }
-    }
-
-    // Lokale Stil-KI-Neuformulierung (+ kostenlose Übersetzung wenn Zielsprache !== Deutsch)
-    const localRes = window.TextEngine.generateLocal(options);
-
-    if (useAIWhenConfigured && isTranslating) {
-      if (activeAbortController) {
-        try { activeAbortController.abort(); } catch (_) {}
-      }
-      activeAbortController = typeof AbortController !== 'undefined' ? new AbortController() : null;
-
-      el.btnGenerate.disabled = true;
-      el.btnGenerateLabel.textContent = 'Übersetze…';
-      setAIStatus(true, `Übersetze auf ${langObj.label}…`);
-
-      try {
-        const translated = await window.TextEngine.translateWithFallback(
-          localRes,
-          options.targetLanguage,
-          activeAbortController ? activeAbortController.signal : null
-        );
-        lastAIKey = reqKey;
-        applyGenerationResult(translated);
-        setAIStatus(false);
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-        applyGenerationResult(localRes);
-        showToast('Übersetzung benötigt Internetverbindung oder Gemini-Schlüssel');
-        return;
-      } finally {
-        el.btnGenerate.disabled = false;
-        el.btnGenerateLabel.textContent = 'Formulieren';
-        setAIStatus(false);
-      }
-    }
-
-    if (useAIWhenConfigured) {
-      setAIStatus(true, 'Formuliere in gewählter Tonalität…');
-    }
-    lastAIKey = reqKey;
-    applyGenerationResult(localRes);
-    if (useAIWhenConfigured) {
-      setTimeout(() => setAIStatus(false), 260);
-    }
-  }
-
-  function applyGenerationResult(res) {
+  function applyResult(res) {
     state.generatedSubject = res.subject;
     state.generatedText = res.text;
-
-    el.mailPreviewSubject.value = res.subject;
+    el.outputSubject.value = res.subject;
     el.outputText.value = res.text;
-
-    if (!state.autoProofread) {
-      el.proofreadBadge.textContent = 'Aus';
-    } else if (res.corrections > 0) {
-      el.proofreadBadge.textContent = res.corrections === 1 ? '1 Korrektur' : `${res.corrections} Korrekturen`;
-    } else {
-      el.proofreadBadge.textContent = 'Aktiv';
-    }
-
-    if (res.previewEmojis && res.previewEmojis.length > 0) {
-      el.emojiPreviewStrip.textContent = res.previewEmojis.slice(0, 2).join('');
-    }
-
-    if (el.iosPreviewDot) {
-      el.iosPreviewDot.hidden = !res.text.trim();
-    }
+    if (res.previewEmojis?.length) el.emojiSample.textContent = res.previewEmojis[0];
+    el.mobileReadyDot.hidden = !res.text.trim();
   }
 
-  /* =========================================================
-     Diktierfunktion (Deutsch de-DE)
-     ========================================================= */
+  function scheduleRewrite(delay = 1000) {
+    clearTimeout(rewriteTimer);
+    if (state.targetLanguage === 'de' || !state.generatedText) {
+      applyResult(window.TextEngine.generateLocal(getOptions()));
+    }
+    if (!state.rawText.trim()) {
+      setBusy(false);
+      lastKey = '';
+      return;
+    }
+    rewriteTimer = setTimeout(() => runRewrite(true, false), delay);
+  }
+
+  async function runRewrite(useAI = false, force = false) {
+    const opts = getOptions();
+    if (!opts.rawText.trim()) {
+      lastKey = '';
+      setBusy(false);
+      applyResult(window.TextEngine.generateLocal(opts));
+      return;
+    }
+
+    const key = makeKey(opts);
+    if (useAI && !force && key === lastKey) return;
+
+    const isTranslated = opts.targetLanguage !== 'de';
+    const lang = window.TextEngine.LANGUAGES.find((l) => l.code === opts.targetLanguage) || window.TextEngine.LANGUAGES[0];
+
+    // 1. Gemini KI (wenn API-Schlüssel konfiguriert)
+    if (useAI && state.geminiApiKey) {
+      if (abortCtrl) { try { abortCtrl.abort(); } catch (_) {} }
+      abortCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+
+      el.btnRewrite.disabled = true;
+      el.rewriteBtnLabel.textContent = isTranslated ? 'Übersetze…' : 'Formuliere…';
+      setBusy(true, isTranslated ? `Gemini übersetzt (${lang.label})…` : 'Gemini KI formuliert neu…');
+
+      try {
+        const res = await window.TextEngine.generateWithGemini(opts, state.geminiApiKey, abortCtrl?.signal || null);
+        lastKey = key;
+        applyResult(res);
+        setBusy(false);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        showToast('Gemini nicht erreichbar – Stil-Engine aktiv');
+      } finally {
+        el.btnRewrite.disabled = false;
+        el.rewriteBtnLabel.textContent = 'Neu formulieren';
+        setBusy(false);
+      }
+    }
+
+    // 2. Lokale Satz- & Sprechakt-Neuformulierung (+ kostenlose Übersetzung wenn Zielsprache !== Deutsch)
+    const localRes = window.TextEngine.generateLocal(opts);
+
+    if (useAI && isTranslated) {
+      if (abortCtrl) { try { abortCtrl.abort(); } catch (_) {} }
+      abortCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+
+      el.btnRewrite.disabled = true;
+      el.rewriteBtnLabel.textContent = 'Übersetze…';
+      setBusy(true, `Übersetze auf ${lang.label}…`);
+
+      try {
+        const tr = await window.TextEngine.translateResult(localRes, opts.targetLanguage, abortCtrl?.signal || null);
+        lastKey = key;
+        applyResult(tr);
+        setBusy(false);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        applyResult(localRes);
+        showToast('Übersetzung benötigt Internet oder Gemini-Schlüssel');
+        return;
+      } finally {
+        el.btnRewrite.disabled = false;
+        el.rewriteBtnLabel.textContent = 'Neu formulieren';
+        setBusy(false);
+      }
+    }
+
+    lastKey = key;
+    applyResult(localRes);
+  }
+
+  /* ==========================================================================
+     Dictation (Web Speech API, de-DE)
+     ========================================================================== */
   function toggleDictation() {
     if (state.isRecording) stopDictation();
     else startDictation();
   }
 
   function startDictation() {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      showDictationHelpModal(
-        'Ihr Browser unterstützt die Web Speech API nicht direkt. Nutzen Sie Safari/Chrome oder die Apple-Systemdiktierfunktion über die Mikrofontaste.'
-      );
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      showToast('Spracherkennung wird von diesem Browser nicht unterstützt');
       return;
     }
 
     try {
-      recognition = new SpeechRecognition();
+      recognition = new SR();
       recognition.lang = 'de-DE';
       recognition.continuous = true;
       recognition.interimResults = true;
-      dictationBaseText = el.inputText.value.trim();
+      dictationBase = el.inputText.value.trim();
 
       recognition.onstart = () => {
         state.isRecording = true;
         el.btnDictate.classList.add('recording');
-        el.dictateBtnLabel.textContent = 'Aufnahme…';
-        el.dictationBar.hidden = false;
-        el.menubarDictationIndicator.hidden = false;
-        if (el.iosDictationPill) el.iosDictationPill.hidden = false;
-        el.dictationInterim.textContent = 'Höre zu (Deutsch)…';
+        el.dictateLabel.textContent = 'Aufnahme…';
+        el.dictationBanner.hidden = false;
+        el.dictationInterim.textContent = 'Spracherkennung aktiv (Deutsch)…';
       };
 
-      recognition.onresult = (event) => {
-        let finalTranscript = '';
-        let interimTranscript = '';
-
-        for (let i = 0; i < event.results.length; i++) {
-          const piece = event.results[i][0].transcript;
-          if (event.results[i].isFinal) finalTranscript += piece + ' ';
-          else interimTranscript += piece;
+      recognition.onresult = (ev) => {
+        let fin = '';
+        let inter = '';
+        for (let i = 0; i < ev.results.length; i++) {
+          const piece = ev.results[i][0].transcript;
+          if (ev.results[i].isFinal) fin += piece + ' ';
+          else inter += piece;
         }
-
-        const combined = [dictationBaseText, finalTranscript.trim(), interimTranscript.trim()]
-          .filter(Boolean)
-          .join(' ');
-
+        const combined = [dictationBase, fin.trim(), inter.trim()].filter(Boolean).join(' ');
         el.inputText.value = combined;
         state.rawText = combined;
-        el.btnClearInput.hidden = !combined.length;
-        el.dictationInterim.textContent = interimTranscript || 'Spracheingabe aktiv…';
-        updateOutput(false);
+        el.btnClear.hidden = !combined.length;
+        el.dictationInterim.textContent = inter || 'Sprache wird übernommen…';
+        applyResult(window.TextEngine.generateLocal(getOptions()));
       };
 
-      recognition.onerror = (event) => {
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-          showToast('Mikrofonzugriff bitte im Browser erlauben');
-        } else if (event.error === 'no-speech') {
-          showToast('Keine Sprache erkannt');
+      recognition.onerror = (ev) => {
+        if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+          showToast('Bitte Mikrofonzugriff im Browser erlauben');
         }
-        cleanupDictationUI();
+        cleanupDictation();
       };
 
       recognition.onend = () => {
-        cleanupDictationUI();
+        cleanupDictation();
         if (state.rawText.trim()) {
-          clearTimeout(autoRewriteTimer);
-          updateOutput(true, false);
+          clearTimeout(rewriteTimer);
+          runRewrite(true, false);
         }
       };
+
       recognition.start();
     } catch (_) {
-      cleanupDictationUI();
+      cleanupDictation();
       showToast('Diktat konnte nicht gestartet werden');
     }
   }
 
   function stopDictation() {
-    if (recognition) {
-      try { recognition.stop(); } catch (_) {}
-    }
-    cleanupDictationUI();
+    if (recognition) { try { recognition.stop(); } catch (_) {} }
+    cleanupDictation();
     if (state.rawText.trim()) {
-      clearTimeout(autoRewriteTimer);
-      updateOutput(true, false);
+      clearTimeout(rewriteTimer);
+      runRewrite(true, false);
     }
-    showToast('Diktat beendet – Text wird neu formuliert');
+    showToast('Diktat beendet');
   }
 
-  function cleanupDictationUI() {
+  function cleanupDictation() {
     state.isRecording = false;
     el.btnDictate.classList.remove('recording');
-    el.dictateBtnLabel.textContent = 'Diktieren';
-    el.dictationBar.hidden = true;
-    el.menubarDictationIndicator.hidden = true;
-    if (el.iosDictationPill) el.iosDictationPill.hidden = true;
+    el.dictateLabel.textContent = 'Diktieren';
+    el.dictationBanner.hidden = true;
   }
 
-  /* =========================================================
-     Vollbildmodus
-     ========================================================= */
-  async function toggleFullscreen() {
-    const entering = !state.isFullscreen;
-    if (entering) {
-      state.isFullscreen = true;
-      document.body.classList.add('is-fullscreen');
-      syncFullscreenIcons();
-      const docEl = document.documentElement;
-      try {
-        if (docEl.requestFullscreen) await docEl.requestFullscreen();
-        else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
-      } catch (_) {}
-      showToast('Vollbildmodus aktiviert');
-    } else {
-      state.isFullscreen = false;
-      document.body.classList.remove('is-fullscreen');
-      syncFullscreenIcons();
-      try {
-        if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
-        else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
-      } catch (_) {}
-      showToast('Vollbildmodus beendet');
-    }
-  }
-
-  function syncNativeFullscreenState() {
-    const nativeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-    if (nativeFs !== state.isFullscreen) {
-      state.isFullscreen = nativeFs;
-      document.body.classList.toggle('is-fullscreen', nativeFs);
-      syncFullscreenIcons();
-    }
-  }
-
-  function syncFullscreenIcons() {
-    el.fsIconEnter.hidden = state.isFullscreen;
-    el.fsIconExit.hidden = !state.isFullscreen;
-  }
-
-  /* =========================================================
-     Theme, Entwürfe & Aktionen
-     ========================================================= */
+  /* ==========================================================================
+     Theme, Fullscreen, Copy, Send, Export & Drafts
+     ========================================================================== */
   function toggleTheme() {
     state.theme = state.theme === 'dark' ? 'light' : 'dark';
     applyTheme(state.theme);
-    savePreferences();
-    showToast(state.theme === 'dark' ? 'Dunkelmodus aktiviert' : 'Hellmodus aktiviert');
+    savePrefs();
   }
 
-  function applyTheme(theme) {
-    const isDark = theme === 'dark';
-    document.documentElement.setAttribute('data-theme', theme);
-    if (el.drawerSwitchDarkmode) el.drawerSwitchDarkmode.checked = isDark;
-    if (el.metaThemeColor) {
-      el.metaThemeColor.setAttribute('content', isDark ? '#000000' : '#ffffff');
-    }
+  function applyTheme(t) {
+    const dark = t === 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    el.iconSun.hidden = !dark;
+    el.iconMoon.hidden = dark;
+    if (el.metaThemeColor) el.metaThemeColor.setAttribute('content', dark ? '#0b0f17' : '#f8fafc');
   }
 
-  function clearInput() {
-    state.rawText = '';
-    el.inputText.value = '';
-    el.btnClearInput.hidden = true;
-    updateOutput(false);
-    el.inputText.focus();
+  async function toggleFullscreen() {
+    const enter = !state.isFullscreen;
+    state.isFullscreen = enter;
+    document.body.classList.toggle('is-fullscreen', enter);
+    el.iconFsEnter.hidden = enter;
+    el.iconFsExit.hidden = !enter;
+
+    try {
+      if (enter) {
+        if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+        else if (document.documentElement.webkitRequestFullscreen) document.documentElement.webkitRequestFullscreen();
+      } else {
+        if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    } catch (_) {}
   }
 
-  function resetAllFields() {
-    state.recipientName = '';
-    state.recipientEmail = '';
-    state.customSubject = '';
-    state.rawText = '';
-    state.variant = 0;
-
-    el.inputRecipientName.value = '';
-    el.inputRecipientEmail.value = '';
-    el.inputEmailSubject.value = '';
-    el.inputText.value = '';
-
-    syncAllUI();
-    updateOutput(false);
-    showToast('Alles zurückgesetzt');
+  function syncFs() {
+    const native = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    state.isFullscreen = native;
+    document.body.classList.toggle('is-fullscreen', native);
+    el.iconFsEnter.hidden = native;
+    el.iconFsExit.hidden = !native;
   }
 
   async function copyOutput() {
     const text = el.outputText.value.trim();
-    if (!text) {
-      showToast('Kein Text zum Kopieren vorhanden');
-      return;
-    }
-
-    const fullCopy =
-      state.mode === 'email'
-        ? `Betreff: ${el.mailPreviewSubject.value}\n\n${text}`
-        : text;
-
+    if (!text) { showToast('Kein Text vorhanden'); return; }
+    const payload = state.mode === 'email' ? `Betreff: ${el.outputSubject.value}\n\n${text}` : text;
     try {
-      await navigator.clipboard.writeText(fullCopy);
-      showToast('Kopiert');
+      await navigator.clipboard.writeText(payload);
+      showToast('In die Zwischenablage kopiert');
     } catch (_) {
       el.outputText.select();
       document.execCommand('copy');
@@ -1210,31 +887,20 @@
     }
   }
 
-  function openInExternalApp() {
+  function openExternal() {
     const text = el.outputText.value.trim();
-    if (!text) {
-      showToast('Bitte zuerst einen Text eingeben');
-      return;
-    }
-
+    if (!text) { showToast('Bitte zuerst Text eingeben'); return; }
     if (state.mode === 'email') {
-      const to = encodeURIComponent(state.recipientEmail.trim());
-      const subject = encodeURIComponent(el.mailPreviewSubject.value.trim());
-      const body = encodeURIComponent(text);
-      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+      window.location.href = `mailto:${encodeURIComponent(state.recipientEmail.trim())}?subject=${encodeURIComponent(el.outputSubject.value.trim())}&body=${encodeURIComponent(text)}`;
     } else {
-      const body = encodeURIComponent(text);
-      window.location.href = `sms:&body=${body}`;
+      window.location.href = `sms:&body=${encodeURIComponent(text)}`;
     }
   }
 
-  function exportTextFile() {
+  function exportTxt() {
     const text = el.outputText.value.trim();
-    if (!text) {
-      showToast('Kein Text zum Exportieren');
-      return;
-    }
-    const content = state.mode === 'email' ? `Betreff: ${el.mailPreviewSubject.value}\n\n${text}` : text;
+    if (!text) { showToast('Kein Text vorhanden'); return; }
+    const content = state.mode === 'email' ? `Betreff: ${el.outputSubject.value}\n\n${text}` : text;
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1247,24 +913,17 @@
 
   function saveCurrentDraft() {
     const text = el.outputText.value.trim() || state.rawText.trim();
-    if (!text) {
-      showToast('Nichts zum Sichern vorhanden');
-      return;
-    }
-
+    if (!text) { showToast('Nichts zum Speichern vorhanden'); return; }
     const now = new Date();
-    const dateStr = now.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ' ' +
-      now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    const date = `${now.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })} ${now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
+    const title = state.mode === 'email'
+      ? el.outputSubject.value.trim()
+      : state.recipientName.trim() || state.rawText.trim().slice(0, 32);
 
-    const titleSource =
-      state.mode === 'email'
-        ? el.mailPreviewSubject.value.trim()
-        : state.recipientName.trim() || state.rawText.trim().slice(0, 34);
-
-    const draft = {
+    state.drafts.unshift({
       id: Date.now().toString(36),
-      title: titleSource || (state.mode === 'email' ? 'E-Mail-Entwurf' : 'Nachrichten-Entwurf'),
-      date: dateStr,
+      title: title || 'Entwurf',
+      date,
       mode: state.mode,
       formality: state.formality,
       salutation: state.salutation,
@@ -1275,183 +934,78 @@
       tones: [...state.tones],
       targetLanguage: state.targetLanguage,
       includeEmojis: state.includeEmojis
-    };
-
-    state.drafts.unshift(draft);
-    if (state.drafts.length > 20) state.drafts.pop();
-    persistDrafts();
-    renderDrafts();
-    showToast('Entwurf gesichert');
-  }
-
-  function loadDraft(draft) {
-    state.mode = draft.mode;
-    state.formality = draft.formality;
-    state.salutation = draft.salutation;
-    state.recipientName = draft.recipientName || '';
-    state.recipientEmail = draft.recipientEmail || '';
-    state.customSubject = draft.customSubject || '';
-    state.rawText = draft.rawText || '';
-    state.tones = Array.isArray(draft.tones) && draft.tones.length ? [...draft.tones] : ['freundlich'];
-    state.targetLanguage = draft.targetLanguage || 'de';
-    state.includeEmojis = Boolean(draft.includeEmojis);
-
-    el.inputRecipientName.value = state.recipientName;
-    el.inputRecipientEmail.value = state.recipientEmail;
-    el.inputEmailSubject.value = state.customSubject;
-    el.inputText.value = state.rawText;
-
-    renderToneChips();
-    renderLanguageGrid();
-    syncAllUI();
-    closeDrawer();
-    if (isMobileViewport()) setMobileTab('compose');
-    scheduleAutoRewrite(220);
-    showToast(`Entwurf geladen`);
-  }
-
-  function deleteDraft(id) {
-    state.drafts = state.drafts.filter((d) => d.id !== id);
-    persistDrafts();
-    renderDrafts();
-    showToast('Entwurf gelöscht');
-  }
-
-  /* =========================================================
-     Kurzbefehle, Uhr & Modals
-     ========================================================= */
-  function bindKeyboardShortcuts() {
-    document.addEventListener('keydown', (e) => {
-      const mod = e.metaKey || e.ctrlKey;
-
-      if (e.key === 'Escape') {
-        closeAllMenus();
-        if (state.drawerOpen) closeDrawer();
-        if (!el.modalOverlay.hidden) closeModal();
-        return;
-      }
-
-      if (e.key === 'F11' || (e.ctrlKey && e.metaKey && e.key.toLowerCase() === 'f')) {
-        e.preventDefault();
-        toggleFullscreen();
-        return;
-      }
-
-      if (!mod) return;
-
-      if (e.key === '1') { e.preventDefault(); setMode('message'); }
-      else if (e.key === '2') { e.preventDefault(); setMode('email'); }
-      else if (e.key.toLowerCase() === 'm') { e.preventDefault(); toggleDrawer(); }
-      else if (e.key === ',') { e.preventDefault(); showSettingsModal(); }
-      else if (e.key.toLowerCase() === 's') { e.preventDefault(); saveCurrentDraft(); }
-      else if (e.key.toLowerCase() === 'd' && e.shiftKey) { e.preventDefault(); toggleTheme(); }
-      else if (e.key.toLowerCase() === 'd' && !e.shiftKey) { e.preventDefault(); toggleDictation(); }
-      else if (e.key.toLowerCase() === 'k' && !e.shiftKey) { e.preventDefault(); setAutoProofread(!state.autoProofread); }
-      else if (e.key.toLowerCase() === 'e' && e.shiftKey) { e.preventDefault(); exportTextFile(); }
-      else if (e.key.toLowerCase() === 'e' && !e.shiftKey) { e.preventDefault(); setIncludeEmojis(!state.includeEmojis); }
-      else if (e.key.toLowerCase() === 'c' && e.shiftKey) { e.preventDefault(); copyOutput(); }
-      else if (e.key === 'Enter') { e.preventDefault(); updateOutput(true); }
     });
+    if (state.drafts.length > 20) state.drafts.pop();
+    saveDrafts();
+    renderDrafts();
+    showToast('Entwurf gespeichert');
   }
 
-  function startClock() {
-    const update = () => {
-      const now = new Date();
-      const weekday = now.toLocaleDateString('de-DE', { weekday: 'short' });
-      const dayMonth = now.toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
-      const time = now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-      if (el.menubarClock) el.menubarClock.textContent = `${weekday} ${dayMonth}  ${time}`;
-    };
-    update();
-    setInterval(update, 15000);
+  function resetAll() {
+    state.recipientName = '';
+    state.recipientEmail = '';
+    state.customSubject = '';
+    state.rawText = '';
+    state.targetLanguage = 'de';
+    state.variant = 0;
+
+    el.inputRecipient.value = '';
+    el.inputEmail.value = '';
+    el.inputSubject.value = '';
+    el.inputText.value = '';
+
+    renderLanguages();
+    syncUI();
+    runRewrite(false, false);
+    showToast('Zurückgesetzt');
   }
 
-  function openModal(title, bodyHtml, footerHtml = null) {
-    el.modalTitle.textContent = title;
-    el.modalBody.innerHTML = bodyHtml;
-    if (footerHtml !== null) {
-      el.modalFooter.innerHTML = footerHtml;
-    } else {
-      el.modalFooter.innerHTML = '<button type="button" class="primary-pill-btn compact" id="modal-ok-dyn">Fertig</button>';
-      $('modal-ok-dyn').addEventListener('click', closeModal);
-    }
-    el.modalOverlay.hidden = false;
+  /* ==========================================================================
+     AI Settings Modal & Toast
+     ========================================================================== */
+  function openAiModal() {
+    el.modalTitle.textContent = 'KI-Neuformulierung (Gemini)';
+    el.modalBody.innerHTML = `
+      <p style="margin:0;">
+        Für absolut freie, menschliche Neuformulierung und Übersetzung in jeder Tonalität kannst du deinen kostenlosen <strong>Google Gemini API-Schlüssel</strong> eintragen (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--brand); font-weight:600;">Schlüssel erstellen ↗</a>).
+      </p>
+      <div class="field">
+        <label for="modal-gemini-key">Gemini API-Schlüssel</label>
+        <input type="password" id="modal-gemini-key" class="web-input" value="${esc(state.geminiApiKey)}" placeholder="AIza… (leer = lokale Stil-Engine)" />
+      </div>
+      <p style="margin:0; font-size:12px;">Der Schlüssel wird ausschließlich lokal in deinem Browser gespeichert.</p>
+    `;
+    el.modalFoot.innerHTML = `
+      <button type="button" class="soft-btn" id="btn-modal-cancel">Abbrechen</button>
+      <button type="button" class="primary-btn" id="btn-modal-save">Speichern</button>
+    `;
+    el.modalBackdrop.hidden = false;
+
+    $('btn-modal-cancel').addEventListener('click', closeModal);
+    $('btn-modal-save').addEventListener('click', () => {
+      state.geminiApiKey = $('modal-gemini-key').value.trim();
+      savePrefs();
+      syncUI();
+      closeModal();
+      lastKey = '';
+      if (state.rawText.trim()) runRewrite(true, true);
+      showToast(state.geminiApiKey ? 'Gemini KI verbunden' : 'Lokale Stil-Engine aktiv');
+    });
   }
 
   function closeModal() {
-    el.modalOverlay.hidden = true;
+    el.modalBackdrop.hidden = true;
   }
 
-  function showAboutModal() {
-    openModal(
-      'Über Nachrichten & E-Mail',
-      `
-        <div style="text-align:center; padding: 6px 0;">
-          <img src="app-icon.png" alt="App-Icon" class="about-app-icon" width="72" height="72" />
-          <div style="margin-top: 8px;"><strong style="font-size: 16px;">Nachrichten &amp; E-Mail Studio</strong></div>
-          <p style="color: var(--text-secondary); margin: 4px 0 0;">Apple macOS &amp; iPhone Design</p>
-        </div>
-      `
-    );
-  }
-
-  function showSettingsModal() {
-    openModal(
-      'KI-Neuformulierung',
-      `
-        <div class="form-field">
-          <label class="field-label" for="set-gemini-key">Google Gemini API-Schlüssel</label>
-          <input type="password" id="set-gemini-key" class="modern-input" value="${escapeHtml(state.geminiApiKey)}" placeholder="AIza… (leer = lokale Stil-KI)" />
-          <span style="font-size:12px; color:var(--text-tertiary);">
-            Sobald dein Text fertig eingegeben ist, formuliert die KI ihn automatisch in der gewählten Tonalität neu. Mit einem kostenlosen Schlüssel aus <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--accent);">Google AI Studio</a> nutzt die App live <strong>Gemini 3.8 Flash</strong> (Schlüssel bleibt lokal in deinem Browser).
-          </span>
-        </div>
-      `,
-      `
-        <button type="button" class="action-secondary-pill" style="height:36px;" id="modal-cancel-set">Abbrechen</button>
-        <button type="button" class="primary-pill-btn compact" id="modal-save-set">Speichern</button>
-      `
-    );
-
-    $('modal-cancel-set').addEventListener('click', closeModal);
-    $('modal-save-set').addEventListener('click', () => {
-      state.geminiApiKey = $('set-gemini-key').value.trim();
-      savePreferences();
-      syncAllUI();
-      closeModal();
-      lastAIKey = '';
-      if (state.rawText.trim()) {
-        updateOutput(true, true);
-      }
-      showToast(state.geminiApiKey ? 'Gemini-KI aktiviert' : 'Lokale Stil-KI aktiv');
-    });
-  }
-
-  function showDictationHelpModal(customMsg = '') {
-    openModal(
-      'Diktieren & Satzzeichen',
-      `
-        ${customMsg ? `<p style="margin:0; color:var(--red); font-weight:500;">${escapeHtml(customMsg)}</p>` : ''}
-        <p style="margin:0;">Tippe auf <strong>Diktieren</strong> und sprich deinen Text einfach auf Deutsch ein. Satzzeichen werden automatisch ergänzt – oder direkt mitgesprochen (<em>„Komma“</em>, <em>„Punkt“</em>, <em>„Fragezeichen“</em>, <em>„Ausrufezeichen“</em>, <em>„Doppelpunkt“</em>, <em>„Neue Zeile“</em>).</p>
-      `
-    );
-  }
-
-  function showToast(message) {
-    el.toast.textContent = message;
+  function showToast(msg) {
+    el.toast.textContent = msg;
     el.toast.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      el.toast.hidden = true;
-    }, 2200);
+    toastTimer = setTimeout(() => { el.toast.hidden = true; }, 2200);
   }
 
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   document.addEventListener('DOMContentLoaded', init);

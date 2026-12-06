@@ -3,540 +3,389 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Nachrichten &amp; Mail" />
-  <meta name="theme-color" content="#ffffff" id="meta-theme-color" />
+  <meta name="theme-color" content="#f8fafc" id="meta-theme-color" />
   <link rel="icon" type="image/png" href="app-icon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <title>Nachrichten &amp; E-Mail Studio</title>
+  <title>TextFlow — Nachrichten &amp; E-Mail Studio</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="macos-desktop" data-mobile-tab="compose">
-  <!-- Minimalistische iPhone / iOS Kopfzeile (nur Mobilgeräte) -->
-  <header class="ios-navbar" aria-label="Navigation">
-    <button type="button" class="icon-menu-btn" id="btn-ios-menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="app-menu-drawer" aria-label="Menü öffnen">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-        <line x1="4" y1="7" x2="20" y2="7"/>
-        <line x1="4" y1="12" x2="16" y2="12"/>
-        <line x1="4" y1="17" x2="20" y2="17"/>
-      </svg>
-    </button>
-
-    <h1 class="ios-nav-title" id="ios-nav-title">Nachricht</h1>
-
-    <div class="ios-navbar-right">
-      <button type="button" class="ios-recording-pill" id="ios-dictation-pill" hidden aria-label="Diktat stoppen">
-        <span class="mic-live-dot"></span>
-        <span>Stopp</span>
+<body data-mobile-view="write">
+  <!-- Moderne Web-App Top-Navbar -->
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <button type="button" class="nav-menu-btn" id="btn-open-menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-drawer" title="Menü öffnen (Strg/⌘+M)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"/>
+          <line x1="4" y1="12" x2="16" y2="12"/>
+          <line x1="4" y1="17" x2="20" y2="17"/>
+        </svg>
+        <span class="nav-menu-label">Menü</span>
       </button>
-    </div>
-  </header>
 
-  <!-- Schlanke macOS Apple-Menüleiste (nur Desktop) -->
-  <header class="apple-menubar" role="menubar" aria-label="Apple-Menüleiste">
-    <div class="menubar-left">
-      <div class="menu-item-wrapper">
-        <button class="menubar-btn apple-logo-btn" data-menu="apple" aria-haspopup="true" aria-expanded="false" title="Apple-Menü">
-          <svg class="apple-svg" viewBox="0 0 170 170" fill="currentColor" aria-hidden="true">
-            <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.13-1.9-14.34-6.08-3.69-3.03-7.61-7.82-11.77-14.37-5.93-9.21-10.72-19.93-14.38-32.16-3.66-12.24-5.49-23.95-5.49-35.14 0-13.06 3.24-24.16 9.73-33.27 6.49-9.12 14.95-13.86 25.38-14.22 4.92 0 10.74 1.49 17.46 4.46 6.72 2.97 11.04 4.49 12.96 4.56 1.56 0 6.25-1.76 14.07-5.28 7.82-3.52 14.41-4.97 19.77-4.38 14.63 1.18 25.64 6.95 33.03 17.34-13.08 7.93-19.51 19.04-19.31 33.32.2 11.12 4.28 20.38 12.24 27.76 5.56 5.21 12.01 8.43 19.35 9.65-1.56 4.86-3.27 9.48-5.13 13.86zM119.22 31.01c0 8.59-3.13 16.61-9.39 24.06-7.55 8.83-16.69 13.94-26.6 13.13-.13-1.05-.21-2.16-.21-3.33 0-8.24 3.59-17.07 10.76-25.21 3.43-3.94 7.79-7.21 13.08-9.81 5.29-2.59 10.29-4.03 15.01-4.31.18 1.84.27 3.67.27 5.47h-2.92z"/>
-          </svg>
-        </button>
-        <div class="menubar-dropdown" id="menu-apple" role="menu">
-          <button class="dropdown-item" data-action="about" role="menuitem">Über Nachrichten &amp; E-Mail</button>
-          <div class="dropdown-separator"></div>
-          <button class="dropdown-item" data-action="settings" role="menuitem"><span>Einstellungen…</span><kbd>⌘,</kbd></button>
-          <div class="dropdown-separator"></div>
-          <button class="dropdown-item" data-action="toggle-fullscreen" role="menuitem"><span>Vollbildmodus ein/aus</span><kbd>⌃⌘F</kbd></button>
-          <button class="dropdown-item" data-action="toggle-theme" role="menuitem"><span>Hell / Dunkel wechseln</span><kbd>⌘⇧D</kbd></button>
-        </div>
-      </div>
-
-      <div class="menu-item-wrapper">
-        <button class="menubar-btn app-name-btn" data-menu="app" aria-haspopup="true" aria-expanded="false">Nachrichten &amp; E-Mail</button>
-        <div class="menubar-dropdown" id="menu-app" role="menu">
-          <button class="dropdown-item" data-action="toggle-drawer" role="menuitem"><span>Menü öffnen / schließen</span><kbd>⌘M</kbd></button>
-          <button class="dropdown-item" data-action="settings" role="menuitem"><span>Einstellungen…</span><kbd>⌘,</kbd></button>
-          <div class="dropdown-separator"></div>
-          <button class="dropdown-item" data-action="reset-all" role="menuitem">Zurücksetzen</button>
-        </div>
-      </div>
-
-      <div class="menu-item-wrapper">
-        <button class="menubar-btn" data-menu="file" aria-haspopup="true" aria-expanded="false">Ablage</button>
-        <div class="menubar-dropdown" id="menu-file" role="menu">
-          <button class="dropdown-item" data-action="mode-message" role="menuitem"><span>Neue Nachricht</span><kbd>⌘1</kbd></button>
-          <button class="dropdown-item" data-action="mode-email" role="menuitem"><span>Neue E-Mail</span><kbd>⌘2</kbd></button>
-          <div class="dropdown-separator"></div>
-          <button class="dropdown-item" data-action="save-draft" role="menuitem"><span>Entwurf sichern</span><kbd>⌘S</kbd></button>
-          <button class="dropdown-item" data-action="export-txt" role="menuitem"><span>Als Textdatei exportieren…</span><kbd>⌘⇧E</kbd></button>
-          <div class="dropdown-separator"></div>
-          <button class="dropdown-item" data-action="open-external" role="menuitem">In Apple Mail / Nachrichten öffnen</button>
-          <button class="dropdown-item" data-action="print" role="menuitem"><span>Drucken…</span><kbd>⌘P</kbd></button>
-        </div>
-      </div>
-
-      <div class="menu-item-wrapper">
-        <button class="menubar-btn" data-menu="edit" aria-haspopup="true" aria-expanded="false">Bearbeiten</button>
-        <div class="menubar-dropdown" id="menu-edit" role="menu">
-          <button class="dropdown-item" data-action="generate" role="menuitem"><span>Formulieren</span><kbd>⌘↵</kbd></button>
-          <button class="dropdown-item" data-action="copy-output" role="menuitem"><span>Kopieren</span><kbd>⌘⇧C</kbd></button>
-          <div class="dropdown-separator"></div>
-          <button class="dropdown-item" data-action="toggle-dictation" role="menuitem"><span>Diktieren</span><kbd>⌘D</kbd></button>
-          <button class="dropdown-item" data-action="clear-input" role="menuitem">Eingabe leeren</button>
-        </div>
-      </div>
-
-      <div class="menu-item-wrapper">
-        <button class="menubar-btn" data-menu="format" aria-haspopup="true" aria-expanded="false">Format</button>
-        <div class="menubar-dropdown" id="menu-format" role="menu">
-          <div class="dropdown-label">Anredeform</div>
-          <button class="dropdown-item" data-action="formality-du" role="menuitem"><span class="check-slot" id="menu-check-du"></span><span>Du</span></button>
-          <button class="dropdown-item" data-action="formality-sie" role="menuitem"><span class="check-slot" id="menu-check-sie"></span><span>Sie</span></button>
-          <div class="dropdown-separator"></div>
-          <div class="dropdown-label">Empfänger</div>
-          <button class="dropdown-item" data-action="salutation-herr" role="menuitem"><span class="check-slot" id="menu-check-herr"></span><span>Herr</span></button>
-          <button class="dropdown-item" data-action="salutation-frau" role="menuitem"><span class="check-slot" id="menu-check-frau"></span><span>Frau</span></button>
-          <button class="dropdown-item" data-action="salutation-damen-herren" role="menuitem"><span class="check-slot" id="menu-check-damen-herren"></span><span>Damen und Herren</span></button>
-          <div class="dropdown-separator"></div>
-          <button class="dropdown-item" data-action="toggle-proofread" role="menuitem"><span class="check-slot" id="menu-check-proofread"></span><span>Rechtschreibung &amp; Grammatik</span><kbd>⌘K</kbd></button>
-          <button class="dropdown-item" data-action="toggle-emojis" role="menuitem"><span class="check-slot" id="menu-check-emojis"></span><span>Passende Emojis</span><kbd>⌘E</kbd></button>
-        </div>
-      </div>
-
-      <div class="menu-item-wrapper">
-        <button class="menubar-btn" data-menu="view" aria-haspopup="true" aria-expanded="false">Darstellung</button>
-        <div class="menubar-dropdown" id="menu-view" role="menu">
-          <button class="dropdown-item" data-action="toggle-drawer" role="menuitem"><span>Menü öffnen / schließen</span><kbd>⌘M</kbd></button>
-          <button class="dropdown-item" data-action="toggle-theme" role="menuitem"><span>Hell / Dunkel</span><kbd>⌘⇧D</kbd></button>
-          <div class="dropdown-separator"></div>
-          <button class="dropdown-item" data-action="toggle-fullscreen" role="menuitem"><span>Vollbildmodus</span><kbd>⌃⌘F</kbd></button>
-        </div>
+      <div class="brand">
+        <img src="app-icon.png" alt="TextFlow Icon" class="brand-icon" width="28" height="28" />
+        <span class="brand-name">TextFlow</span>
       </div>
     </div>
 
-    <div class="menubar-right">
-      <button class="menubar-status-btn" id="menubar-dictation-indicator" title="Diktat stoppen" hidden>
-        <span class="mic-live-dot"></span>
-        <span>Diktat</span>
+    <!-- Zentrierter Modus-Switch (Desktop) -->
+    <div class="topbar-center">
+      <div class="mode-switcher" role="tablist" aria-label="Textart wählen">
+        <button type="button" class="mode-tab active" id="top-mode-message" data-mode="message" role="tab" aria-selected="true">Nachricht</button>
+        <button type="button" class="mode-tab" id="top-mode-email" data-mode="email" role="tab" aria-selected="false">E-Mail</button>
+      </div>
+    </div>
+
+    <!-- Rechts: KI-Status, Theme, Vollbild -->
+    <div class="topbar-right">
+      <button type="button" class="ai-connect-btn" id="btn-ai-settings" title="KI-Modell & Gemini API-Schlüssel konfigurieren">
+        <span class="ai-dot" id="ai-dot"></span>
+        <span id="ai-nav-label">KI-Engine</span>
       </button>
-      <button class="menubar-icon-btn" id="menubar-fullscreen-btn" title="Vollbildmodus (⌃⌘F)" aria-label="Vollbildmodus">
-        <svg id="fs-icon-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+
+      <button type="button" class="icon-btn" id="btn-theme" title="Hell- / Dunkelmodus wechseln" aria-label="Design wechseln">
+        <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" hidden>
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+
+      <button type="button" class="icon-btn" id="btn-fullscreen" title="Vollbildmodus (F11)" aria-label="Vollbildmodus">
+        <svg id="icon-fs-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="15 3 21 3 21 9"/>
           <polyline points="9 21 3 21 3 15"/>
           <line x1="21" y1="3" x2="14" y2="10"/>
           <line x1="3" y1="21" x2="10" y2="14"/>
         </svg>
-        <svg id="fs-icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" hidden>
+        <svg id="icon-fs-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" hidden>
           <polyline points="4 14 10 14 10 20"/>
           <polyline points="20 10 14 10 14 4"/>
           <line x1="14" y1="10" x2="21" y2="3"/>
           <line x1="3" y1="21" x2="10" y2="14"/>
         </svg>
       </button>
-      <span class="menubar-clock" id="menubar-clock" aria-live="off">So. 6. Dez. 15:32</span>
     </div>
   </header>
 
-  <!-- Haupt-App-Fenster -->
-  <div class="desktop-stage" id="desktop-stage">
-    <main class="mac-window" id="mac-window" role="application" aria-label="Nachrichten und E-Mail Studio">
-      <!-- Ultra-schlanke Desktop-Kopfzeile -->
-      <div class="mac-toolbar">
-        <div class="toolbar-left">
-          <div class="traffic-lights" role="group" aria-label="Fenstersteuerung">
-            <button class="traffic-btn close" id="btn-traffic-close" title="Zurücksetzen" aria-label="Zurücksetzen"><span class="traffic-glyph">×</span></button>
-            <button class="traffic-btn minimize" id="btn-traffic-minimize" title="Menü öffnen" aria-label="Menü"><span class="traffic-glyph">−</span></button>
-            <button class="traffic-btn fullscreen" id="btn-traffic-fullscreen" title="Vollbildmodus" aria-label="Vollbildmodus"><span class="traffic-glyph">⤢</span></button>
-          </div>
-          <button type="button" class="icon-menu-btn desktop-menu-btn" id="btn-main-menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="app-menu-drawer" title="Menü öffnen (⌘M)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
-              <line x1="4" y1="7" x2="20" y2="7"/>
-              <line x1="4" y1="12" x2="16" y2="12"/>
-              <line x1="4" y1="17" x2="20" y2="17"/>
-            </svg>
-            <span>Menü</span>
-          </button>
-        </div>
-
-        <div class="toolbar-center">
-          <img src="app-icon.png" alt="" class="toolbar-app-icon" width="18" height="18" aria-hidden="true" />
-          <span class="toolbar-title" id="toolbar-title">Nachricht</span>
-        </div>
-
-        <div class="toolbar-right">
-          <button class="toolbar-icon-btn" id="btn-toolbar-fullscreen" title="Vollbildmodus (⌃⌘F)" aria-label="Vollbildmodus">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="15 3 21 3 21 9"/>
-              <polyline points="9 21 3 21 3 15"/>
-              <line x1="21" y1="3" x2="14" y2="10"/>
-              <line x1="3" y1="21" x2="10" y2="14"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Fokus-Arbeitsbereich: links Schreiben (Textbox), rechts Vorschau (fertiger Text) -->
-      <div class="workspace-split">
-        <!-- SCHREIBEN: 100 % Fokus auf Textbox -->
-        <section class="pane composer-pane" aria-label="Text schreiben oder diktieren">
-          <div class="focus-pane-inner">
-            <!-- Kompakte Diktier-Wellenform (nur sichtbar während Aufnahme) -->
-            <div class="dictation-bar" id="dictation-bar" hidden>
-              <div class="waveform" aria-hidden="true">
-                <span></span><span></span><span></span><span></span><span></span>
-              </div>
-              <span class="dictation-live-text" id="dictation-interim">Höre zu…</span>
-              <button type="button" class="pill-stop-btn" id="btn-stop-dictation">Stopp</button>
-            </div>
-
-            <textarea
-              id="input-text"
-              class="focus-textarea"
-              placeholder="Schreibe oder diktiere deinen Text…"
-              aria-label="Texteingabe"
-            ></textarea>
-
-            <!-- Schlanke Aktionsleiste direkt unter der Textbox -->
-            <div class="focus-action-bar">
-              <div class="action-bar-left">
-                <button type="button" class="action-circle-btn mic-btn" id="btn-dictate" title="Diktieren (⌘D)" aria-label="Text diktieren">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
-                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                    <line x1="12" y1="19" x2="12" y2="22"/>
-                  </svg>
-                  <span id="dictate-btn-label">Diktieren</span>
-                </button>
-                <button type="button" class="action-ghost-btn" id="btn-clear-input" title="Eingabe leeren" aria-label="Leeren" hidden>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"/>
-                    <line x1="6" y1="6" x2="18" y2="18"/>
-                  </svg>
-                </button>
-              </div>
-
-              <button type="button" class="primary-pill-btn" id="btn-generate">
-                <span id="btn-generate-label">Formulieren</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="5" y1="12" x2="19" y2="12"/>
-                  <polyline points="12 5 19 12 12 19"/>
-                </svg>
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <!-- VORSCHAU: 100 % Fokus auf den fertigen Text -->
-        <section class="pane preview-pane" aria-label="Fertiger Text">
-          <div class="focus-pane-inner">
-            <!-- Dezenter KI-Status & aktiver Übersetzungs-Indikator (nur bei Bedarf sichtbar) -->
-            <div class="preview-pills-row">
-              <div class="ai-status-pill" id="ai-status-pill" hidden aria-live="polite">
-                <span class="ai-spark-dot" aria-hidden="true"></span>
-                <span id="ai-status-text">KI formuliert neu…</span>
-              </div>
-              <button type="button" class="lang-active-pill" id="preview-lang-pill" hidden title="Zielsprache ändern">
-                <span id="preview-lang-label">🇬🇧 Englisch</span>
-              </button>
-            </div>
-
-            <!-- Nur im E-Mail-Modus: dezente einzeilige Betreffzeile -->
-            <div class="preview-subject-row" id="preview-subject-row" hidden>
-              <span class="preview-subject-label">Betreff</span>
-              <input type="text" id="mail-preview-subject" class="preview-subject-input" value="Kurze Rückmeldung" aria-label="E-Mail-Betreff" />
-            </div>
-
-            <!-- Einziges, großes, direkt bearbeitbares Ergebnisfeld -->
-            <textarea
-              id="output-text"
-              class="focus-textarea preview-focus-textarea"
-              placeholder="Hier erscheint dein fertig formulierter Text…"
-              aria-label="Fertig formulierter Text"
-            ></textarea>
-
-            <!-- Schlanke Aktionsleiste für den fertigen Text -->
-            <div class="focus-action-bar">
-              <div class="action-bar-left">
-                <button type="button" class="action-ghost-btn" id="btn-variant" title="Alternative Formulierung" aria-label="Neue Variante">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="23 4 23 10 17 10"/>
-                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-                  </svg>
-                </button>
-                <button type="button" class="action-secondary-pill" id="btn-copy-output" title="Text kopieren (⌘⇧C)">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="9" y="9" width="13" height="13" rx="2"/>
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-                  </svg>
-                  <span>Kopieren</span>
-                </button>
-              </div>
-
-              <button type="button" class="primary-pill-btn" id="btn-open-external">
-                <span id="open-external-label">Senden</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="22" y1="2" x2="11" y2="13"/>
-                  <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                </svg>
-              </button>
-            </div>
-          </div>
-        </section>
-      </div>
-    </main>
+  <!-- Mobile Ansicht-Umschalter (nur auf schmalen Bildschirmen sichtbar) -->
+  <div class="mobile-view-bar" role="tablist" aria-label="Ansicht wechseln">
+    <button type="button" class="mobile-view-tab active" data-mobile-view-btn="write" role="tab" aria-selected="true">Schreiben</button>
+    <button type="button" class="mobile-view-tab" data-mobile-view-btn="result" role="tab" aria-selected="false">
+      <span>Ergebnis</span>
+      <span class="ready-dot" id="mobile-ready-dot" hidden></span>
+    </button>
   </div>
 
-  <!-- =========================================================
-       Modernes mobiles App-Menü (oben links) mit Pill-Reitern
-       ========================================================= -->
-  <div class="menu-backdrop" id="menu-drawer-backdrop" hidden></div>
-  <aside class="modern-menu-sheet" id="app-menu-drawer" role="dialog" aria-modal="true" aria-label="Menü" hidden>
-    <div class="sheet-header">
-      <div class="sheet-brand">
-        <img src="app-icon.png" alt="" class="sheet-app-icon" width="32" height="32" />
-        <div class="sheet-brand-text">
-          <h2 class="sheet-title">Menü</h2>
-          <span class="sheet-subtitle" id="menu-live-summary">Nachricht · Du · Freundlich</span>
+  <!-- Haupt-Studio: 2 ruhige Fokus-Flächen (Eingabe & Ergebnis) -->
+  <main class="studio-shell">
+    <div class="studio-grid">
+      <!-- PANEL 1: SCHREIBEN (100 % Fokus auf Textbox) -->
+      <section class="editor-panel write-panel" aria-label="Text eingeben oder diktieren">
+        <div class="dictation-banner" id="dictation-banner" hidden>
+          <div class="wave" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <span class="dictation-text" id="dictation-interim">Spracherkennung aktiv (Deutsch)…</span>
+          <button type="button" class="stop-rec-btn" id="btn-stop-dictation">Stopp</button>
         </div>
+
+        <textarea
+          id="input-text"
+          class="studio-textarea"
+          placeholder="Schreibe oder diktiere hier deinen Text…"
+          aria-label="Ausgangstext"
+        ></textarea>
+
+        <div class="panel-footer">
+          <div class="footer-group">
+            <button type="button" class="soft-btn mic-btn" id="btn-dictate" title="Text diktieren (Strg/⌘+D)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="22"/>
+              </svg>
+              <span id="dictate-label">Diktieren</span>
+            </button>
+            <button type="button" class="ghost-icon-btn" id="btn-clear" title="Text leeren" aria-label="Eingabe leeren" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+
+          <button type="button" class="primary-btn" id="btn-rewrite">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>
+            </svg>
+            <span id="rewrite-btn-label">Neu formulieren</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- PANEL 2: ERGEBNIS (100 % Fokus auf den fertigen Text) -->
+      <section class="editor-panel result-panel" aria-label="Neu formulierter Text">
+        <!-- Dezente Status-Zeile nur sichtbar wenn KI arbeitet oder Übersetzung aktiv ist -->
+        <div class="result-status-row" id="result-status-row">
+          <div class="status-badge working" id="ai-working-badge" hidden aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="ai-working-text">Formuliere neu…</span>
+          </div>
+          <button type="button" class="status-badge lang-badge" id="result-lang-badge" hidden title="Zielsprache ändern">
+            <span id="result-lang-text">🇬🇧 Englisch</span>
+          </button>
+        </div>
+
+        <!-- Nur im E-Mail-Modus: einzeiliger Betreff -->
+        <div class="subject-bar" id="subject-bar" hidden>
+          <span class="subject-label">Betreff</span>
+          <input type="text" id="output-subject" class="subject-input" value="Kurze Rückmeldung" aria-label="E-Mail-Betreff" />
+        </div>
+
+        <textarea
+          id="output-text"
+          class="studio-textarea result-textarea"
+          placeholder="Dein neu formulierter Text erscheint hier automatisch…"
+          aria-label="Ergebnistext"
+        ></textarea>
+
+        <div class="panel-footer">
+          <div class="footer-group">
+            <button type="button" class="ghost-icon-btn" id="btn-variant" title="Alternative Formulierung erzeugen" aria-label="Neue Variante">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"/>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+              </svg>
+            </button>
+            <button type="button" class="soft-btn" id="btn-copy" title="Text kopieren">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>Kopieren</span>
+            </button>
+          </div>
+
+          <button type="button" class="primary-btn" id="btn-send">
+            <span id="send-btn-label">Senden</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       Modernes Web-App Slide-Over-Menü (oben links) mit 6 Reitern
+       ========================================================= -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="drawer" id="menu-drawer" role="dialog" aria-modal="true" aria-label="Einstellungen & Auswahl" hidden>
+    <div class="drawer-head">
+      <div>
+        <h2 class="drawer-title">Einstellungen</h2>
+        <p class="drawer-sub" id="drawer-summary">Nachricht · Du · Freundlich</p>
       </div>
-      <button type="button" class="sheet-close-btn" id="btn-close-drawer" aria-label="Menü schließen">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+      <button type="button" class="ghost-icon-btn" id="btn-close-menu" aria-label="Menü schließen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <line x1="18" y1="6" x2="6" y2="18"/>
           <line x1="6" y1="6" x2="18" y2="18"/>
         </svg>
       </button>
     </div>
 
-    <!-- Moderne horizontal scrollbare App-Pill-Reiter -->
-    <div class="modern-pill-tabs" role="tablist" aria-label="Menü-Reiter">
-      <button type="button" class="pill-tab active" data-drawer-tab="modus" role="tab" aria-selected="true">Modus</button>
-      <button type="button" class="pill-tab" data-drawer-tab="anrede" role="tab" aria-selected="false">Anrede</button>
-      <button type="button" class="pill-tab" data-drawer-tab="tonalitaet" role="tab" aria-selected="false">Tonalität</button>
-      <button type="button" class="pill-tab" data-drawer-tab="sprache" role="tab" aria-selected="false">Übersetzen</button>
-      <button type="button" class="pill-tab" data-drawer-tab="optionen" role="tab" aria-selected="false">Optionen</button>
-      <button type="button" class="pill-tab" data-drawer-tab="vorlagen" role="tab" aria-selected="false">Vorlagen</button>
-    </div>
+    <!-- 6 moderne Reiter im Menü -->
+    <nav class="drawer-tabs" role="tablist" aria-label="Auswahl-Reiter">
+      <button type="button" class="d-tab active" data-tab="modus" role="tab" aria-selected="true">Modus</button>
+      <button type="button" class="d-tab" data-tab="anrede" role="tab" aria-selected="false">Anrede</button>
+      <button type="button" class="d-tab" data-tab="tonalitaet" role="tab" aria-selected="false">Tonalität</button>
+      <button type="button" class="d-tab" data-tab="sprache" role="tab" aria-selected="false">Übersetzen</button>
+      <button type="button" class="d-tab" data-tab="optionen" role="tab" aria-selected="false">Optionen</button>
+      <button type="button" class="d-tab" data-tab="vorlagen" role="tab" aria-selected="false">Vorlagen</button>
+    </nav>
 
-    <div class="sheet-body">
+    <div class="drawer-content">
       <!-- REITER 1: Modus -->
-      <section class="sheet-panel active" id="drawer-panel-modus" role="tabpanel">
-        <div class="mode-tile-grid" role="radiogroup" aria-label="Nachricht oder E-Mail">
-          <button type="button" class="mode-tile active" id="seg-message" data-mode="message" role="radio" aria-checked="true">
-            <span class="mode-tile-icon msg" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 3C6.48 3 2 6.84 2 11.58c0 2.58 1.32 4.89 3.43 6.46-.14 1.31-.68 2.6-1.45 3.48-.15.17-.02.44.21.41 1.85-.24 3.51-.95 4.71-1.88.99.28 2.04.43 3.1.43 5.52 0 10-3.84 10-8.9C22 6.84 17.52 3 12 3z"/>
-              </svg>
-            </span>
-            <strong>Nachricht</strong>
-            <span>Chat &amp; iMessage</span>
+      <section class="d-panel active" id="panel-modus" role="tabpanel">
+        <div class="choice-cards" role="radiogroup" aria-label="Nachricht oder E-Mail">
+          <button type="button" class="choice-card active" id="card-mode-message" data-mode="message" role="radio" aria-checked="true">
+            <span class="choice-badge msg">💬</span>
+            <div>
+              <strong>Nachricht</strong>
+              <span>Kurznachricht, Chat &amp; Messenger</span>
+            </div>
           </button>
-
-          <button type="button" class="mode-tile" id="seg-email" data-mode="email" role="radio" aria-checked="false">
-            <span class="mode-tile-icon mail" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h13A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-13zm2.15-.5L12 10.64 18.85 5H5.15zm13.85 2.09-6.36 5.23a1 1 0 0 1-1.28 0L5 7.09V18.5c0 .28.22.5.5.5h13a.5.5 0 0 0 .5-.5V7.09z"/>
-              </svg>
-            </span>
-            <strong>E-Mail</strong>
-            <span>Mit Betreff &amp; Gruß</span>
+          <button type="button" class="choice-card" id="card-mode-email" data-mode="email" role="radio" aria-checked="false">
+            <span class="choice-badge mail">✉️</span>
+            <div>
+              <strong>E-Mail</strong>
+              <span>Mit Betreff, Anrede &amp; Grußformel</span>
+            </div>
           </button>
         </div>
 
-        <div class="sheet-card" id="email-only-fields" hidden>
-          <div class="form-field">
-            <label class="field-label" for="input-recipient-email">E-Mail-Adresse</label>
-            <input type="email" id="input-recipient-email" class="modern-input" placeholder="name@beispiel.de" autocomplete="off" />
+        <div class="field-group" id="drawer-email-fields" hidden>
+          <div class="field">
+            <label for="input-email">Empfänger-E-Mail (optional)</label>
+            <input type="email" id="input-email" class="web-input" placeholder="name@beispiel.de" autocomplete="off" />
           </div>
-          <div class="form-field mt-12">
-            <label class="field-label" for="input-email-subject">Betreff (leer = automatisch)</label>
-            <input type="text" id="input-email-subject" class="modern-input" placeholder="Automatischer Vorschlag…" autocomplete="off" />
+          <div class="field">
+            <label for="input-subject">Betreff (leer = automatisch)</label>
+            <input type="text" id="input-subject" class="web-input" placeholder="Wird automatisch erstellt…" autocomplete="off" />
           </div>
         </div>
       </section>
 
       <!-- REITER 2: Anrede -->
-      <section class="sheet-panel" id="drawer-panel-anrede" role="tabpanel" hidden>
-        <div class="salutation-banner" id="salutation-preview-pill">Hallo,</div>
+      <section class="d-panel" id="panel-anrede" role="tabpanel" hidden>
+        <div class="salutation-preview" id="salutation-preview">Hallo,</div>
 
-        <div class="sheet-card">
-          <div class="form-field">
-            <label class="field-label">Anredeform</label>
-            <div class="segmented-control full-width" role="radiogroup" aria-label="Du oder Sie">
-              <button type="button" class="segment-btn active" data-formality="du" id="btn-formality-du" role="radio" aria-checked="true">Du</button>
-              <button type="button" class="segment-btn" data-formality="sie" id="btn-formality-sie" role="radio" aria-checked="false">Sie</button>
+        <div class="field-group">
+          <div class="field">
+            <label>Anredeform</label>
+            <div class="toggle-row" role="radiogroup" aria-label="Du oder Sie">
+              <button type="button" class="toggle-btn active" id="btn-du" data-formality="du" role="radio" aria-checked="true">Du</button>
+              <button type="button" class="toggle-btn" id="btn-sie" data-formality="sie" role="radio" aria-checked="false">Sie</button>
             </div>
           </div>
 
-          <div class="form-field mt-14">
-            <label class="field-label">Empfänger-Anrede</label>
-            <div class="segmented-control full-width compact-seg" role="radiogroup" aria-label="Herr, Frau oder Damen und Herren">
-              <button type="button" class="segment-btn active" data-salutation="herr" id="btn-sal-herr" role="radio" aria-checked="true">Herr</button>
-              <button type="button" class="segment-btn" data-salutation="frau" id="btn-sal-frau" role="radio" aria-checked="false">Frau</button>
-              <button type="button" class="segment-btn" data-salutation="damen-herren" id="btn-sal-damen-herren" role="radio" aria-checked="false">Damen &amp; Herren</button>
+          <div class="field">
+            <label>Empfänger</label>
+            <div class="toggle-row" role="radiogroup" aria-label="Herr, Frau oder Damen und Herren">
+              <button type="button" class="toggle-btn active" id="btn-herr" data-sal="herr" role="radio" aria-checked="true">Herr</button>
+              <button type="button" class="toggle-btn" id="btn-frau" data-sal="frau" role="radio" aria-checked="false">Frau</button>
+              <button type="button" class="toggle-btn" id="btn-dh" data-sal="damen-herren" role="radio" aria-checked="false">Damen &amp; Herren</button>
             </div>
           </div>
 
-          <div class="form-field mt-14">
-            <label class="field-label" for="input-recipient-name">Name des Empfängers</label>
-            <input type="text" id="input-recipient-name" class="modern-input" placeholder="Optional, z. B. Lukas" autocomplete="off" />
+          <div class="field">
+            <label for="input-recipient">Name des Empfängers (optional)</label>
+            <input type="text" id="input-recipient" class="web-input" placeholder="z. B. Lukas oder Weber" autocomplete="off" />
           </div>
 
-          <div class="form-field mt-12">
-            <label class="field-label" for="input-sender-name">Dein Name</label>
-            <input type="text" id="input-sender-name" class="modern-input" placeholder="Optional, z. B. Alex" autocomplete="off" />
+          <div class="field">
+            <label for="input-sender">Dein Name (optional)</label>
+            <input type="text" id="input-sender" class="web-input" placeholder="z. B. Alex" autocomplete="off" />
           </div>
         </div>
       </section>
 
       <!-- REITER 3: Tonalität -->
-      <section class="sheet-panel" id="drawer-panel-tonalitaet" role="tabpanel" hidden>
-        <div class="sheet-section-header">
-          <span class="sheet-section-label">Mehrfachauswahl</span>
-          <span class="sheet-badge" id="tone-count-badge">1 aktiv</span>
+      <section class="d-panel" id="panel-tonalitaet" role="tabpanel" hidden>
+        <div class="panel-meta-row">
+          <span class="meta-label">Mehrfachauswahl</span>
+          <span class="count-pill" id="tone-count">1 aktiv</span>
         </div>
-
-        <div class="tone-grid" id="tone-grid" role="group" aria-label="Text-Tonalitäten"></div>
-
-        <button type="button" class="subtle-text-btn" id="btn-drawer-reset-tones">Zurücksetzen auf „Freundlich“</button>
+        <div class="tone-list" id="tone-list" role="group" aria-label="Tonalitäten wählen"></div>
+        <button type="button" class="text-link-btn" id="btn-reset-tones">Auf „Freundlich“ zurücksetzen</button>
       </section>
 
-      <!-- REITER 4: Übersetzen / Zielsprache -->
-      <section class="sheet-panel" id="drawer-panel-sprache" role="tabpanel" hidden>
-        <div class="sheet-section-header">
-          <span class="sheet-section-label">Zielsprache</span>
-          <span class="sheet-badge" id="language-active-badge">🇩🇪 Deutsch</span>
+      <!-- REITER 4: Übersetzen -->
+      <section class="d-panel" id="panel-sprache" role="tabpanel" hidden>
+        <div class="panel-meta-row">
+          <span class="meta-label">Zielsprache</span>
+          <span class="count-pill" id="lang-active-pill">🇩🇪 Deutsch</span>
         </div>
-
-        <div class="language-grid" id="language-grid" role="radiogroup" aria-label="Zielsprache zum Übersetzen auswählen"></div>
+        <div class="lang-grid" id="lang-grid" role="radiogroup" aria-label="Zielsprache wählen"></div>
       </section>
 
       <!-- REITER 5: Optionen -->
-      <section class="sheet-panel" id="drawer-panel-optionen" role="tabpanel" hidden>
-        <div class="sheet-card">
-          <label class="modern-check-row" for="checkbox-proofread">
-            <input type="checkbox" id="checkbox-proofread" class="mac-checkbox" checked />
-            <span class="mac-checkbox-box" aria-hidden="true">
-              <svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="1.5 5.5 4.5 8.5 10.5 1.5"/>
-              </svg>
-            </span>
-            <span class="check-copy">
+      <section class="d-panel" id="panel-optionen" role="tabpanel" hidden>
+        <div class="option-card">
+          <label class="check-item" for="chk-proofread">
+            <input type="checkbox" id="chk-proofread" checked />
+            <span class="check-box" aria-hidden="true">✓</span>
+            <span class="check-text">
               <strong>Rechtschreibung &amp; Zeichensetzung</strong>
-              <span>Prüft Grammatik &amp; setzt , . ! ? : …</span>
+              <span>Korrigiert Grammatik, Kommas &amp; . ! ? …</span>
             </span>
-            <span class="sheet-badge" id="proofread-badge">Aktiv</span>
           </label>
 
-          <div class="sheet-divider"></div>
+          <div class="divider"></div>
 
-          <label class="modern-check-row" for="checkbox-emojis">
-            <input type="checkbox" id="checkbox-emojis" class="mac-checkbox" />
-            <span class="mac-checkbox-box" aria-hidden="true">
-              <svg viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="1.5 5.5 4.5 8.5 10.5 1.5"/>
-              </svg>
-            </span>
-            <span class="check-copy">
+          <label class="check-item" for="chk-emojis">
+            <input type="checkbox" id="chk-emojis" />
+            <span class="check-box" aria-hidden="true">✓</span>
+            <span class="check-text">
               <strong>Passende Emojis hinzufügen</strong>
-              <span>Automatisch passend zu Text &amp; Ton</span>
+              <span>Kontextgerechte Emojis aktivieren</span>
             </span>
-            <span class="emoji-preview-strip" id="emoji-preview-strip" aria-hidden="true">😊✨</span>
+            <span class="emoji-sample" id="emoji-sample" aria-hidden="true">😊</span>
           </label>
         </div>
 
-        <div class="modern-list">
-          <div class="modern-list-row static-row">
-            <span class="list-icon dark">🌙</span>
-            <span class="list-label">Dunkelmodus</span>
-            <label class="ios-switch" aria-label="Dunkelmodus">
-              <input type="checkbox" id="drawer-switch-darkmode" />
-              <span class="ios-switch-slider"></span>
-            </label>
-          </div>
-          <button type="button" class="modern-list-row" data-drawer-action="toggle-fullscreen">
-            <span class="list-icon teal">⤢</span>
-            <span class="list-label">Vollbildmodus</span>
-            <span class="list-chevron">›</span>
+        <div class="action-list">
+          <button type="button" class="action-row" id="btn-drawer-ai">
+            <span>✨</span>
+            <span>KI-Modell &amp; Gemini API-Schlüssel</span>
+            <span class="count-pill" id="drawer-ai-status">Lokal</span>
           </button>
-          <button type="button" class="modern-list-row" data-drawer-action="save-draft">
-            <span class="list-icon blue">💾</span>
-            <span class="list-label">Entwurf sichern</span>
-            <span class="list-chevron">›</span>
+          <button type="button" class="action-row" id="btn-save-draft">
+            <span>💾</span>
+            <span>Als Entwurf speichern</span>
           </button>
-          <button type="button" class="modern-list-row" data-drawer-action="export-txt">
-            <span class="list-icon indigo">📄</span>
-            <span class="list-label">Als Textdatei exportieren</span>
-            <span class="list-chevron">›</span>
+          <button type="button" class="action-row" id="btn-export-txt">
+            <span>📄</span>
+            <span>Als Textdatei (.txt) exportieren</span>
           </button>
-          <button type="button" class="modern-list-row" data-drawer-action="settings">
-            <span class="list-icon gray">✨</span>
-            <span class="list-label">KI-Modell &amp; API-Schlüssel</span>
-            <span class="sheet-badge" id="ai-engine-badge">Stil-KI</span>
-            <span class="list-chevron">›</span>
+          <button type="button" class="action-row" id="btn-drawer-fullscreen">
+            <span>⛶</span>
+            <span>Vollbildmodus ein/aus</span>
           </button>
-          <button type="button" class="modern-list-row" data-drawer-action="dictation-help">
-            <span class="list-icon blue">🎙️</span>
-            <span class="list-label">Diktier- &amp; Satzzeichen-Tipps</span>
-            <span class="list-chevron">›</span>
-          </button>
-          <button type="button" class="modern-list-row destructive" data-drawer-action="reset-all">
-            <span class="list-icon red">🗑️</span>
-            <span class="list-label">Alles zurücksetzen</span>
+          <button type="button" class="action-row danger" id="btn-reset-all">
+            <span>🗑️</span>
+            <span>Alle Felder zurücksetzen</span>
           </button>
         </div>
       </section>
 
-      <!-- REITER 5: Vorlagen & Entwürfe -->
-      <section class="sheet-panel" id="drawer-panel-vorlagen" role="tabpanel" hidden>
-        <div class="sheet-section-header">
-          <span class="sheet-section-label">Schnellvorlagen</span>
+      <!-- REITER 6: Vorlagen & Entwürfe -->
+      <section class="d-panel" id="panel-vorlagen" role="tabpanel" hidden>
+        <div class="panel-meta-row">
+          <span class="meta-label">Schnellvorlagen</span>
         </div>
-        <div class="modern-list" id="templates-list"></div>
+        <div class="action-list" id="templates-list"></div>
 
-        <div class="sheet-section-header mt-14">
-          <span class="sheet-section-label">Entwürfe</span>
-          <span class="sheet-badge" id="draft-count">0</span>
+        <div class="panel-meta-row mt-16">
+          <span class="meta-label">Gespeicherte Entwürfe</span>
+          <span class="count-pill" id="draft-count">0</span>
         </div>
-        <div class="modern-list" id="drafts-list">
-          <p class="empty-hint">Noch keine Entwürfe gespeichert.</p>
+        <div class="action-list" id="drafts-list">
+          <p class="empty-note">Noch keine Entwürfe gespeichert.</p>
         </div>
       </section>
     </div>
 
-    <div class="sheet-footer">
-      <button type="button" class="primary-pill-btn full-width" id="btn-drawer-done">Fertig</button>
+    <div class="drawer-foot">
+      <button type="button" class="primary-btn full" id="btn-drawer-done">Fertig</button>
     </div>
   </aside>
 
-  <!-- Moderne schwebende iPhone Pill-Navigation (Schreiben | Vorschau) -->
-  <nav class="ios-floating-nav" aria-label="Ansicht wechseln">
-    <div class="ios-pill-dock">
-      <button type="button" class="dock-tab active" data-mobile-tab-btn="compose">Schreiben</button>
-      <button type="button" class="dock-tab" data-mobile-tab-btn="preview">
-        <span>Vorschau</span>
-        <span class="dock-dot" id="ios-preview-dot" hidden></span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- Modal -->
-  <div class="mac-modal-overlay" id="modal-overlay" hidden>
-    <div class="mac-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <div class="modal-header">
-        <h2 class="modal-title" id="modal-title">Dialog</h2>
-        <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label="Schließen">×</button>
+  <!-- Modernes Web-Modal (KI-Schlüssel / Hilfe) -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h3 id="modal-title">KI-Neuformulierung (Gemini)</h3>
+        <button type="button" class="ghost-icon-btn" id="btn-modal-close" aria-label="Schließen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
       </div>
       <div class="modal-body" id="modal-body"></div>
-      <div class="modal-footer" id="modal-footer">
-        <button type="button" class="primary-pill-btn compact" id="modal-ok-btn">Fertig</button>
-      </div>
+      <div class="modal-foot" id="modal-foot"></div>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div class="mac-toast" id="mac-toast" role="status" aria-live="polite" hidden></div>
+  <!-- Dezenter Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="textEngine.js"></script>
   <script src="app.js"></script>

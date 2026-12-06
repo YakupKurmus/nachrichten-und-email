@@ -1,28 +1,12 @@
-# Nachrichten & E-Mail Studio
+# TextFlow — Nachrichten & E-Mail Studio
 
-Eine deutschsprachige Web-App im **Apple macOS Design** zum Verfassen, Diktieren und stilvollen Formulieren von **Nachrichten (iMessage/Chat)** und **E-Mails**.
+Eine moderne, aufgeräumte **Webbrowser-App** (Slate & Indigo Design, Hell- & Dunkelmodus) zum Schreiben, Diktieren, Neuformulieren und Übersetzen von **Nachrichten** und **E-Mails**.
 
 ## Funktionen
 
-- **Nachricht oder E-Mail**: Umschaltbar per macOS-Segmented-Control, Seitenleiste oder Apple-Menü (`⌘1` / `⌘2`) mit Live-Vorschau im Apple-Nachrichten- und Apple-Mail-Stil.
-- **Eintippen oder Diktieren**: Integrierte deutsche Spracherkennung (`de-DE`) über die Web Speech API (`⌘D`) inklusive gesprochener Satzzeichen (*„Komma“*, *„Punkt“*, *„Fragezeichen“*, *„Ausrufezeichen“*, *„Doppelpunkt“*, *„Punkt Punkt Punkt“*, *„Neue Zeile“*).
-- **Mehrfachauswahl von Text-Tonalitäten**: 9 frei kombinierbare Tonalitäten (*Freundlich*, *Professionell*, *Höflich & Formell*, *Locker & Entspannt*, *Kurz & Prägnant*, *Überzeugend*, *Wertschätzend*, *Dringend / Wichtig*, *Humorvoll*).
-- **Rechtschreibung, Grammatik & Zeichensetzung**: Automatische deutsche Prüfung für `,`, `.`, `!`, `?`, `:`, `…`, Kommasetzung, Groß-/Kleinschreibung, `dass`/`das`, `seit`/`seid`, Du-/Sie-Konjugation und DIN-5008-E-Mail-Regeln (`⌘K`).
-- **Passende Emojis**: Zuschaltbares Kontrollkästchen (`⌘E`) für kontext- und tonalitätsgerechte Emojis.
-- **Anredeform & Empfänger**: Auswahl zwischen **Du** und **Sie** sowie **Herr**, **Frau** oder **Damen & Herren**.
-- **Apple-Layout (macOS & iPhone/iOS)**: Auf dem Desktop mit transluzenter macOS-Menüleiste, Seitenleiste & Vollbildmodus (`⌃⌘F` / `F11`); auf Mobilgeräten automatisch im nativen **iPhone / iOS-Design** mit iOS-Navigationsleiste, Grouped Cards, Bottom Tab Bar (*Verfassen, Vorschau, Vorlagen, Menü*), iOS-Switches und Home-Screen-Unterstützung.
-- **100 % lokal nutzbar** (+ optionaler Gemini-API-Schlüssel in den Einstellungen `⌘,`).
-
-## Starten
-
-### Auf macOS (empfohlen inkl. Diktierfunktion)
-Doppelklick auf `App starten.command` oder im Terminal:
-
-```bash
-python3 -m http.server 8765 --bind 127.0.0.1
-```
-
-Anschließend im Browser `http://127.0.0.1:8765` öffnen.
-
-### Direkt oder über GitHub Pages
-Die App benötigt keinen Build-Schritt und kann direkt über `index.html` oder über **GitHub Pages** betrieben werden.
+- **Fokussiertes 2-Spalten-Studio**: Volle Konzentration auf das Eingabefeld (Schreiben & Diktieren) und das direkt bearbeitbare Ergebnis – responsiv für Desktop und Smartphone.
+- **Menü oben links mit 6 Reitern**: Alle Einstellungen sauber getrennt in *Modus*, *Anrede*, *Tonalität*, *Übersetzen*, *Optionen* und *Vorlagen*.
+- **Automatische Neuformulierung**: Sobald der Text fertig eingegeben ist, wird er automatisch in der gewählten Tonalität neu formuliert (ohne Zusatzfloskeln, ohne doppelte Anreden/Grüße und ohne Satzwiederholungen) – lokal über die Satz-Stil-Engine oder live über **Google Gemini 3.8 Flash**.
+- **12 Zielsprachen**: Übersetzung inkl. Betreff, Anrede und Grußformel (inkl. RTL für Arabisch).
+- **Spracherkennung (`de-DE`)**: Diktieren inkl. gesprochener Satzzeichen sowie automatischer deutscher Rechtschreib-, Grammatik- und Zeichensetzungsprüfung.
+- **Vollbildmodus, Entwürfe & Export**: Direktes Kopieren, Öffnen in Mail/Nachrichten, `.txt`-Export und Vollbildmodus (`F11`).
