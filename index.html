@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
   <title>TextFlow — Nachrichten &amp; E-Mail Studio</title>
-  <link rel="stylesheet" href="styles.css?v=202608" />
+  <link rel="stylesheet" href="styles.css?v=202609" />
 </head>
 <body data-view="home">
   <!-- Ambient Lovable Blue Glow Hintergrund -->
@@ -361,6 +361,10 @@
               <button type="button" class="g-pill" id="btn-copy-body">Text</button>
               <button type="button" class="g-pill solid" id="btn-copy-all">Alles kopieren</button>
               <button type="button" class="g-pill blue-soft" id="btn-open-mail">In Mail</button>
+              <button type="button" class="g-pill whatsapp" id="btn-whatsapp-email" title="Über WhatsApp teilen">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.81 14.02c-.24.68-1.41 1.31-1.95 1.39-.5.07-1.13.1-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.2-1.18-1.57-1.18-2.99s.75-2.12 1.01-2.41c.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.16.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38Z"/></svg>
+                <span>WhatsApp</span>
+              </button>
             </div>
 
             <div class="result-box">
@@ -397,8 +401,12 @@
             </div>
 
             <div class="msg-footer-btns">
-              <button type="button" class="blue-pill-cta flex-1" id="btn-copy-msg">Nachricht kopieren</button>
-              <button type="button" class="g-pill blue-soft tall" id="btn-send-msg">Senden</button>
+              <button type="button" class="g-pill whatsapp tall flex-1" id="btn-whatsapp-msg" title="Direkt an WhatsApp teilen">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.81 14.02c-.24.68-1.41 1.31-1.95 1.39-.5.07-1.13.1-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.2-1.18-1.57-1.18-2.99s.75-2.12 1.01-2.41c.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.16.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38Z"/></svg>
+                <span>WhatsApp</span>
+              </button>
+              <button type="button" class="blue-pill-cta flex-1" id="btn-copy-msg">Kopieren</button>
+              <button type="button" class="g-pill blue-soft tall" id="btn-send-msg">Teilen</button>
             </div>
           </div>
         </div>
@@ -498,7 +506,7 @@
   <!-- Toast (top-center) -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="textEngine.js?v=202608"></script>
-  <script src="app.js?v=202608"></script>
+  <script src="textEngine.js?v=202609"></script>
+  <script src="app.js?v=202609"></script>
 </body>
 </html>

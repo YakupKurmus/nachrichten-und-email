@@ -1048,7 +1048,9 @@ body[data-view="result"] .view-result { display: flex; flex-direction: column; }
   transition: all 0.15s ease;
 }
 
+.g-pill svg { width: 16px; height: 16px; flex-shrink: 0; }
 .g-pill.tall { height: 46px; padding: 0 18px; font-size: 14px; }
+.g-pill.flex-1 { flex: 1; }
 .g-pill:hover:not(:disabled) { background: var(--glass-hover); }
 .g-pill:disabled { opacity: 0.4; cursor: not-allowed; }
 .g-pill.solid {
@@ -1060,6 +1062,16 @@ body[data-view="result"] .view-result { display: flex; flex-direction: column; }
   background: var(--blue-soft);
   border-color: var(--blue-bubble-border);
   color: var(--blue-bright);
+}
+.g-pill.whatsapp {
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(37, 211, 102, 0.32);
+}
+.g-pill.whatsapp:hover:not(:disabled) {
+  filter: brightness(1.06);
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
 }
 .g-pill.copied {
   border-color: var(--success);
@@ -1154,6 +1166,7 @@ body[data-view="result"] .view-result { display: flex; flex-direction: column; }
 
 .msg-footer-btns {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }

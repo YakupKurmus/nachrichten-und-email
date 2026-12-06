@@ -116,6 +116,7 @@
     btnCopyBody: $('btn-copy-body'),
     btnCopyAll: $('btn-copy-all'),
     btnOpenMail: $('btn-open-mail'),
+    btnWhatsappEmail: $('btn-whatsapp-email'),
     btnCopySubjectIcon: $('btn-copy-subject-icon'),
     btnCopyBodyIcon: $('btn-copy-body-icon'),
     outputSubject: $('output-subject'),
@@ -123,6 +124,7 @@
     outputMsgBody: $('output-msg-body'),
     outputMsgCount: $('output-msg-count'),
     btnCopyMsgIcon: $('btn-copy-msg-icon'),
+    btnWhatsappMsg: $('btn-whatsapp-msg'),
     btnCopyMsg: $('btn-copy-msg'),
     btnSendMsg: $('btn-send-msg'),
 
@@ -521,7 +523,9 @@
     el.btnCopyBodyIcon.addEventListener('click', () => copyText(el.btnCopyBodyIcon, getActiveVariant()?.body || '', true));
     el.btnCopyAll.addEventListener('click', () => copyText(el.btnCopyAll, buildAllEmailText(), false));
     el.btnOpenMail.addEventListener('click', openExternal);
+    el.btnWhatsappEmail.addEventListener('click', shareToWhatsApp);
 
+    el.btnWhatsappMsg.addEventListener('click', shareToWhatsApp);
     el.btnCopyMsg.addEventListener('click', () => copyText(el.btnCopyMsg, getActiveVariant()?.body || '', false));
     el.btnCopyMsgIcon.addEventListener('click', () => copyText(el.btnCopyMsgIcon, getActiveVariant()?.body || '', true));
     el.btnSendMsg.addEventListener('click', openExternal);
@@ -802,12 +806,14 @@
       el.btnCopySubject.disabled = !v.subject;
       el.btnCopyBody.disabled = !v.body;
       el.btnCopyAll.disabled = !v.body;
+      el.btnWhatsappEmail.disabled = !v.body;
       requestAnimationFrame(() => autoResize(el.outputEmailBody));
     } else {
       el.outputMsgBody.value = v.body || '';
       el.outputMsgBody.setAttribute('dir', dir);
       el.outputMsgCount.textContent = `${(v.body || '').length} Zeichen`;
       el.btnCopyMsg.disabled = !v.body;
+      el.btnWhatsappMsg.disabled = !v.body;
       requestAnimationFrame(() => autoResize(el.outputMsgBody));
     }
   }
@@ -956,6 +962,21 @@
     } catch (_) {
       showToast('Kopieren nicht möglich');
     }
+  }
+
+  function shareToWhatsApp() {
+    const v = getActiveVariant();
+    if (!v || !v.body.trim()) {
+      showToast('Noch kein Text zum Teilen vorhanden');
+      return;
+    }
+    const text = v.body.trim();
+    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    const win = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!win) {
+      window.location.href = url;
+    }
+    showToast('WhatsApp wird geöffnet…');
   }
 
   function openExternal() {
