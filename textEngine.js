@@ -1168,11 +1168,11 @@ window.TextEngine = (() => {
         ['passt es Ihnen', 'wäre es Ihnen möglich'],
         ['passt Ihnen das', 'wäre dieser Vorschlag für Sie passend'],
         ['passt das bei Ihnen', 'lässt sich dies zeitlich für Sie einrichten'],
-        ['können Sie mir bitte', 'wären Sie so freundlich, mir'],
+        ['können Sie mir bitte', 'könnten Sie mir freundlicherweise'],
         ['können Sie mir', 'könnten Sie mir freundlicherweise'],
-        ['senden Sie mir', 'ich bitte Sie höflich, mir zuzusenden –'],
+        ['senden Sie mir', 'senden Sie mir freundlicherweise'],
         ['schicken', 'zukommen lassen'],
-        ['schick mir', 'senden Sie mir bitte'],
+        ['schick mir', 'senden Sie mir freundlicherweise'],
         ['klappt das', 'lässt sich dies einrichten'],
         ['klappt nicht', 'lässt sich bedauerlicherweise nicht einrichten'],
         ['wegen', 'bezüglich'],
@@ -1266,15 +1266,14 @@ window.TextEngine = (() => {
       ]);
     }
 
-    // 6. Wertschätzend: empathisch, dankbar, anerkennend
+    // 6. Wertschätzend: empathisch, dankbar, anerkennend (ohne Satzstellung zu brechen)
     if (has('wertschatzend')) {
       applyPairs([
         ['danke', 'herzlichen Dank'],
         ['vielen Dank', 'vielen herzlichen Dank'],
-        ['bitte senden Sie mir', 'es wäre eine große Hilfe, wenn Sie mir zusenden könnten –'],
-        ['bitte schick mir', 'es wäre mir eine riesige Hilfe, wenn du mir kurz schicken könntest –']
+        ['bitte senden Sie mir', 'senden Sie mir bitte gerne'],
+        ['bitte schick mir', 'schick mir bitte gerne']
       ]);
-      text = text.replace(/\s*–\s*(?=[A-Za-zÄÖÜäöüß])/g, ' ');
     }
 
     // 7. Dringend / Wichtig: zeitliche Priorität schärfen
@@ -1306,11 +1305,11 @@ window.TextEngine = (() => {
       text = text.replace(/^\s*,\s*/, '').replace(/\s{2,}/g, ' ').trim();
     }
 
-    // 9. Humorvoll: charmante, leichte Note (bei Du etwas lockerer, bei Sie stilvoll)
+    // 9. Humorvoll: leichte, charmante Wortwahl – ohne Zusatzsätze anzuhängen
     if (has('humorvoll') && !has('dringend') && !has('formell')) {
       applyPairs([
-        ['Termin', variant % 2 === 0 ? 'kurzes Kaffeegespräch' : 'Termin'],
-        ['Meeting', variant % 2 === 0 ? 'Meeting (versprochen: kurz und schmerzlos!)' : 'Meeting']
+        ['Termin', variant % 2 === 0 ? 'Kaffeetermin' : 'Termin'],
+        ['dringend', 'flott']
       ]);
     }
 
@@ -1318,8 +1317,146 @@ window.TextEngine = (() => {
   }
 
   /**
-   * Bereinigt, passt Du/Sie an, formuliert aktiv in die gewählte Tonalität um
-   * und prüft Rechtschreibung, Grammatik & Zeichensetzung
+   * Prüft, ob am Anfang des Textes bereits eine Anrede steht, um doppelte Anreden zu vermeiden.
+   * Extrahiert bei Bedarf den geschriebenen Empfängernamen.
+   */
+  function stripAndDetectSalutation(rawText) {
+    const text = (rawText || '').trim();
+    if (!text) return { hasSalutation: false, extractedName: '', body: '' };
+
+    const patterns = [
+      // „Sehr geehrte Damen und Herren,“
+      /^(sehr geehrte damen und herren)\s*[,!:]?\s*(?:\n+|\s+)/i,
+      // „Sehr geehrter Herr Müller,“ / „Sehr geehrte Frau Weber,“
+      /^(?:sehr geehrter?|guten tag,?|guten morgen,?|guten abend,?|hallo,?|lieber?|hey,?|hi,?)\s+(?:herr|frau)\s+([A-ZÄÖÜa-zäöüß-]{2,28})\s*[,!:]?\s*(?:\n+|\s+)/i,
+      // „Hallo zusammen,“ / „Guten Tag zusammen,“ / „Liebe alle,“
+      /^(?:hallo|hey|hi|guten tag|guten morgen|guten abend|liebe|servus|moin)\s+(?:zusammen|alle|alle zusammen|miteinander|ihr lieben)\s*[,!:]?\s*(?:\n+|\s+)/i,
+      // „Hallo Lukas,“ / „Liebe Anna,“ / „Hey Tom!“ (mit Komma, Ausrufezeichen oder Zeilenumbruch)
+      /^(?:hallo|hey|hi|lieber|liebe|servus|moin|guten tag|guten morgen|guten abend)\s+([A-ZÄÖÜ][a-zäöüß-]{1,24})\s*(?:[,!:]\s*|\n+)/i,
+      // Alleinstehende Anrede am Anfang: „Hallo,“ / „Hey,“ / „Hi,“ / „Guten Tag,“
+      /^(?:hallo|hey|hi|guten tag|guten morgen|guten abend|servus|moin)\s*(?:[,!:]\s*|\n+)/i
+    ];
+
+    for (let i = 0; i < patterns.length; i++) {
+      const m = text.match(patterns[i]);
+      if (m) {
+        const extractedName = (i === 1 || i === 3) && m[1] ? m[1].trim() : '';
+        const rest = text.slice(m[0].length).trim();
+        // Nur als Anrede ablösen, wenn danach noch eigentlicher Text folgt (oder als alleinige Anrede)
+        if (rest.length > 0) {
+          return { hasSalutation: true, extractedName, body: rest };
+        }
+      }
+    }
+
+    return { hasSalutation: false, extractedName: '', body: text };
+  }
+
+  /**
+   * Prüft, ob am Ende des Textes bereits eine Grußformel (+ optionaler Absendername) steht,
+   * um doppelte Grüße zu vermeiden.
+   */
+  function stripAndDetectSignOff(rawText) {
+    const text = (rawText || '').trim();
+    if (!text) return { hasSignOff: false, extractedSender: '', body: '' };
+
+    const greetingFormula =
+      '(?:mit freundlichen grüßen|mit besten grüßen|mit herzlichen grüßen|freundliche grüße|herzliche grüße|liebe grüße|viele grüße|beste grüße|schöne grüße|sonnige grüße|alles liebe|bis bald|bis dann|viele grüße aus|lg|vg|mfg|kind regards|best regards)';
+
+    // Grußformel am Textende (nach Zeilenumbruch oder Satzende), optional gefolgt von einem Namen
+    const endRx = new RegExp(
+      `(?:\\n+|(?:[.!?]\\s+))(${greetingFormula})\\s*[,!]?(?:\\s*\\n+\\s*([A-ZÄÖÜ][a-zäöüß-]+(?:\\s+[A-ZÄÖÜ][a-zäöüß-]+)?)|\\s+([A-ZÄÖÜ][a-zäöüß-]+))?\\s*[.!]?\\s*$`,
+      'i'
+    );
+
+    const m = text.match(endRx);
+    if (m) {
+      const cutIdx = m.index;
+      // Satzschlusszeichen vor dem Gruß erhalten, falls es im Match enthalten war
+      const leadingPunct = m[0].match(/^([.!?])/);
+      const body = (text.slice(0, cutIdx) + (leadingPunct ? leadingPunct[1] : '')).trim();
+      const extractedSender = (m[2] || m[3] || '').trim();
+      if (body.length > 0) {
+        return { hasSignOff: true, extractedSender, body };
+      }
+    }
+
+    return { hasSignOff: false, extractedSender: '', body: text };
+  }
+
+  /**
+   * Verhindert Satzwiederholungen und doppelte Stil-Adverbien innerhalb desselben Satzes
+   * (z. B. „bedauerlicherweise ... bedauerlicherweise“ oder zweimal derselbe Satz).
+   */
+  function deduplicateSentencesAndPhrases(text) {
+    if (!text) return '';
+
+    const repeatedAdverbs = [
+      'bedauerlicherweise',
+      'leider',
+      'freundlicherweise',
+      'gerne',
+      'gern',
+      'herzlich',
+      'bitte',
+      'kurz'
+    ];
+
+    const paragraphs = text.split('\n');
+    const seenSentences = new Set();
+
+    const cleanedParagraphs = paragraphs.map((para) => {
+      const trimmed = para.trim();
+      if (!trimmed) return '';
+
+      const prot = protectSpecialTokens(trimmed);
+      const sentences = prot.text.match(/[^.!?…]+(?:[.!?…]+|$)/g) || [prot.text];
+      const kept = [];
+
+      for (let seg of sentences) {
+        let s = restoreSpecialTokens(seg.trim(), prot.tokens);
+        if (!s) continue;
+
+        // 1. Doppelte Adverbien innerhalb desselben Satzes entfernen (z. B. zweites „bedauerlicherweise“ / „leider“)
+        for (const adv of repeatedAdverbs) {
+          let seenInSentence = false;
+          s = replaceDeWord(s, adv, (match) => {
+            if (!seenInSentence) {
+              seenInSentence = true;
+              return match;
+            }
+            return '';
+          });
+        }
+        s = s
+          .replace(/\s{2,}/g, ' ')
+          .replace(/\s+([,.!?;:])/g, '$1')
+          .replace(/,\s*,/g, ',')
+          .trim();
+
+        // 2. Normalisierten Satz gegen bereits gesehene Sätze prüfen (keine Satzwiederholung!)
+        const norm = s
+          .toLowerCase()
+          .replace(/[^a-zäöüß0-9]+/g, ' ')
+          .trim();
+
+        if (norm && seenSentences.has(norm)) {
+          continue;
+        }
+        if (norm) seenSentences.add(norm);
+        kept.push(s);
+      }
+
+      return kept.join(' ');
+    });
+
+    return cleanedParagraphs.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  /**
+   * Bereinigt, passt Du/Sie an, formuliert aktiv in die gewählte Tonalität um,
+   * prüft Rechtschreibung/Grammatik/Zeichensetzung und entfernt Wiederholungen –
+   * ohne jemals ungefragten Zusatztext hinzuzufügen!
    */
   function polishBodyText(rawText, { formality, tones, mode = 'message', variant = 0, autoProofread = true }) {
     let text = (rawText || '').trim();
@@ -1329,8 +1466,6 @@ window.TextEngine = (() => {
     text = adaptFormality(text, formality);
     let corrections = text !== beforeAdapt ? 1 : 0;
 
-    // Erst Rechtschreibung & Zeichensetzung bereinigen, dann stilistisch in die Tonalität umschreiben,
-    // danach final Satzzeichen & Groß-/Kleinschreibung absichern!
     if (autoProofread) {
       const preCheck = proofreadGerman(text, tones);
       text = preCheck.text;
@@ -1352,6 +1487,9 @@ window.TextEngine = (() => {
       if (!/[.!?…]$/.test(text)) text += '.';
     }
 
+    // Doppelte Sätze & doppelte Stilwörter zuverlässig entfernen
+    text = deduplicateSentencesAndPhrases(text);
+
     return { text, corrections };
   }
 
@@ -1371,175 +1509,16 @@ window.TextEngine = (() => {
     });
   }
 
-  function buildOpening({ mode, formality, tones, variant }) {
-    const has = (t) => tones.includes(t);
-
-    if (has('kurz') && !has('dringend')) {
-      return '';
-    }
-
-    if (has('dringend')) {
-      const optsSie = [
-        'ich melde mich mit einer wichtigen und zeitkritischen Angelegenheit bei Ihnen.',
-        'es geht um ein dringendes Anliegen, bei dem ich kurz Ihre Unterstützung benötige.'
-      ];
-      const optsDu = [
-        'ich melde mich kurz wegen einer wirklich wichtigen Sache bei dir.',
-        'ich bräuchte kurz und zeitnah deine Rückmeldung zu einem wichtigen Punkt.'
-      ];
-      return (formality === 'sie' ? optsSie : optsDu)[variant % 2];
-    }
-
-    if (mode === 'message' && !has('formell') && !has('wertschatzend')) {
-      if (has('humorvoll')) {
-        return formality === 'sie'
-          ? 'ich hoffe, Ihr Tag verläuft bisher deutlich entspannter als mein Kaffeeverbrauch.'
-          : 'ich hoffe, dein Tag läuft super und der Kaffee wirkt schon!';
-      }
-      if (has('freundlich') && variant % 2 === 1) {
-        return formality === 'sie' ? 'ich hoffe, es geht Ihnen gut!' : 'ich hoffe, dir geht es gut!';
-      }
-      return '';
-    }
-
-    if (has('wertschatzend')) {
-      const optsSie = [
-        'ich hoffe, es geht Ihnen gut und Sie haben eine angenehme Woche.',
-        'vielen Dank vorab für Ihre wertvolle Zeit und Ihre Mühe.'
-      ];
-      const optsDu = [
-        'ich hoffe, es geht dir richtig gut!',
-        'erst einmal vielen Dank, dass du dir kurz Zeit nimmst.'
-      ];
-      return (formality === 'sie' ? optsSie : optsDu)[variant % 2];
-    }
-
-    if (has('humorvoll')) {
-      const optsSie = [
-        'ich hoffe, diese Nachricht erreicht Sie bei bester Laune und mit noch warmem Kaffee.',
-        'eine kurze Unterbrechung aus der digitalen Poststelle – ich hoffe, Sie haben einen angenehmen Tag!'
-      ];
-      const optsDu = [
-        'ich hoffe, du hast heute schon mindestens einmal gelacht!',
-        'ein kurzes Lebenszeichen von mir – ich hoffe, bei dir läuft alles rund!'
-      ];
-      return (formality === 'sie' ? optsSie : optsDu)[variant % 2];
-    }
-
-    if (mode === 'email') {
-      if (has('formell')) {
-        const optsSie = [
-          'ich hoffe, diese Nachricht erreicht Sie wohlbehalten.',
-          'vielen Dank vorab für Ihre Aufmerksamkeit.'
-        ];
-        const optsDu = [
-          'ich hoffe, es geht dir gut.',
-          'ich möchte mich heute mit einem kurzen Anliegen an dich wenden.'
-        ];
-        return (formality === 'sie' ? optsSie : optsDu)[variant % 2];
-      }
-      if (has('freundlich')) {
-        const optsSie = [
-          'ich hoffe, Sie haben eine angenehme Woche.',
-          'ich hoffe, es geht Ihnen gut!'
-        ];
-        const optsDu = [
-          'ich hoffe, dir geht es gut!',
-          'ich hoffe, du hast eine tolle Woche!'
-        ];
-        return (formality === 'sie' ? optsSie : optsDu)[variant % 2];
-      }
-    }
-
-    return '';
-  }
-
-  function buildClosingLine({ mode, formality, tones, variant }) {
-    const has = (t) => tones.includes(t);
-
-    if (has('kurz') && mode === 'message' && !has('ueberzeugend') && !has('dringend')) {
-      return '';
-    }
-
-    if (has('dringend')) {
-      const optsSie = [
-        'Für eine zeitnahe Rückmeldung bin ich Ihnen sehr dankbar.',
-        'Bitte geben Sie mir so bald wie möglich kurz Bescheid.'
-      ];
-      const optsDu = [
-        'Sag mir bitte so schnell wie möglich kurz Bescheid.',
-        'Es wäre super, wenn du dich zeitnah kurz melden könntest!'
-      ];
-      return (formality === 'sie' ? optsSie : optsDu)[variant % 2];
-    }
-
-    if (has('ueberzeugend')) {
-      const optsSie = [
-        'Lassen Sie uns das gerne direkt angehen – ich freue mich auf Ihre Rückmeldung, damit wir den nächsten Schritt festlegen können.',
-        'Ich bin überzeugt, dass wir hier gemeinsam eine hervorragende Lösung finden. Wann passt es Ihnen am besten?'
-      ];
-      const optsDu = [
-        'Lass uns das am besten direkt festmachen – gib mir einfach kurz Bescheid, wie es für dich passt!',
-        'Ich bin sicher, dass das richtig gut wird. Sag mir gerne kurz, wann wir starten können!'
-      ];
-      return (formality === 'sie' ? optsSie : optsDu)[variant % 2];
-    }
-
-    if (has('wertschatzend')) {
-      const optsSie = [
-        'Herzlichen Dank für Ihre Unterstützung und Ihr Verständnis.',
-        'Ich weiß Ihre Hilfe wirklich sehr zu schätzen und freue mich auf Ihre Antwort.'
-      ];
-      const optsDu = [
-        'Danke dir schon jetzt von Herzen für deine Unterstützung!',
-        'Ich schätze deine Hilfe wirklich sehr – melde dich einfach, sobald es bei dir passt.'
-      ];
-      return (formality === 'sie' ? optsSie : optsDu)[variant % 2];
-    }
-
-    if (has('humorvoll')) {
-      const optsSie = [
-        'Ich freue mich auf Ihre Rückmeldung und wünsche Ihnen noch einen rundum entspannten Tag!',
-        'Vielen Dank im Voraus und weiterhin starke Nerven für den Rest der Woche!'
-      ];
-      const optsDu = [
-        'Melde dich einfach, sobald du kurz Luft hast – bis ganz bald!',
-        'Ich freue mich auf deine Antwort und wünsche dir noch einen grandiosen Tag!'
-      ];
-      return (formality === 'sie' ? optsSie : optsDu)[variant % 2];
-    }
-
-    if (mode === 'email') {
-      if (has('formell') || has('professionell')) {
-        const optsSie = [
-          'Für Rückfragen stehe ich Ihnen jederzeit gerne zur Verfügung.',
-          'Über eine kurze Rückmeldung freue ich mich sehr.'
-        ];
-        const optsDu = [
-          'Bei Fragen melde dich jederzeit gerne bei mir.',
-          'Ich freue mich auf deine Rückmeldung.'
-        ];
-        return (formality === 'sie' ? optsSie : optsDu)[variant % 2];
-      }
-      if (has('freundlich')) {
-        return formality === 'sie'
-          ? 'Ich freue mich schon auf Ihre Rückmeldung!'
-          : 'Ich freue mich auf deine Antwort!';
-      }
-    }
-
-    return '';
-  }
-
   /**
    * Grußformel (im Deutschen nach Duden OHNE Komma nach „Mit freundlichen Grüßen“)
    */
-  function buildSignOff({ mode, formality, tones, senderName, variant }) {
+  function buildSignOff({ mode, formality, tones, senderName, variant, hadExistingSignOff = false }) {
     const has = (t) => tones.includes(t);
     const name = (senderName || '').trim();
 
-    if (mode === 'message' && has('kurz') && !has('formell')) {
-      return name ? `Liebe Grüße\n${name}` : '';
+    // Bei Kurznachrichten ohne Absender und ohne vorhandenen Gruß im Originaltext nur bei Bedarf eine kurze Grußformel
+    if (mode === 'message' && !hadExistingSignOff && !name && has('kurz')) {
+      return '';
     }
 
     let formula = '';
@@ -1638,10 +1617,33 @@ window.TextEngine = (() => {
     } = options;
 
     const activeTones = tones.length > 0 ? tones : ['freundlich'];
-    const greeting = buildSalutation({ mode, formality, salutation, recipientName, tones: activeTones, variant });
-    const polished = polishBodyText(rawText, { formality, tones: activeTones, mode, variant, autoProofread });
+
+    // 1. Prüfen, ob im Ausgangstext bereits Anrede und/oder Grußformel vorhanden sind (Wiederholungen vermeiden!)
+    const salCheck = stripAndDetectSalutation(rawText);
+    const signCheck = stripAndDetectSignOff(salCheck.body);
+
+    const effectiveRecipient = (recipientName || '').trim() || salCheck.extractedName;
+    const effectiveSender = (senderName || '').trim() || signCheck.extractedSender;
+    const coreRawText = signCheck.body;
+
+    const greeting = buildSalutation({
+      mode,
+      formality,
+      salutation,
+      recipientName: effectiveRecipient,
+      tones: activeTones,
+      variant
+    });
+
+    const polished = polishBodyText(coreRawText, {
+      formality,
+      tones: activeTones,
+      mode,
+      variant,
+      autoProofread
+    });
     const body = polished.text;
-    const subject = (customSubject || '').trim() || suggestSubject(rawText, activeTones);
+    const subject = (customSubject || '').trim() || suggestSubject(coreRawText || rawText, activeTones);
 
     if (!body) {
       return {
@@ -1653,17 +1655,23 @@ window.TextEngine = (() => {
       };
     }
 
-    const opening = buildOpening({ mode, formality, tones: activeTones, variant });
-    const closingLine = buildClosingLine({ mode, formality, tones: activeTones, variant });
-    const signOff = buildSignOff({ mode, formality, tones: activeTones, senderName, variant });
-    const emojis = pickFittingEmojis(rawText, activeTones, mode);
+    // Keine künstlichen Einleitungs- oder Schluss-Füllsätze durch die Tonalität!
+    // Nur genau eine Anrede, der stilistisch abgestimmte Haupttext und genau eine Grußformel (ohne Doppelungen).
+    const signOff = buildSignOff({
+      mode,
+      formality,
+      tones: activeTones,
+      senderName: effectiveSender,
+      variant,
+      hadExistingSignOff: signCheck.hasSignOff
+    });
+    const emojis = pickFittingEmojis(coreRawText, activeTones, mode);
 
     const has = (t) => activeTones.includes(t);
     const isVeryFormal = has('formell') && mode === 'email';
 
     let finalGreeting = greeting;
     let finalBody = body;
-    let finalClosing = closingLine;
     let finalSignOff = signOff;
 
     if (includeEmojis && emojis.length > 0) {
@@ -1676,18 +1684,14 @@ window.TextEngine = (() => {
           finalGreeting = `${greeting.replace(/,$/, '')} ${has('locker') || has('freundlich') ? '👋' : bodyEmoji},`;
         }
         finalBody = `${finalBody} ${bodyEmoji}`;
-        if (finalClosing) {
-          finalClosing = `${finalClosing} ${closingEmoji}`;
-        } else if (finalSignOff) {
+        if (finalSignOff) {
           const lines = finalSignOff.split('\n');
           lines[0] = `${lines[0]} ${closingEmoji}`;
           finalSignOff = lines.join('\n');
         }
       } else {
         finalBody = `${finalBody} ${bodyEmoji}`;
-        if (finalClosing && !isVeryFormal) {
-          finalClosing = `${finalClosing} ${closingEmoji}`;
-        } else if (finalSignOff && !isVeryFormal) {
+        if (finalSignOff && !isVeryFormal) {
           const lines = finalSignOff.split('\n');
           lines[0] = `${lines[0]} ${closingEmoji}`;
           finalSignOff = lines.join('\n');
@@ -1697,26 +1701,11 @@ window.TextEngine = (() => {
 
     let assembled = '';
     if (mode === 'message') {
-      const parts = [];
-      if (opening) {
-        const capOpening = opening.charAt(0).toUpperCase() + opening.slice(1);
-        parts.push(`${finalGreeting}\n${capOpening}`);
-      } else {
-        parts.push(finalGreeting);
-      }
-      parts.push(finalBody);
-      if (finalClosing) parts.push(finalClosing);
+      const parts = [finalGreeting, finalBody];
       if (finalSignOff) parts.push(finalSignOff);
       assembled = parts.join('\n\n');
     } else {
-      const paragraphs = [finalGreeting];
-      if (opening) {
-        paragraphs.push(formatFirstWordAfterComma(opening));
-        paragraphs.push(finalBody);
-      } else {
-        paragraphs.push(formatFirstWordAfterComma(finalBody));
-      }
-      if (finalClosing) paragraphs.push(finalClosing);
+      const paragraphs = [finalGreeting, formatFirstWordAfterComma(finalBody)];
       if (finalSignOff) paragraphs.push(finalSignOff);
       assembled = paragraphs.join('\n\n');
     }
@@ -1748,10 +1737,15 @@ window.TextEngine = (() => {
       'damen-herren': 'Damen und Herren'
     };
 
+    const salCheck = stripAndDetectSalutation(options.rawText || '');
+    const signCheck = stripAndDetectSignOff(salCheck.body);
+    const effectiveRecipient = (options.recipientName || '').trim() || salCheck.extractedName;
+    const effectiveSender = (options.senderName || '').trim() || signCheck.extractedSender;
+
     const recipientLabel =
       options.salutation === 'damen-herren'
         ? 'Damen und Herren'
-        : `${salutationMap[options.salutation] || 'Herr'}${options.recipientName ? ' ' + options.recipientName.trim() : ''}`;
+        : `${salutationMap[options.salutation] || 'Herr'}${effectiveRecipient ? ' ' + effectiveRecipient : ''}`;
 
     const targetLangCode = options.targetLanguage || 'de';
     const targetLangObj = LANGUAGES.find((l) => l.code === targetLangCode) || LANGUAGES[0];
@@ -1759,7 +1753,7 @@ window.TextEngine = (() => {
 
     const variantHint =
       options.variant && options.variant > 0
-        ? `Erzeuge eine frische, spürbar anders formulierte Variante (#${options.variant + 1}) bei gleichem Inhalt.`
+        ? `Erzeuge eine frische, anders formulierte Variante (#${options.variant + 1}) bei exakt gleichem Inhalt.`
         : '';
 
     const languageRule = isTranslation
@@ -1767,29 +1761,27 @@ window.TextEngine = (() => {
       : '- Achte zwingend auf perfekte deutsche Rechtschreibung (aktueller Duden), einwandfreie Grammatik und exakte Zeichensetzung (, . ! ? : …; bei E-Mails nach Anredekomma Kleinschreibung des ersten Wortes sofern kein Substantiv/Sie; kein Komma nach der Grußformel).';
 
     const prompt = [
-      'Du bist ein erstklassiger mehrsprachiger Schreib- und Übersetzungsassistent im Stil von Apple Intelligence Writing Tools.',
-      `AUFGABE: Formuliere den Ausgangstext des Nutzers aktiv, flüssig und stilistisch überzeugend NEU als fertige ${
+      'Du bist ein präziser, mehrsprachiger Schreib- und Stil-Assistent im Stil von Apple Intelligence Writing Tools.',
+      `AUFGABE: Formuliere den vorhandenen Ausgangstext des Nutzers vollständig in der gewünschten Tonalität um als ${
         options.mode === 'email' ? 'E-Mail' : 'Kurznachricht (iMessage/Chat)'
       }${isTranslation ? ` auf ${targetLangObj.label}` : ' auf Deutsch'}.`,
-      'WICHTIG ZUR NEUFORMULIERUNG:',
-      '- Kopiere den Ausgangstext NICHT einfach 1:1 ab, sondern formuliere Wortwahl, Satzbau und Ausdrucksweise spürbar und natürlich in die gewünschte(n) Tonalität(en) um.',
-      '- Bewahre alle inhaltlichen Fakten (Namen, Zeiten, Daten, Termine, Bitten, Absagen) vollständig und exakt – erfinde keine neuen Fakten hinzu.',
+      'STRENGE REGELN (UNBEDINGT EINHALTEN):',
+      '- Stimme den gesamten vorhandenen Text über Wortwahl, Satzbau und Ausdruck auf die gewählte(n) Tonalität(en) ab.',
+      '- FÜGE KEINEN ZUSÄTZLICHEN TEXT HINZU: Erfinde KEINE neuen Sätze, KEINE ungefragten Einleitungsfloskeln (wie „Ich hoffe, es geht Ihnen gut“) und KEINE ungefragten Schlusssätze (wie „Für Rückfragen stehe ich gerne zur Verfügung“), die nicht im Ausgangstext enthalten sind!',
+      '- KEINE WIEDERHOLUNGEN: Verhindere strikt jede Satz- und Wortwiederholung.',
+      '- ANREDE & GRUSS PRÜFEN: Prüfe genau, ob im Ausgangstext bereits eine Anrede oder eine Grußformel vorhanden ist. Verwende im Ergebnis genau EINE passende Anrede und höchstens EINE passende Grußformel (niemals doppelt!).',
       `- Ziel-Tonalität(en) (kombiniere alle harmonisch): ${toneDetails}.`,
-      `- Anredeform: ${
-        options.formality === 'sie'
-          ? 'Sie / förmlich'
-          : 'Du / persönlich'
-      }.`,
+      `- Anredeform: ${options.formality === 'sie' ? 'Sie / förmlich' : 'Du / persönlich'}.`,
       `- Empfänger-Anrede: ${recipientLabel}.`,
-      options.senderName ? `- Absendername für die Grußformel: ${options.senderName.trim()}.` : '- Kein Absendername vorgegeben (keinen Platzhalter erfinden).',
+      effectiveSender ? `- Absendername für die Grußformel: ${effectiveSender}.` : '- Kein Absendername vorgegeben (keinen Platzhalter erfinden).',
       options.includeEmojis
         ? '- Füge passende, geschmackvolle Emojis an geeigneten Stellen hinzu.'
         : '- Verwende KEINE Emojis.',
       languageRule,
       variantHint,
       options.mode === 'email'
-        ? `Antworte ausschließlich als gültiges JSON: {"subject": "Prägnanter Betreff auf ${targetLangObj.label}", "text": "Vollständig neu formulierter E-Mail-Text auf ${targetLangObj.label} inkl. Anrede und Grußformel"}`
-        : `Antworte ausschließlich als gültiges JSON: {"subject": "", "text": "Vollständig neu formulierter Nachrichtentext auf ${targetLangObj.label}"}`,
+        ? `Antworte ausschließlich als gültiges JSON: {"subject": "Prägnanter Betreff auf ${targetLangObj.label}", "text": "Fertiger E-Mail-Text auf ${targetLangObj.label} ohne Zusatzfloskeln und ohne Wiederholungen"}`
+        : `Antworte ausschließlich als gültiges JSON: {"subject": "", "text": "Fertiger Nachrichtentext auf ${targetLangObj.label} ohne Zusatzfloskeln und ohne Wiederholungen"}`,
       '',
       `Ausgangstext des Nutzers:\n"""${options.rawText}"""`
     ]
