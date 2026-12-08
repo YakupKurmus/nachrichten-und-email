@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
   <title>TextFlow — Nachrichten &amp; E-Mail Studio</title>
-  <link rel="stylesheet" href="styles.css?v=202619" />
+  <link rel="stylesheet" href="styles.css?v=202620" />
 </head>
 <body data-view="home">
   <!-- Ambient Lovable Blue Glow Hintergrund -->
@@ -76,24 +76,12 @@
             <div class="composer-bar-right">
               <!-- Blauer Tonalität-Dropdown-Trigger (exakt wie "Chat ⌄" im Screenshot!) -->
               <div class="tone-popover-anchor">
-                <button type="button" class="cbar-blue-trigger" id="btn-tone-trigger" aria-haspopup="true" aria-expanded="false">
+                <button type="button" class="cbar-blue-trigger" id="btn-tone-trigger" aria-haspopup="dialog" aria-expanded="false">
                   <span id="composer-tone-label">Formell</span>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                     <path d="m6 9 6 6 6-6"/>
                   </svg>
                 </button>
-
-                <!-- Floating Tonalität-Quick-Popover -->
-                <div class="tone-popover" id="tone-popover" hidden>
-                  <div class="tpop-head">
-                    <span>Tonalität &amp; Ansprache</span>
-                    <div class="mini-seg" role="radiogroup" aria-label="Du oder Sie">
-                      <button type="button" class="mseg-btn" id="pop-du" data-formality="du">Du</button>
-                      <button type="button" class="mseg-btn active" id="pop-sie" data-formality="sie">Sie</button>
-                    </div>
-                  </div>
-                  <div class="tpop-list" id="popover-tone-list"></div>
-                </div>
               </div>
 
               <!-- Mikrofon / Diktieren (exakt wie das Mic-Icon im Screenshot!) -->
@@ -319,6 +307,19 @@
       </section>
     </main>
 
+    <!-- Floating Tonalität-Quick-Popover (oberste Ebene mit Fokus-Hintergrund) -->
+    <div class="tone-backdrop" id="tone-backdrop" hidden></div>
+    <div class="tone-popover" id="tone-popover" role="dialog" aria-modal="true" aria-label="Tonalität und Ansprache" hidden>
+      <div class="tpop-head">
+        <span>Tonalität &amp; Ansprache</span>
+        <div class="mini-seg" role="radiogroup" aria-label="Du oder Sie">
+          <button type="button" class="mseg-btn" id="pop-du" data-formality="du">Du</button>
+          <button type="button" class="mseg-btn active" id="pop-sie" data-formality="sie">Sie</button>
+        </div>
+      </div>
+      <div class="tpop-list" id="popover-tone-list"></div>
+    </div>
+
     <!-- Floating Glass Popover Menü direkt über dem Bottom Dock -->
     <div class="menu-backdrop" id="menu-backdrop" hidden></div>
     <div class="floating-menu" id="floating-menu" role="menu" aria-label="App-Menü" hidden>
@@ -534,6 +535,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="textEngine.js?v=202616"></script>
-  <script src="app.js?v=202616"></script>
+  <script src="app.js?v=202620"></script>
 </body>
 </html>

@@ -84,6 +84,7 @@
     btnClear: $('btn-clear'),
     btnToneTrigger: $('btn-tone-trigger'),
     composerToneLabel: $('composer-tone-label'),
+    toneBackdrop: $('tone-backdrop'),
     tonePopover: $('tone-popover'),
     popDu: $('pop-du'),
     popSie: $('pop-sie'),
@@ -459,6 +460,7 @@
       toggleMenu();
     });
     el.menuBackdrop.addEventListener('click', closeMenu);
+    if (el.toneBackdrop) el.toneBackdrop.addEventListener('click', closeTonePopover);
 
     el.fmenuAi.addEventListener('click', () => { closeMenu(); openSheet('settings'); });
     el.fmenuModeEmail.addEventListener('click', () => { switchMode('email'); closeMenu(); });
@@ -703,7 +705,11 @@
     if (state.tonePopOpen) closeTonePopover();
     else {
       closeMenu();
+      if (document.activeElement && document.activeElement.blur) {
+        document.activeElement.blur();
+      }
       state.tonePopOpen = true;
+      if (el.toneBackdrop) el.toneBackdrop.hidden = false;
       el.tonePopover.hidden = false;
       el.btnToneTrigger.setAttribute('aria-expanded', 'true');
     }
@@ -711,6 +717,7 @@
 
   function closeTonePopover() {
     state.tonePopOpen = false;
+    if (el.toneBackdrop) el.toneBackdrop.hidden = true;
     el.tonePopover.hidden = true;
     el.btnToneTrigger.setAttribute('aria-expanded', 'false');
   }
