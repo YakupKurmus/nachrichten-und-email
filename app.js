@@ -24,7 +24,7 @@
 
   const state = {
     view: 'home', // 'home' | 'controls' | 'result'
-    mode: 'email', // 'email' | 'message'
+    mode: 'email', // 'email' | 'message' | 'translate'
     recipientEmail: '',
     salutation: 'frau', // 'frau' | 'herr' | 'neutral'
     recipientName: '',
@@ -34,7 +34,10 @@
     tones: ['formell'],
     autoProofread: true,
     includeEmojis: false,
-    targetLanguage: 'de',
+    targetLanguage: 'de', // Zielsprache für E-Mail/Nachricht
+    sourceLanguage: 'de', // Ausgangssprache im Übersetzen-Modus (Von)
+    translateTarget: 'en', // Zielsprache im Übersetzen-Modus (Nach)
+    langPickerSlot: 'target', // 'source' | 'target'
     senderName: '',
     geminiApiKey: '',
     theme: 'dark',
@@ -63,6 +66,7 @@
     fmenuAiLabel: $('fmenu-ai-label'),
     fmenuModeEmail: $('fmenu-mode-email'),
     fmenuModeMessage: $('fmenu-mode-message'),
+    fmenuModeTranslate: $('fmenu-mode-translate'),
     fmenuOpenControls: $('fmenu-open-controls'),
     fmenuOpenDesign: $('fmenu-open-design'),
     fmenuDesignLabel: $('fmenu-design-label'),
@@ -79,6 +83,15 @@
     heroTitle: $('hero-title'),
     homeModeMessage: $('home-mode-message'),
     homeModeEmail: $('home-mode-email'),
+    homeModeTranslate: $('home-mode-translate'),
+    homeTranslateBar: $('home-translate-bar'),
+    homeSrcLangBtn: $('home-src-lang-btn'),
+    homeSrcFlag: $('home-src-flag'),
+    homeSrcName: $('home-src-name'),
+    homeSwapLangs: $('home-swap-langs'),
+    homeTgtLangBtn: $('home-tgt-lang-btn'),
+    homeTgtFlag: $('home-tgt-flag'),
+    homeTgtName: $('home-tgt-name'),
     dictationLive: $('dictation-live'),
     dictationInterim: $('dictation-interim'),
     inputText: $('input-text'),
@@ -103,6 +116,7 @@
     // View 2: Steuerelemente
     ctrlModeEmail: $('ctrl-mode-email'),
     ctrlModeMessage: $('ctrl-mode-message'),
+    ctrlModeTranslate: $('ctrl-mode-translate'),
     ctrlEmailFields: $('ctrl-email-fields'),
     inputEmail: $('input-email'),
     salFrau: $('sal-frau'),
@@ -113,6 +127,9 @@
     formDu: $('form-du'),
     formSie: $('form-sie'),
     toneList: $('tone-list'),
+    ctrlLangSingle: $('ctrl-lang-single'),
+    ctrlLangPair: $('ctrl-lang-pair'),
+    ctrlOpenTranslatePair: $('ctrl-open-translate-pair'),
     quickLang: $('quick-lang'),
     chkProofread: $('chk-proofread'),
     chkEmojis: $('chk-emojis'),
@@ -163,6 +180,15 @@
     designLight: $('design-light'),
     designGrid: $('design-grid'),
     sheetTranslate: $('sheet-translate'),
+    langSlotSource: $('lang-slot-source'),
+    langSlotTarget: $('lang-slot-target'),
+    slotSrcFlag: $('slot-src-flag'),
+    slotSrcName: $('slot-src-name'),
+    slotTgtFlag: $('slot-tgt-flag'),
+    slotTgtName: $('slot-tgt-name'),
+    btnSwapLangs: $('btn-swap-langs'),
+    langPickerHint: $('lang-picker-hint'),
+    btnApplyTranslate: $('btn-apply-translate'),
     sheetTemplates: $('sheet-templates'),
     sheetSettings: $('sheet-settings'),
     langGrid: $('lang-grid'),
@@ -240,6 +266,15 @@
         state.geminiApiKey = merged.geminiApiKey;
         el.inputGeminiKey.value = merged.geminiApiKey;
       }
+      if (v3.sourceLanguage && window.TextEngine.LANGUAGES.some((l) => l.code === v3.sourceLanguage)) {
+        state.sourceLanguage = v3.sourceLanguage;
+      }
+      if (v3.translateTarget && window.TextEngine.LANGUAGES.some((l) => l.code === v3.translateTarget)) {
+        state.translateTarget = v3.translateTarget;
+      }
+      if (state.sourceLanguage === state.translateTarget) {
+        state.translateTarget = state.sourceLanguage === 'de' ? 'en' : 'de';
+      }
     } catch (_) {}
   }
 
@@ -249,7 +284,9 @@
         theme: state.theme,
         palette: state.palette,
         senderName: state.senderName,
-        geminiApiKey: state.geminiApiKey
+        geminiApiKey: state.geminiApiKey,
+        sourceLanguage: state.sourceLanguage,
+        translateTarget: state.translateTarget
       }));
     } catch (_) {}
   }
@@ -329,7 +366,47 @@
     });
   }
 
+  function getLangByCode(code) {
+    return window.TextEngine.LANGUAGES.find((l) => l.code === code) || window.TextEngine.LANGUAGES[0];
+  }
+
+  function getSourceLang() {
+    return getLangByCode(state.sourceLanguage);
+  }
+
+  function getTranslateTargetLang() {
+    return getLangByCode(state.translateTarget);
+  }
+
+  function setLangPickerSlot(slot) {
+    state.langPickerSlot = slot === 'source' ? 'source' : 'target';
+    renderLanguages();
+  }
+
   function renderLanguages() {
+    const srcLang = getSourceLang();
+    const tgtLang = getTranslateTargetLang();
+    const pickingSource = state.langPickerSlot === 'source';
+
+    if (el.slotSrcFlag) el.slotSrcFlag.textContent = srcLang.flag;
+    if (el.slotSrcName) el.slotSrcName.textContent = srcLang.label;
+    if (el.slotTgtFlag) el.slotTgtFlag.textContent = tgtLang.flag;
+    if (el.slotTgtName) el.slotTgtName.textContent = tgtLang.label;
+
+    if (el.langSlotSource) {
+      el.langSlotSource.classList.toggle('active', pickingSource);
+      el.langSlotSource.setAttribute('aria-pressed', String(pickingSource));
+    }
+    if (el.langSlotTarget) {
+      el.langSlotTarget.classList.toggle('active', !pickingSource);
+      el.langSlotTarget.setAttribute('aria-pressed', String(!pickingSource));
+    }
+    if (el.langPickerHint) {
+      el.langPickerHint.textContent = pickingSource
+        ? 'Ausgangssprache wählen (Von)'
+        : 'Zielsprache wählen (Nach)';
+    }
+
     el.langGrid.innerHTML = '';
     el.quickLang.innerHTML = '';
 
@@ -340,26 +417,84 @@
       opt.selected = state.targetLanguage === l.code;
       el.quickLang.appendChild(opt);
 
-      const active = state.targetLanguage === l.code;
+      const isSource = state.sourceLanguage === l.code;
+      const isTarget = state.translateTarget === l.code;
+      const isCurrentSlot = pickingSource ? isSource : isTarget;
+      const isOtherSlot = pickingSource ? isTarget : isSource;
+
+      let tagHtml = '';
+      if (isSource) {
+        tagHtml = `<span class="lang-role-tag${pickingSource ? '' : ' secondary'}">Von</span>`;
+      } else if (isTarget) {
+        tagHtml = `<span class="lang-role-tag${pickingSource ? ' secondary' : ''}">Nach</span>`;
+      }
+
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `lang-btn${active ? ' active' : ''}`;
+      btn.className = `lang-btn${isCurrentSlot ? ' active' : ''}${isOtherSlot ? ' other-slot' : ''}`;
       btn.setAttribute('role', 'radio');
-      btn.setAttribute('aria-checked', String(active));
-      btn.innerHTML = `<span class="flag">${l.flag}</span><span><strong>${l.label}</strong><small>${l.native}</small></span>`;
-      btn.addEventListener('click', () => setLanguage(l.code, true));
+      btn.setAttribute('aria-checked', String(isCurrentSlot));
+      btn.innerHTML = `<span class="flag">${l.flag}</span><span class="lang-btn-text"><strong>${l.label}</strong><small>${l.native}</small></span>${tagHtml}`;
+      btn.addEventListener('click', () => pickTranslateLanguage(l.code));
       el.langGrid.appendChild(btn);
     });
+  }
+
+  function pickTranslateLanguage(code) {
+    if (state.langPickerSlot === 'source') {
+      if (code === state.translateTarget) {
+        state.translateTarget = state.sourceLanguage;
+      }
+      state.sourceLanguage = code;
+    } else {
+      if (code === state.sourceLanguage) {
+        state.sourceLanguage = state.translateTarget;
+      }
+      state.translateTarget = code;
+    }
+
+    savePrefs();
+    renderLanguages();
+    syncUI();
+
+    const src = getSourceLang();
+    const tgt = getTranslateTargetLang();
+    showToast(`${src.flag} ${src.label} → ${tgt.flag} ${tgt.label}`);
+
+    if (state.mode === 'translate' && state.rawText.trim() && state.result) {
+      generateResult({ regenerate: false, openResultTab: false });
+    }
+  }
+
+  function swapTranslateLanguages() {
+    const prevSrc = state.sourceLanguage;
+    state.sourceLanguage = state.translateTarget;
+    state.translateTarget = prevSrc;
+    savePrefs();
+    renderLanguages();
+    syncUI();
+    const src = getSourceLang();
+    const tgt = getTranslateTargetLang();
+    showToast(`Getauscht: ${src.flag} ${src.label} → ${tgt.flag} ${tgt.label}`);
+    if (state.mode === 'translate' && state.rawText.trim() && state.result) {
+      generateResult({ regenerate: false, openResultTab: false });
+    }
+  }
+
+  function openTranslateSheet(slot = 'target') {
+    state.langPickerSlot = slot === 'source' ? 'source' : 'target';
+    renderLanguages();
+    openSheet('translate');
   }
 
   function setLanguage(code, fromSheet = false) {
     state.targetLanguage = code;
     renderLanguages();
     syncUI();
-    const lang = getLang();
+    const lang = getLangByCode(code);
     showToast(code === 'de' ? 'Sprache: Deutsch' : `Zielsprache: ${lang.flag} ${lang.label}`);
     if (fromSheet) closeSheet();
-    if (state.rawText.trim() && state.result) {
+    if (state.mode !== 'translate' && state.rawText.trim() && state.result) {
       generateResult({ regenerate: false, openResultTab: false });
     }
   }
@@ -408,9 +543,10 @@
       const openBtn = document.createElement('button');
       openBtn.type = 'button';
       openBtn.className = 'draft-open';
-      openBtn.innerHTML = `<strong>${esc(d.title)}</strong><small>${d.mode === 'email' ? 'E-Mail' : 'Nachricht'} · ${esc(d.date)}</small>`;
+      const modeLabel = d.mode === 'email' ? 'E-Mail' : (d.mode === 'translate' ? 'Übersetzen' : 'Nachricht');
+      openBtn.innerHTML = `<strong>${esc(d.title)}</strong><small>${modeLabel} · ${esc(d.date)}</small>`;
       openBtn.addEventListener('click', () => {
-        state.mode = d.mode === 'message' ? 'message' : 'email';
+        state.mode = d.mode === 'message' ? 'message' : (d.mode === 'translate' ? 'translate' : 'email');
         state.formality = d.formality === 'du' ? 'du' : 'sie';
         state.salutation = d.salutation === 'herr' ? 'herr' : d.salutation === 'frau' ? 'frau' : 'neutral';
         state.recipientName = d.recipientName || '';
@@ -419,6 +555,8 @@
         state.rawText = d.rawText || '';
         state.tones = d.tones && d.tones.length ? [...d.tones] : ['formell'];
         state.targetLanguage = d.targetLanguage || 'de';
+        if (d.sourceLanguage) state.sourceLanguage = d.sourceLanguage;
+        if (d.translateTarget) state.translateTarget = d.translateTarget;
         state.includeEmojis = Boolean(d.includeEmojis);
 
         el.inputRecipient.value = state.recipientName;
@@ -467,11 +605,31 @@
     el.fmenuAi.addEventListener('click', () => { closeMenu(); openSheet('settings'); });
     el.fmenuModeEmail.addEventListener('click', () => { switchMode('email'); closeMenu(); });
     el.fmenuModeMessage.addEventListener('click', () => { switchMode('message'); closeMenu(); });
+    if (el.fmenuModeTranslate) el.fmenuModeTranslate.addEventListener('click', () => { switchMode('translate'); closeMenu(); });
     if (el.homeModeEmail) el.homeModeEmail.addEventListener('click', () => switchMode('email'));
     if (el.homeModeMessage) el.homeModeMessage.addEventListener('click', () => switchMode('message'));
+    if (el.homeModeTranslate) el.homeModeTranslate.addEventListener('click', () => switchMode('translate'));
+    if (el.homeSrcLangBtn) el.homeSrcLangBtn.addEventListener('click', () => openTranslateSheet('source'));
+    if (el.homeTgtLangBtn) el.homeTgtLangBtn.addEventListener('click', () => openTranslateSheet('target'));
+    if (el.homeSwapLangs) el.homeSwapLangs.addEventListener('click', swapTranslateLanguages);
     el.fmenuOpenControls.addEventListener('click', () => { closeMenu(); setView('controls'); });
     el.fmenuOpenDesign.addEventListener('click', () => { closeMenu(); openSheet('design'); });
-    el.fmenuOpenTranslate.addEventListener('click', () => { closeMenu(); openSheet('translate'); });
+    el.fmenuOpenTranslate.addEventListener('click', () => { closeMenu(); openTranslateSheet('target'); });
+    if (el.langSlotSource) el.langSlotSource.addEventListener('click', () => setLangPickerSlot('source'));
+    if (el.langSlotTarget) el.langSlotTarget.addEventListener('click', () => setLangPickerSlot('target'));
+    if (el.btnSwapLangs) el.btnSwapLangs.addEventListener('click', swapTranslateLanguages);
+    if (el.btnApplyTranslate) {
+      el.btnApplyTranslate.addEventListener('click', () => {
+        if (state.mode !== 'translate') switchMode('translate');
+        closeSheet();
+        if (state.rawText.trim()) {
+          generateResult({ regenerate: false, openResultTab: true });
+        } else {
+          setView('home');
+          el.inputText.focus();
+        }
+      });
+    }
     el.fmenuOpenTemplates.addEventListener('click', () => { closeMenu(); openSheet('templates'); });
     el.fmenuOpenSettings.addEventListener('click', () => { closeMenu(); openSheet('settings'); });
     el.fmenuReset.addEventListener('click', () => { closeMenu(); resetAll(); });
@@ -543,6 +701,8 @@
     // View 2: Steuerelemente
     el.ctrlModeEmail.addEventListener('click', () => switchMode('email'));
     el.ctrlModeMessage.addEventListener('click', () => switchMode('message'));
+    if (el.ctrlModeTranslate) el.ctrlModeTranslate.addEventListener('click', () => switchMode('translate'));
+    if (el.ctrlOpenTranslatePair) el.ctrlOpenTranslatePair.addEventListener('click', () => openTranslateSheet('target'));
 
     el.salFrau.addEventListener('click', () => { state.salutation = 'frau'; syncUI(); scheduleAutoRefresh(); });
     el.salHerr.addEventListener('click', () => { state.salutation = 'herr'; syncUI(); scheduleAutoRefresh(); });
@@ -576,7 +736,7 @@
 
     // View 3: Ergebnis & Neu generieren
     el.btnRegenerate.addEventListener('click', () => generateResult({ regenerate: true, openResultTab: false }));
-    el.badgeLang.addEventListener('click', () => openSheet('translate'));
+    el.badgeLang.addEventListener('click', () => openTranslateSheet('target'));
     el.badgeEngine.addEventListener('click', () => openSheet('settings'));
 
     el.outputSubject.addEventListener('input', (e) => {
@@ -730,7 +890,7 @@
     state.sheetType = type;
     const titles = {
       design: 'Design & Farbwelt',
-      translate: 'Sprache wählen (12 Sprachen)',
+      translate: 'Übersetzen (Von ⇄ Nach)',
       templates: 'Vorlagen & Entwürfe',
       settings: 'Gemini API & Absender'
     };
@@ -755,7 +915,9 @@
      UI Sync & Result Rendering
      ========================================================================== */
   function getLang() {
-    return window.TextEngine.LANGUAGES.find((l) => l.code === state.targetLanguage) || window.TextEngine.LANGUAGES[0];
+    return state.mode === 'translate'
+      ? getTranslateTargetLang()
+      : getLangByCode(state.targetLanguage);
   }
 
   function switchMode(mode) {
@@ -763,37 +925,66 @@
     state.mode = mode;
     state.result = null;
     state.attempt = 0;
-    state.formality = mode === 'message' ? 'du' : 'sie';
+    if (mode === 'message') state.formality = 'du';
+    else if (mode === 'email') state.formality = 'sie';
     syncUI();
     renderResult();
-    showToast(mode === 'email' ? 'Modus: E-Mail' : 'Modus: Nachricht');
+    if (mode === 'translate') {
+      const src = getSourceLang();
+      const tgt = getTranslateTargetLang();
+      showToast(`Modus: Übersetzen (${src.flag} → ${tgt.flag})`);
+    } else {
+      showToast(mode === 'email' ? 'Modus: E-Mail' : 'Modus: Nachricht');
+    }
   }
 
   function syncUI() {
     const isEmail = state.mode === 'email';
-    const lang = getLang();
-    const isTranslated = lang.code !== 'de';
+    const isMessage = state.mode === 'message';
+    const isTranslateMode = state.mode === 'translate';
+    const srcLang = getSourceLang();
+    const tgtLang = getTranslateTargetLang();
+    const outLang = getLang();
+    const isTranslated = isTranslateMode || outLang.code !== 'de';
     const hasGemini = Boolean(state.geminiApiKey);
     const hasResult = Boolean(state.result && state.result.body);
 
     const activePalette = PALETTES.find((p) => p.id === state.palette) || PALETTES[0];
-    el.menuPillLabel.textContent = isEmail ? 'TextFlow · E-Mail' : 'TextFlow · Nachricht';
+    el.menuPillLabel.textContent = isEmail
+      ? 'TextFlow · E-Mail'
+      : (isTranslateMode ? 'TextFlow · Übersetzen' : 'TextFlow · Nachricht');
     el.fmenuAiLabel.textContent = hasGemini ? 'KI-Engine: Gemini KI' : 'KI-Engine: Lokal';
     el.fmenuDesignLabel.textContent = `Design · ${activePalette.label}`;
-    el.fmenuLangLabel.textContent = `Übersetzen · ${lang.label}`;
+    el.fmenuLangLabel.textContent = `Übersetzen · ${srcLang.code.toUpperCase()} → ${tgtLang.code.toUpperCase()}`;
+
     el.fmenuModeEmail.classList.toggle('active', isEmail);
     el.fmenuModeEmail.setAttribute('aria-checked', String(isEmail));
-    el.fmenuModeMessage.classList.toggle('active', !isEmail);
-    el.fmenuModeMessage.setAttribute('aria-checked', String(!isEmail));
+    el.fmenuModeMessage.classList.toggle('active', isMessage);
+    el.fmenuModeMessage.setAttribute('aria-checked', String(isMessage));
+    if (el.fmenuModeTranslate) {
+      el.fmenuModeTranslate.classList.toggle('active', isTranslateMode);
+      el.fmenuModeTranslate.setAttribute('aria-checked', String(isTranslateMode));
+    }
 
     if (el.homeModeEmail) {
       el.homeModeEmail.classList.toggle('active', isEmail);
       el.homeModeEmail.setAttribute('aria-checked', String(isEmail));
     }
     if (el.homeModeMessage) {
-      el.homeModeMessage.classList.toggle('active', !isEmail);
-      el.homeModeMessage.setAttribute('aria-checked', String(!isEmail));
+      el.homeModeMessage.classList.toggle('active', isMessage);
+      el.homeModeMessage.setAttribute('aria-checked', String(isMessage));
     }
+    if (el.homeModeTranslate) {
+      el.homeModeTranslate.classList.toggle('active', isTranslateMode);
+      el.homeModeTranslate.setAttribute('aria-checked', String(isTranslateMode));
+    }
+    if (el.homeTranslateBar) {
+      el.homeTranslateBar.hidden = !isTranslateMode;
+    }
+    if (el.homeSrcFlag) el.homeSrcFlag.textContent = srcLang.flag;
+    if (el.homeSrcName) el.homeSrcName.textContent = srcLang.label;
+    if (el.homeTgtFlag) el.homeTgtFlag.textContent = tgtLang.flag;
+    if (el.homeTgtName) el.homeTgtName.textContent = tgtLang.label;
 
     const primaryTone = window.TextEngine.TONES.find((t) => t.id === state.tones[0])?.label || 'Freundlich';
     const shortTone = primaryTone.split('/')[0].split('&')[0].trim();
@@ -802,14 +993,22 @@
     el.composerToneLabel.textContent = toneSummary;
 
     const senderClean = state.senderName.trim();
-    el.heroTitle.innerHTML = senderClean
-      ? `Was geht dir durch<br/>den Kopf, ${esc(senderClean)}?`
-      : (isEmail ? 'Was möchtest du<br/>heute schreiben?' : 'Welche Nachricht<br/>möchtest du senden?');
+    el.heroTitle.innerHTML = isTranslateMode
+      ? 'Was möchtest du<br/>übersetzen?'
+      : (senderClean
+        ? `Was geht dir durch<br/>den Kopf, ${esc(senderClean)}?`
+        : (isEmail ? 'Was möchtest du<br/>heute schreiben?' : 'Welche Nachricht<br/>möchtest du senden?'));
 
     el.inputText.setAttribute(
       'data-placeholder',
-      isEmail ? 'Schreibe oder diktiere deine Stichpunkte…' : 'Schreibe oder diktiere deine Nachricht…'
+      isTranslateMode
+        ? `Text auf ${srcLang.label} eingeben oder diktieren…`
+        : (isEmail ? 'Schreibe oder diktiere deine Stichpunkte…' : 'Schreibe oder diktiere deine Nachricht…')
     );
+
+    if (el.btnQuickGenerate) {
+      el.btnQuickGenerate.textContent = isTranslateMode ? 'Text übersetzen →' : 'Text formulieren →';
+    }
 
     el.btnClear.hidden = !state.rawText.length;
     el.charCounter.textContent = `${state.rawText.length} / 5000 Zeichen`;
@@ -823,8 +1022,14 @@
 
     // Controls View
     el.ctrlModeEmail.classList.toggle('active', isEmail);
-    el.ctrlModeMessage.classList.toggle('active', !isEmail);
+    el.ctrlModeMessage.classList.toggle('active', isMessage);
+    if (el.ctrlModeTranslate) el.ctrlModeTranslate.classList.toggle('active', isTranslateMode);
     el.ctrlEmailFields.hidden = !isEmail;
+    if (el.ctrlLangSingle) el.ctrlLangSingle.hidden = isTranslateMode;
+    if (el.ctrlLangPair) el.ctrlLangPair.hidden = !isTranslateMode;
+    if (el.ctrlOpenTranslatePair) {
+      el.ctrlOpenTranslatePair.textContent = `${srcLang.flag} ${srcLang.label} → ${tgtLang.flag} ${tgtLang.label}`;
+    }
 
     [
       [el.salFrau, 'frau'],
@@ -845,7 +1050,9 @@
 
     // Result badges & Dock dot
     el.badgeLang.hidden = !isTranslated;
-    el.badgeLang.textContent = `${lang.flag} ${lang.label}`;
+    el.badgeLang.textContent = isTranslateMode
+      ? `${srcLang.flag} → ${tgtLang.flag} ${tgtLang.label}`
+      : `${outLang.flag} ${outLang.label}`;
     const usedGemini = hasResult ? state.lastEngine === 'gemini' : hasGemini;
     el.aiDot.classList.toggle('connected', usedGemini);
     if (hasResult && state.lastEngine === 'fallback') {
@@ -908,6 +1115,7 @@
      Single-Variant Generation & Regenerate
      ========================================================================== */
   function getOptions(previousText = '') {
+    const isTranslateMode = state.mode === 'translate';
     return {
       mode: state.mode,
       formality: state.formality,
@@ -916,7 +1124,8 @@
       senderName: state.senderName,
       rawText: state.rawText,
       tones: state.tones.length ? [...state.tones] : ['freundlich'],
-      targetLanguage: state.targetLanguage,
+      sourceLanguage: isTranslateMode ? state.sourceLanguage : 'de',
+      targetLanguage: isTranslateMode ? state.translateTarget : state.targetLanguage,
       includeEmojis: state.includeEmojis,
       autoProofread: state.autoProofread,
       customSubject: state.mode === 'email' ? state.customSubject : '',
@@ -927,7 +1136,7 @@
 
   function scheduleAutoRefresh(delay = 320) {
     if (!state.result || !state.rawText.trim()) return;
-    if (state.geminiApiKey || state.targetLanguage !== 'de') return;
+    if (state.geminiApiKey || state.mode === 'translate' || state.targetLanguage !== 'de') return;
     clearTimeout(autoUpdateTimer);
     autoUpdateTimer = setTimeout(() => {
       const local = window.TextEngine.generateLocal(getOptions());
@@ -953,13 +1162,19 @@
     state.attempt = regenerate ? state.attempt + 1 : 0;
 
     const opts = getOptions(prevBody);
+    const isTranslateMode = state.mode === 'translate';
+    const srcLang = getSourceLang();
     const lang = getLang();
-    const isTranslated = opts.targetLanguage !== 'de';
+    const isTranslated = isTranslateMode || opts.targetLanguage !== 'de';
 
     state.loading = true;
-    el.loadingText.textContent = regenerate
-      ? (isTranslated ? `Neue Formulierung auf ${lang.label} wird erstellt…` : 'Neue Formulierung wird erstellt…')
-      : (isTranslated ? `Text wird auf ${lang.label} formuliert…` : 'Text wird neu formuliert…');
+    el.loadingText.textContent = isTranslateMode
+      ? (regenerate
+        ? `Alternative Übersetzung (${srcLang.flag} → ${lang.flag}) wird erstellt…`
+        : `Übersetze ${srcLang.flag} ${srcLang.label} → ${lang.flag} ${lang.label}…`)
+      : (regenerate
+        ? (isTranslated ? `Neue Formulierung auf ${lang.label} wird erstellt…` : 'Neue Formulierung wird erstellt…')
+        : (isTranslated ? `Text wird auf ${lang.label} formuliert…` : 'Text wird neu formuliert…'));
 
     if (openResultTab) setView('result');
     syncUI();
@@ -979,17 +1194,36 @@
           const msg = err && err.message ? err.message : 'Gemini nicht erreichbar';
           state.lastGeminiError = msg;
           state.lastEngine = 'fallback';
-          showToast(`${msg.slice(0, 72)} – Lokale Neuformulierung aktiv`, 4500);
+          showToast(`${msg.slice(0, 72)} – Direkte Übersetzung/Fallback aktiv`, 4500);
         }
       } else {
         state.lastEngine = 'local';
+      }
+
+      if (isTranslateMode) {
+        try {
+          const translated = await window.TextEngine.translateText(
+            opts.rawText,
+            opts.sourceLanguage,
+            opts.targetLanguage,
+            abortCtrl?.signal || null
+          );
+          state.result = { subject: '', body: translated.text };
+          if (regenerate) showToast('Neu übersetzt');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          state.result = { subject: '', body: opts.rawText.trim() };
+          showToast('Übersetzung benötigt Internet oder Gemini-Schlüssel', 3500);
+          return;
+        }
       }
 
       const localRes = window.TextEngine.generateLocal(opts);
 
       if (isTranslated) {
         try {
-          const translated = await window.TextEngine.translateResult(localRes, opts.targetLanguage, abortCtrl?.signal || null);
+          const translated = await window.TextEngine.translateResult(localRes, opts.targetLanguage, abortCtrl?.signal || null, 'de');
           state.result = { subject: state.mode === 'email' ? translated.subject : '', body: translated.text };
           if (regenerate) showToast('Neu generiert');
           return;
@@ -1127,6 +1361,8 @@
       rawText: state.rawText,
       tones: [...state.tones],
       targetLanguage: state.targetLanguage,
+      sourceLanguage: state.sourceLanguage,
+      translateTarget: state.translateTarget,
       includeEmojis: state.includeEmojis
     });
     state.drafts = state.drafts.slice(0, 20);
@@ -1145,7 +1381,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${state.mode === 'email' ? 'email' : 'nachricht'}-${new Date().toISOString().slice(0, 10)}.txt`;
+    a.download = `${state.mode === 'email' ? 'email' : (state.mode === 'translate' ? 'uebersetzung' : 'nachricht')}-${new Date().toISOString().slice(0, 10)}.txt`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1194,8 +1430,9 @@
       return;
     }
 
+    const dictLang = state.mode === 'translate' ? getSourceLang() : getLangByCode('de');
     recognition = new SR();
-    recognition.lang = 'de-DE';
+    recognition.lang = dictLang.speech || 'de-DE';
     recognition.continuous = true;
     recognition.interimResults = true;
 
@@ -1209,7 +1446,7 @@
       el.iconMic.hidden = true;
       el.iconMicOff.hidden = false;
       el.dictationLive.hidden = false;
-      el.dictationInterim.textContent = 'Höre zu (Deutsch)…';
+      el.dictationInterim.textContent = `Höre zu (${dictLang.label})…`;
     };
 
     recognition.onresult = (e) => {
@@ -1223,7 +1460,7 @@
       state.rawText = combined;
       setComposerText(combined);
       autoGrowComposer();
-      el.dictationInterim.textContent = interim.trim() || 'Höre zu (Deutsch)…';
+      el.dictationInterim.textContent = interim.trim() || `Höre zu (${dictLang.label})…`;
       syncUI();
     };
 

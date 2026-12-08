@@ -20,18 +20,18 @@ window.TextEngine = (() => {
   ];
 
   const LANGUAGES = [
-    { code: 'de', label: 'Deutsch', native: 'Original', flag: '🇩🇪', rtl: false },
-    { code: 'en', label: 'Englisch', native: 'English', flag: '🇬🇧', rtl: false },
-    { code: 'tr', label: 'Türkisch', native: 'Türkçe', flag: '🇹🇷', rtl: false },
-    { code: 'fr', label: 'Französisch', native: 'Français', flag: '🇫🇷', rtl: false },
-    { code: 'es', label: 'Spanisch', native: 'Español', flag: '🇪🇸', rtl: false },
-    { code: 'it', label: 'Italienisch', native: 'Italiano', flag: '🇮🇹', rtl: false },
-    { code: 'nl', label: 'Niederländisch', native: 'Nederlands', flag: '🇳🇱', rtl: false },
-    { code: 'pl', label: 'Polnisch', native: 'Polski', flag: '🇵🇱', rtl: false },
-    { code: 'pt', label: 'Portugiesisch', native: 'Português', flag: '🇵🇹', rtl: false },
-    { code: 'ar', label: 'Arabisch', native: 'العربية', flag: '🇸🇦', rtl: true },
-    { code: 'ru', label: 'Russisch', native: 'Русский', flag: '🇷🇺', rtl: false },
-    { code: 'ja', label: 'Japanisch', native: '日本語', flag: '🇯🇵', rtl: false }
+    { code: 'de', label: 'Deutsch', native: 'Deutsch', flag: '🇩🇪', rtl: false, speech: 'de-DE' },
+    { code: 'en', label: 'Englisch', native: 'English', flag: '🇬🇧', rtl: false, speech: 'en-US' },
+    { code: 'tr', label: 'Türkisch', native: 'Türkçe', flag: '🇹🇷', rtl: false, speech: 'tr-TR' },
+    { code: 'fr', label: 'Französisch', native: 'Français', flag: '🇫🇷', rtl: false, speech: 'fr-FR' },
+    { code: 'es', label: 'Spanisch', native: 'Español', flag: '🇪🇸', rtl: false, speech: 'es-ES' },
+    { code: 'it', label: 'Italienisch', native: 'Italiano', flag: '🇮🇹', rtl: false, speech: 'it-IT' },
+    { code: 'nl', label: 'Niederländisch', native: 'Nederlands', flag: '🇳🇱', rtl: false, speech: 'nl-NL' },
+    { code: 'pl', label: 'Polnisch', native: 'Polski', flag: '🇵🇱', rtl: false, speech: 'pl-PL' },
+    { code: 'pt', label: 'Portugiesisch', native: 'Português', flag: '🇵🇹', rtl: false, speech: 'pt-PT' },
+    { code: 'ar', label: 'Arabisch', native: 'العربية', flag: '🇸🇦', rtl: true, speech: 'ar-SA' },
+    { code: 'ru', label: 'Russisch', native: 'Русский', flag: '🇷🇺', rtl: false, speech: 'ru-RU' },
+    { code: 'ja', label: 'Japanisch', native: '日本語', flag: '🇯🇵', rtl: false, speech: 'ja-JP' }
   ];
 
   const TEMPLATES = [
@@ -1718,22 +1718,32 @@ window.TextEngine = (() => {
         ? (options.formality === 'sie' ? 'neutral (z. B. Guten Tag, / Sehr geehrte Damen und Herren,)' : 'neutral (z. B. Hallo,)')
         : `${salMap[options.salutation] || 'Frau'} ${effRecipient}`;
 
+    const srcLangObj = LANGUAGES.find((l) => l.code === (options.sourceLanguage || 'de')) || LANGUAGES[0];
     const langObj = LANGUAGES.find((l) => l.code === (options.targetLanguage || 'de')) || LANGUAGES[0];
-    const isTranslated = langObj.code !== 'de';
+    const isTranslateMode = options.mode === 'translate';
     const prev = (options.previousText || '').trim();
 
-    const prompt = [
-      `Formuliere den gesamten Text als ${options.mode === 'email' ? 'E-Mail' : 'Kurznachricht'} auf ${langObj.label} komplett neu (keine wörtliche Übernahme, Stichpunkte zu flüssigem Text verbinden, perfekte Rechtschreibung/Grammatik, alle Fakten bewahren, keine neuen Fakten erfinden).`,
-      `Tonalität: ${toneList}. Ansprache: ${options.formality === 'sie' ? 'Sie' : 'Du'}.`,
-      options.mode === 'email'
-        ? `Anrede: ${recipient}. Betreff: ${options.customSubject && options.customSubject.trim() ? options.customSubject.trim() : 'kurz & passend vorschlagen'}.`
-        : 'Kein Betreff (subject=""), keine förmliche Grußformel nötig.',
-      effSender ? `Absender: ${effSender}.` : 'Kein Absender-Platzhalter.',
-      `Genau 1 Anrede, höchstens 1 Gruß (keine Doppelungen). ${options.includeEmojis ? 'Sparsam passende Emojis.' : 'Keine Emojis.'}`,
-      prev ? `Neu formulieren (anderer Satzbau/Wortwahl als vorher): """${prev.slice(0, 350)}"""` : '',
-      'Nur JSON: {"subject":"...","body":"..."}',
-      `Text:\n"""${options.rawText}"""`
-    ].filter(Boolean).join('\n');
+    const prompt = isTranslateMode
+      ? [
+          `Übersetze den folgenden Text präzise, natürlich und idiomatisch von ${srcLangObj.label} (${srcLangObj.native}) nach ${langObj.label} (${langObj.native}).`,
+          `Tonalität: ${toneList}. Ansprache: ${options.formality === 'sie' ? 'Sie / höflich' : 'Du / locker'}.`,
+          `Alle Fakten und Absätze bewahren, perfekte Rechtschreibung/Grammatik in ${langObj.label}, keine Erklärungen oder Kommentare hinzufügen. ${options.includeEmojis ? 'Passende Emojis beibehalten oder sparsam nutzen.' : 'Keine neuen Emojis hinzufügen.'}`,
+          prev ? `Alternative, ebenso natürliche Übersetzung erstellen (anderer Satzbau/Wortwahl als vorher): """${prev.slice(0, 350)}"""` : '',
+          'Nur JSON: {"subject":"","body":"..."}',
+          `Text:\n"""${options.rawText}"""`
+        ].filter(Boolean).join('\n')
+      : [
+          `Formuliere den gesamten Text als ${options.mode === 'email' ? 'E-Mail' : 'Kurznachricht'} auf ${langObj.label} komplett neu (keine wörtliche Übernahme, Stichpunkte zu flüssigem Text verbinden, perfekte Rechtschreibung/Grammatik, alle Fakten bewahren, keine neuen Fakten erfinden).`,
+          `Tonalität: ${toneList}. Ansprache: ${options.formality === 'sie' ? 'Sie' : 'Du'}.`,
+          options.mode === 'email'
+            ? `Anrede: ${recipient}. Betreff: ${options.customSubject && options.customSubject.trim() ? options.customSubject.trim() : 'kurz & passend vorschlagen'}.`
+            : 'Kein Betreff (subject=""), keine förmliche Grußformel nötig.',
+          effSender ? `Absender: ${effSender}.` : 'Kein Absender-Platzhalter.',
+          `Genau 1 Anrede, höchstens 1 Gruß (keine Doppelungen). ${options.includeEmojis ? 'Sparsam passende Emojis.' : 'Keine Emojis.'}`,
+          prev ? `Neu formulieren (anderer Satzbau/Wortwahl als vorher): """${prev.slice(0, 350)}"""` : '',
+          'Nur JSON: {"subject":"...","body":"..."}',
+          `Text:\n"""${options.rawText}"""`
+        ].filter(Boolean).join('\n');
 
     const baseSpecs = [
       { id: 'gemini-3.5-flash-lite', thinkingConfig: { thinkingLevel: 'MINIMAL' } },
@@ -1875,13 +1885,15 @@ window.TextEngine = (() => {
     return chunks;
   }
 
-  async function translateLine(line, lang, signal) {
+  async function translateLine(line, lang, signal, sourceLang = 'de') {
     const trimmed = line.trim();
     if (!trimmed) return '';
+    const src = sourceLang || 'de';
+    if (src === lang) return trimmed;
     const chunks = chunkText(trimmed, 440);
     const results = [];
     for (const ch of chunks) {
-      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(ch)}&langpair=de|${encodeURIComponent(lang)}`;
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(ch)}&langpair=${encodeURIComponent(src)}|${encodeURIComponent(lang)}`;
       const res = await fetch(url, signal ? { signal } : {});
       if (!res.ok) throw new Error(`Übersetzungsfehler (${res.status})`);
       const data = await res.json();
@@ -1892,35 +1904,48 @@ window.TextEngine = (() => {
     return results.join(' ');
   }
 
-  async function translateMultiLine(str, targetLang, signal) {
+  async function translateMultiLine(str, targetLang, signal, sourceLang = 'de') {
     if (!str || !str.trim()) return '';
+    const src = sourceLang || 'de';
+    if (src === targetLang) return str.trim();
     const lines = str.split('\n');
     const out = [];
     for (const line of lines) {
       const t = line.trim();
       if (!t) { out.push(''); continue; }
-      if (/^[A-ZÄÖÜ][a-zäöüß-]+$/.test(t) && out.length >= 2) { out.push(t); continue; }
-      out.push(await translateLine(t, targetLang, signal));
+      if (src === 'de' && /^[A-ZÄÖÜ][a-zäöüß-]+$/.test(t) && out.length >= 2) { out.push(t); continue; }
+      out.push(await translateLine(t, targetLang, signal, src));
     }
     return out.join('\n');
   }
 
-  async function translateResult(localRes, targetLang, signal = null) {
-    if (!targetLang || targetLang === 'de') return localRes;
+  async function translateText(rawText, sourceLang, targetLang, signal = null) {
+    const src = sourceLang || 'de';
+    const tgt = targetLang || 'en';
+    if (!rawText || !rawText.trim()) return { subject: '', text: '', engine: 'translate' };
+    if (src === tgt) return { subject: '', text: rawText.trim(), engine: 'translate' };
+    const translated = await translateMultiLine(rawText, tgt, signal, src);
+    return { subject: '', text: translated || rawText.trim(), engine: 'translate' };
+  }
+
+  async function translateResult(localRes, targetLang, signal = null, sourceLang = 'de') {
+    const src = sourceLang || 'de';
+    if (!targetLang || targetLang === src) return localRes;
     const [subject, text] = await Promise.all([
-      localRes.subject ? translateMultiLine(localRes.subject, targetLang, signal) : Promise.resolve(''),
-      localRes.text ? translateMultiLine(localRes.text, targetLang, signal) : Promise.resolve('')
+      localRes.subject ? translateMultiLine(localRes.subject, targetLang, signal, src) : Promise.resolve(''),
+      localRes.text ? translateMultiLine(localRes.text, targetLang, signal, src) : Promise.resolve('')
     ]);
     return { ...localRes, subject: subject || localRes.subject, text: text || localRes.text, engine: 'translate' };
   }
 
-  async function translateVariants(localBundle, targetLang, signal = null) {
-    if (!targetLang || targetLang === 'de') return localBundle;
+  async function translateVariants(localBundle, targetLang, signal = null, sourceLang = 'de') {
+    const src = sourceLang || 'de';
+    if (!targetLang || targetLang === src) return localBundle;
     const translated = [];
     for (const v of localBundle.variants) {
       const [subject, body] = await Promise.all([
-        v.subject ? translateMultiLine(v.subject, targetLang, signal) : Promise.resolve(''),
-        v.body ? translateMultiLine(v.body, targetLang, signal) : Promise.resolve('')
+        v.subject ? translateMultiLine(v.subject, targetLang, signal, src) : Promise.resolve(''),
+        v.body ? translateMultiLine(v.body, targetLang, signal, src) : Promise.resolve('')
       ]);
       translated.push({ subject: subject || v.subject, body: body || v.body });
     }
@@ -1937,6 +1962,7 @@ window.TextEngine = (() => {
     generateLocalVariants,
     generateWithGemini,
     generateVariantsWithGemini,
+    translateText,
     translateResult,
     translateVariants
   };

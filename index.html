@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
   <title>TextFlow — Nachrichten &amp; E-Mail Studio</title>
-  <link rel="stylesheet" href="styles.css?v=202621" />
+  <link rel="stylesheet" href="styles.css?v=202622" />
 </head>
 <body data-view="home">
   <!-- Ambient Lovable Blue Glow Hintergrund -->
@@ -32,7 +32,7 @@
         <div class="hero-header">
           <h1 class="hero-title" id="hero-title">Was möchtest du<br/>heute schreiben?</h1>
 
-          <!-- Schnell-Umschalter: Nachricht ↔ E-Mail -->
+          <!-- Schnell-Umschalter: Nachricht ↔ E-Mail ↔ Übersetzen -->
           <div class="home-mode-switch" role="radiogroup" aria-label="Modus schnell umschalten">
             <button type="button" class="hms-btn" id="home-mode-message" data-mode="message" role="radio" aria-checked="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -46,6 +46,36 @@
                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
               </svg>
               <span>E-Mail</span>
+            </button>
+            <button type="button" class="hms-btn" id="home-mode-translate" data-mode="translate" role="radio" aria-checked="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M2 12h20"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+              <span>Übersetzen</span>
+            </button>
+          </div>
+
+          <!-- Kompakte Sprachpaar-Leiste im Übersetzen-Modus (Von ⇄ Nach) -->
+          <div class="home-translate-bar" id="home-translate-bar" hidden>
+            <button type="button" class="htb-lang-btn" id="home-src-lang-btn" aria-label="Ausgangssprache wählen">
+              <span class="htb-flag" id="home-src-flag">🇩🇪</span>
+              <span class="htb-name" id="home-src-name">Deutsch</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <button type="button" class="htb-swap-btn" id="home-swap-langs" title="Sprachen tauschen" aria-label="Ausgangs- und Zielsprache tauschen">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m17 2 4 4-4 4"/>
+                <path d="M3 6h18"/>
+                <path d="m7 22-4-4 4-4"/>
+                <path d="M21 18H3"/>
+              </svg>
+            </button>
+            <button type="button" class="htb-lang-btn" id="home-tgt-lang-btn" aria-label="Zielsprache wählen">
+              <span class="htb-flag" id="home-tgt-flag">🇬🇧</span>
+              <span class="htb-name" id="home-tgt-name">Englisch</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
           </div>
         </div>
@@ -143,6 +173,7 @@
             <div class="glass-seg" role="radiogroup" aria-label="Modus">
               <button type="button" class="gseg-btn active" id="ctrl-mode-email" data-mode="email">E-Mail</button>
               <button type="button" class="gseg-btn" id="ctrl-mode-message" data-mode="message">Nachricht</button>
+              <button type="button" class="gseg-btn" id="ctrl-mode-translate" data-mode="translate">Übersetzen</button>
             </div>
           </div>
 
@@ -186,10 +217,14 @@
             <div class="tone-chips" id="tone-list" role="group" aria-label="Tonalitäten"></div>
           </div>
 
-          <!-- Zielsprache -->
-          <div class="inline-ctrl">
+          <!-- Zielsprache / Sprachpaar -->
+          <div class="inline-ctrl" id="ctrl-lang-single">
             <label for="quick-lang" class="ctrl-label">Übersetzen</label>
             <select id="quick-lang" class="glass-select" aria-label="Zielsprache wählen"></select>
+          </div>
+          <div class="inline-ctrl" id="ctrl-lang-pair" hidden>
+            <span class="ctrl-label">Sprachpaar</span>
+            <button type="button" class="mini-pill" id="ctrl-open-translate-pair">🇩🇪 Deutsch → 🇬🇧 Englisch</button>
           </div>
 
           <!-- Schalter: Rechtschreibung & Emojis -->
@@ -371,6 +406,14 @@
         <svg class="fmenu-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
       </button>
 
+      <button type="button" class="fmenu-item fmenu-mode" id="fmenu-mode-translate" data-mode="translate" role="menuitemradio" aria-checked="false">
+        <span class="fmenu-badge blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </span>
+        <span class="fmenu-text">Übersetzen</span>
+        <svg class="fmenu-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </button>
+
       <div class="fmenu-divider"></div>
 
       <button type="button" class="fmenu-item" id="fmenu-open-controls" role="menuitem">
@@ -506,9 +549,41 @@
         <div class="design-grid" id="design-grid" role="radiogroup" aria-label="Farbdesign wählen"></div>
       </div>
 
-      <!-- Sheet Tab: Übersetzen (12 Sprachen) -->
+      <!-- Sheet Tab: Übersetzen (Erweiterte 2-Sprachen-Auswahl: Von ⇄ Nach) -->
       <div class="sheet-section" id="sheet-translate" hidden>
-        <div class="lang-grid" id="lang-grid" role="radiogroup" aria-label="Zielsprache wählen"></div>
+        <div class="lang-pair-picker" role="group" aria-label="Sprachpaar für Übersetzung">
+          <button type="button" class="lang-slot-btn" id="lang-slot-source" aria-pressed="false">
+            <span class="lang-slot-kicker">Von</span>
+            <span class="lang-slot-main">
+              <span class="lang-slot-flag" id="slot-src-flag">🇩🇪</span>
+              <span class="lang-slot-name" id="slot-src-name">Deutsch</span>
+            </span>
+          </button>
+
+          <button type="button" class="lang-swap-circle" id="btn-swap-langs" title="Sprachen tauschen" aria-label="Ausgangs- und Zielsprache tauschen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m17 2 4 4-4 4"/>
+              <path d="M3 6h18"/>
+              <path d="m7 22-4-4 4-4"/>
+              <path d="M21 18H3"/>
+            </svg>
+          </button>
+
+          <button type="button" class="lang-slot-btn active" id="lang-slot-target" aria-pressed="true">
+            <span class="lang-slot-kicker">Nach</span>
+            <span class="lang-slot-main">
+              <span class="lang-slot-flag" id="slot-tgt-flag">🇬🇧</span>
+              <span class="lang-slot-name" id="slot-tgt-name">Englisch</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="sheet-subhead" id="lang-picker-hint">Zielsprache wählen (Nach)</div>
+        <div class="lang-grid" id="lang-grid" role="radiogroup" aria-label="Sprache wählen"></div>
+
+        <button type="button" class="blue-pill-cta lang-apply-cta" id="btn-apply-translate">
+          <span>Übersetzen starten</span>
+        </button>
       </div>
 
       <!-- Sheet Tab: Vorlagen & Entwürfe -->
@@ -551,7 +626,7 @@
   <!-- Toast (top-center) -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="textEngine.js?v=202616"></script>
-  <script src="app.js?v=202621"></script>
+  <script src="textEngine.js?v=202622"></script>
+  <script src="app.js?v=202622"></script>
 </body>
 </html>
