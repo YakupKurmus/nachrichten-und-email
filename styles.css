@@ -864,71 +864,17 @@ body[data-view="result"] .view-result { display: flex; flex-direction: column; }
 
 .composer-subrow {
   margin-top: 12px;
-  padding: 0 6px;
+  padding: 0 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.subrow-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .char-counter {
   font-size: 12px;
   color: var(--text-soft);
   white-space: nowrap;
-}
-
-.dict-lang-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 26px;
-  padding: 0 8px 0 7px;
-  border-radius: 9999px;
-  border: 1px solid var(--border);
-  background: var(--glass-pill);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
-}
-
-.dict-lang-chip:hover {
-  border-color: var(--blue-bright);
-  color: var(--text);
-}
-
-.dict-lang-icon {
-  font-size: 11px;
-  line-height: 1;
-}
-
-.dict-lang-select {
-  appearance: none;
-  -webkit-appearance: none;
-  border: none;
-  background: transparent;
-  color: inherit;
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 0 2px 0 0;
-  outline: none;
-  max-width: 116px;
-}
-
-.dict-lang-select option {
-  color: #0f172a;
-  background: #ffffff;
 }
 
 .subrow-link {

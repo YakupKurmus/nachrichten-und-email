@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
   <title>TextFlow — Nachrichten &amp; E-Mail Studio</title>
-  <link rel="stylesheet" href="styles.css?v=202623" />
+  <link rel="stylesheet" href="styles.css?v=202625" />
 </head>
 <body data-view="home">
   <!-- Ambient Lovable Blue Glow Hintergrund -->
@@ -161,13 +161,7 @@
 
         <!-- Dezente Quick-Meta-Zeile unter der Composer-Box -->
         <div class="composer-subrow">
-          <div class="subrow-left">
-            <span class="char-counter" id="char-counter">0 / 5000 Zeichen</span>
-            <label class="dict-lang-chip" for="dictation-lang-select" title="Diktier-Sprache wählen">
-              <span class="dict-lang-icon" aria-hidden="true">🎙️</span>
-              <select id="dictation-lang-select" class="dict-lang-select" aria-label="Diktier-Sprache wählen"></select>
-            </label>
-          </div>
+          <span class="char-counter" id="char-counter">0 / 5000 Zeichen</span>
           <button type="button" class="subrow-link" id="btn-quick-generate">Text formulieren →</button>
         </div>
       </section>
@@ -640,6 +634,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="textEngine.js?v=202624"></script>
-  <script src="app.js?v=202624"></script>
+  <script src="app.js?v=202625"></script>
 </body>
 </html>

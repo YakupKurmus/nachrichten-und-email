@@ -114,7 +114,6 @@
     ctaSparkles: $('cta-sparkles'),
     ctaSpinner: $('cta-spinner'),
     charCounter: $('char-counter'),
-    dictationLangSelect: $('dictation-lang-select'),
     btnQuickGenerate: $('btn-quick-generate'),
 
     // View 2: Steuerelemente
@@ -411,33 +410,29 @@
     const currentVal = isTranslateMode ? state.sourceLanguage : state.dictationLanguage;
     const sig = `${isTranslateMode ? 't' : 'w'}:${autoLang.code}:${currentVal}`;
 
-    [el.dictationLangSelect, el.ctrlDictationLang].forEach((sel, idx) => {
-      if (!sel) return;
-      if (sel.dataset.sig === sig) {
-        if (sel.value !== currentVal) sel.value = currentVal;
-        return;
-      }
-      sel.dataset.sig = sig;
-      const isCompact = idx === 0;
-      sel.innerHTML = '';
+    const sel = el.ctrlDictationLang;
+    if (!sel) return;
+    if (sel.dataset.sig === sig) {
+      if (sel.value !== currentVal) sel.value = currentVal;
+      return;
+    }
+    sel.dataset.sig = sig;
+    sel.innerHTML = '';
 
-      if (!isTranslateMode) {
-        const autoOpt = document.createElement('option');
-        autoOpt.value = 'auto';
-        autoOpt.textContent = isCompact
-          ? `${autoLang.flag} ${autoLang.label}`
-          : `Auto (${autoLang.flag} ${autoLang.label})`;
-        autoOpt.selected = currentVal === 'auto';
-        sel.appendChild(autoOpt);
-      }
+    if (!isTranslateMode) {
+      const autoOpt = document.createElement('option');
+      autoOpt.value = 'auto';
+      autoOpt.textContent = `Auto (${autoLang.flag} ${autoLang.label})`;
+      autoOpt.selected = currentVal === 'auto';
+      sel.appendChild(autoOpt);
+    }
 
-      window.TextEngine.LANGUAGES.forEach((l) => {
-        const opt = document.createElement('option');
-        opt.value = l.code;
-        opt.textContent = `${l.flag} ${l.label}`;
-        opt.selected = currentVal === l.code;
-        sel.appendChild(opt);
-      });
+    window.TextEngine.LANGUAGES.forEach((l) => {
+      const opt = document.createElement('option');
+      opt.value = l.code;
+      opt.textContent = `${l.flag} ${l.label}`;
+      opt.selected = currentVal === l.code;
+      sel.appendChild(opt);
     });
   }
 
@@ -799,9 +794,6 @@
     }));
 
     el.btnDictate.addEventListener('click', toggleDictation);
-    if (el.dictationLangSelect) {
-      el.dictationLangSelect.addEventListener('change', (e) => setDictationLanguage(e.target.value));
-    }
     if (el.ctrlDictationLang) {
       el.ctrlDictationLang.addEventListener('change', (e) => setDictationLanguage(e.target.value));
     }
