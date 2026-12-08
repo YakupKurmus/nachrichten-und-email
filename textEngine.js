@@ -1725,10 +1725,9 @@ window.TextEngine = (() => {
 
     const prompt = isTranslateMode
       ? [
-          `Übersetze den folgenden Text präzise, natürlich und idiomatisch von ${srcLangObj.label} (${srcLangObj.native}) nach ${langObj.label} (${langObj.native}).`,
-          `Tonalität: ${toneList}. Ansprache: ${options.formality === 'sie' ? 'Sie / höflich' : 'Du / locker'}.`,
-          `Alle Fakten und Absätze bewahren, perfekte Rechtschreibung/Grammatik in ${langObj.label}, keine Erklärungen oder Kommentare hinzufügen. ${options.includeEmojis ? 'Passende Emojis beibehalten oder sparsam nutzen.' : 'Keine neuen Emojis hinzufügen.'}`,
-          prev ? `Alternative, ebenso natürliche Übersetzung erstellen (anderer Satzbau/Wortwahl als vorher): """${prev.slice(0, 350)}"""` : '',
+          `Übersetze den folgenden Text originalgetreu, präzise und sprachlich korrekt von ${srcLangObj.label} (${srcLangObj.native}) nach ${langObj.label} (${langObj.native}).`,
+          'Verändere weder Ton, Stil noch Anrede (Du/Sie) des Originals; füge keine Grußformeln, Kommentare oder Erklärungen hinzu und lasse nichts weg. Bewahre Absatzstruktur und Satzzeichen.',
+          prev ? `Erstelle eine alternative, ebenso originalgetreue und natürliche Übersetzung als zuvor: """${prev.slice(0, 350)}"""` : '',
           'Nur JSON: {"subject":"","body":"..."}',
           `Text:\n"""${options.rawText}"""`
         ].filter(Boolean).join('\n')

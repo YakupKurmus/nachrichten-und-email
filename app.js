@@ -98,6 +98,7 @@
     inputText: $('input-text'),
     btnComposerPlus: $('btn-composer-plus'),
     btnClear: $('btn-clear'),
+    tonePopoverAnchor: $('tone-popover-anchor'),
     btnToneTrigger: $('btn-tone-trigger'),
     composerToneLabel: $('composer-tone-label'),
     toneBackdrop: $('tone-backdrop'),
@@ -121,6 +122,9 @@
     ctrlModeMessage: $('ctrl-mode-message'),
     ctrlModeTranslate: $('ctrl-mode-translate'),
     ctrlEmailFields: $('ctrl-email-fields'),
+    ctrlFormalityRow: $('ctrl-formality-row'),
+    ctrlToneBlock: $('ctrl-tone-block'),
+    ctrlSwitchesBox: $('ctrl-switches-box'),
     inputEmail: $('input-email'),
     salFrau: $('sal-frau'),
     salHerr: $('sal-herr'),
@@ -1098,6 +1102,8 @@
     const toneSummary = state.tones.length > 1 ? `${shortTone} +${state.tones.length - 1}` : shortTone;
 
     el.composerToneLabel.textContent = toneSummary;
+    if (el.tonePopoverAnchor) el.tonePopoverAnchor.hidden = isTranslateMode;
+    if (isTranslateMode && state.tonePopOpen) closeTonePopover();
 
     const senderClean = state.senderName.trim();
     el.heroTitle.innerHTML = isTranslateMode
@@ -1140,10 +1146,17 @@
     el.ctrlModeMessage.classList.toggle('active', isMessage);
     if (el.ctrlModeTranslate) el.ctrlModeTranslate.classList.toggle('active', isTranslateMode);
     el.ctrlEmailFields.hidden = !isEmail;
+    if (el.ctrlFormalityRow) el.ctrlFormalityRow.hidden = isTranslateMode;
+    if (el.ctrlToneBlock) el.ctrlToneBlock.hidden = isTranslateMode;
+    if (el.ctrlSwitchesBox) el.ctrlSwitchesBox.hidden = isTranslateMode;
     if (el.ctrlLangSingle) el.ctrlLangSingle.hidden = isTranslateMode;
     if (el.ctrlLangPair) el.ctrlLangPair.hidden = !isTranslateMode;
     if (el.ctrlOpenTranslatePair) {
       el.ctrlOpenTranslatePair.textContent = `${srcLang.flag} ${srcLang.label} → ${tgtLang.flag} ${tgtLang.label}`;
+    }
+    if (el.btnControlsApply) {
+      const span = el.btnControlsApply.querySelector('span');
+      if (span) span.textContent = isTranslateMode ? 'Übernehmen & übersetzen' : 'Übernehmen & formulieren';
     }
 
     [

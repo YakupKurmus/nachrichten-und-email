@@ -122,7 +122,7 @@
 
             <div class="composer-bar-right">
               <!-- Blauer Tonalität-Dropdown-Trigger (exakt wie "Chat ⌄" im Screenshot!) -->
-              <div class="tone-popover-anchor">
+              <div class="tone-popover-anchor" id="tone-popover-anchor">
                 <button type="button" class="cbar-blue-trigger" id="btn-tone-trigger" aria-haspopup="dialog" aria-expanded="false">
                   <span id="composer-tone-label">Formell</span>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -210,7 +210,7 @@
           </div>
 
           <!-- Ansprache -->
-          <div class="inline-ctrl">
+          <div class="inline-ctrl" id="ctrl-formality-row">
             <span class="ctrl-label">Ansprache</span>
             <div class="glass-seg" role="radiogroup" aria-label="Ansprache">
               <button type="button" class="gseg-btn" id="form-du" data-formality="du">Du</button>
@@ -219,7 +219,7 @@
           </div>
 
           <!-- Tonalität -->
-          <div class="field-block">
+          <div class="field-block" id="ctrl-tone-block">
             <span class="field-label">Tonalität (Mehrfachauswahl)</span>
             <div class="tone-chips" id="tone-list" role="group" aria-label="Tonalitäten"></div>
           </div>
@@ -241,7 +241,7 @@
           </div>
 
           <!-- Schalter: Rechtschreibung & Emojis -->
-          <div class="switches-box">
+          <div class="switches-box" id="ctrl-switches-box">
             <label class="switch-row" for="chk-proofread">
               <span class="ctrl-label">Rechtschreibung &amp; Zeichensetzung</span>
               <span class="switch-control">
@@ -639,7 +639,7 @@
   <!-- Toast (top-center) -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="textEngine.js?v=202622"></script>
-  <script src="app.js?v=202623"></script>
+  <script src="textEngine.js?v=202624"></script>
+  <script src="app.js?v=202624"></script>
 </body>
 </html>
