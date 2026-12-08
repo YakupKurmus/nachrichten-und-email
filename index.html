@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
   <title>TextFlow — Nachrichten &amp; E-Mail Studio</title>
-  <link rel="stylesheet" href="styles.css?v=202614" />
+  <link rel="stylesheet" href="styles.css?v=202615" />
 </head>
 <body data-view="home">
   <!-- Ambient Lovable Blue Glow Hintergrund -->
@@ -20,116 +20,10 @@
 
   <div class="app-shell">
     <!-- =========================================================
-         TOP BAR: Floating Pill Menü oben links + Kreis-Button rechts
-         (Exakt wie im Lovable Mobile Screenshot, in Blautönen)
-         ========================================================= -->
-    <header class="top-bar" role="banner">
-      <div class="menu-anchor">
-        <button type="button" class="workspace-pill" id="btn-menu-pill" aria-haspopup="menu" aria-expanded="false" aria-controls="floating-menu">
-          <img src="app-icon.png" alt="App Icon" class="pill-avatar" width="28" height="28" />
-          <span class="pill-label" id="menu-pill-label">TextFlow · E-Mail</span>
-          <svg class="pill-chevrons" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m7 15 5 5 5-5"/>
-            <path d="m7 9 5-5 5 5"/>
-          </svg>
-        </button>
-
-        <!-- Floating Popover Menü direkt unter dem Pill-Button -->
-        <div class="menu-backdrop" id="menu-backdrop" hidden></div>
-        <div class="floating-menu" id="floating-menu" role="menu" aria-label="App-Menü" hidden>
-          <!-- Status-Zeile (wie "Credits" oben im Screenshot) -->
-          <button type="button" class="fmenu-item fmenu-status" id="fmenu-ai" role="menuitem">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
-            </svg>
-            <span id="fmenu-ai-label">KI-Engine: Lokal</span>
-          </button>
-
-          <div class="fmenu-divider"></div>
-          <div class="fmenu-section-label">Modus</div>
-
-          <button type="button" class="fmenu-item fmenu-mode active" id="fmenu-mode-email" data-mode="email" role="menuitemradio" aria-checked="true">
-            <span class="fmenu-badge blue">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-            </span>
-            <span class="fmenu-text">E-Mail</span>
-            <svg class="fmenu-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          </button>
-
-          <button type="button" class="fmenu-item fmenu-mode" id="fmenu-mode-message" data-mode="message" role="menuitemradio" aria-checked="false">
-            <span class="fmenu-badge cyan">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-            </span>
-            <span class="fmenu-text">Nachricht</span>
-            <svg class="fmenu-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          </button>
-
-          <div class="fmenu-divider"></div>
-
-          <button type="button" class="fmenu-item" id="fmenu-open-controls" role="menuitem">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-            </svg>
-            <span>Steuerelemente &amp; Anrede</span>
-          </button>
-
-          <button type="button" class="fmenu-item" id="fmenu-open-translate" role="menuitem">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"/>
-              <path d="M2 12h20"/>
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-            </svg>
-            <span id="fmenu-lang-label">Übersetzen · Deutsch</span>
-          </button>
-
-          <button type="button" class="fmenu-item" id="fmenu-open-templates" role="menuitem">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="5" x2="12" y2="19"/>
-              <line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
-            <span>Vorlagen &amp; Entwürfe</span>
-          </button>
-
-          <div class="fmenu-divider"></div>
-
-          <button type="button" class="fmenu-item" id="fmenu-open-settings" role="menuitem">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/>
-            </svg>
-            <span>Gemini API &amp; Absender</span>
-          </button>
-
-          <button type="button" class="fmenu-item danger" id="fmenu-reset" role="menuitem">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 6h18"/>
-              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
-              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
-            </svg>
-            <span>Alles zurücksetzen</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Rechts: Runder Glas-Button (Theme / Design) wie das Avatar-Icon im Screenshot -->
-      <div class="top-right">
-        <button type="button" class="avatar-circle-btn" id="btn-theme" title="Hell- / Dunkelmodus wechseln" aria-label="Design wechseln">
-          <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-          </svg>
-          <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" hidden>
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-        </button>
-      </div>
-    </header>
-
-    <!-- =========================================================
-         MAIN CONTENT AREA (3 Views über Floating Bottom Dock)
+         MAIN CONTENT AREA (3 Views über Floating Glass Bottom Dock)
          1. home     -> Lovable Hero + Floating Glass Composer Box
          2. controls -> Alle Steuerelemente (Anrede, Tonalität, Sprache, Optionen)
-         3. result   -> 3 Varianten Ergebnis + Kopieren / Senden
+         3. result   -> Ergebnis + Neu generieren + Kopieren / Teilen
          ========================================================= -->
     <main class="main-stage">
 
@@ -137,6 +31,7 @@
       <section class="stage-view view-home" id="view-home" aria-label="Text schreiben">
         <div class="hero-header">
           <button type="button" class="hero-chip" id="hero-status-chip">
+            <img src="app-icon.png" alt="" class="hero-chip-icon" width="20" height="20" />
             <span id="hero-chip-text">E-Mail · Sie · Formell / Höflich</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </button>
@@ -429,12 +324,99 @@
       </section>
     </main>
 
+    <!-- Floating Glass Popover Menü direkt über dem Bottom Dock -->
+    <div class="menu-backdrop" id="menu-backdrop" hidden></div>
+    <div class="floating-menu" id="floating-menu" role="menu" aria-label="App-Menü" hidden>
+      <div class="fmenu-brand-row">
+        <img src="app-icon.png" alt="App Icon" class="pill-avatar" width="26" height="26" />
+        <span class="fmenu-brand-label" id="menu-pill-label">TextFlow · E-Mail</span>
+      </div>
+
+      <button type="button" class="fmenu-item fmenu-status" id="fmenu-ai" role="menuitem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+        </svg>
+        <span id="fmenu-ai-label">KI-Engine: Lokal</span>
+      </button>
+
+      <div class="fmenu-divider"></div>
+      <div class="fmenu-section-label">Modus</div>
+
+      <button type="button" class="fmenu-item fmenu-mode active" id="fmenu-mode-email" data-mode="email" role="menuitemradio" aria-checked="true">
+        <span class="fmenu-badge blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        </span>
+        <span class="fmenu-text">E-Mail</span>
+        <svg class="fmenu-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </button>
+
+      <button type="button" class="fmenu-item fmenu-mode" id="fmenu-mode-message" data-mode="message" role="menuitemradio" aria-checked="false">
+        <span class="fmenu-badge cyan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+        </span>
+        <span class="fmenu-text">Nachricht</span>
+        <svg class="fmenu-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </button>
+
+      <div class="fmenu-divider"></div>
+
+      <button type="button" class="fmenu-item" id="fmenu-open-controls" role="menuitem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>Steuerelemente &amp; Anrede</span>
+      </button>
+
+      <button type="button" class="fmenu-item" id="fmenu-open-translate" role="menuitem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M2 12h20"/>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <span id="fmenu-lang-label">Übersetzen · Deutsch</span>
+      </button>
+
+      <button type="button" class="fmenu-item" id="fmenu-open-templates" role="menuitem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        <span>Vorlagen &amp; Entwürfe</span>
+      </button>
+
+      <div class="fmenu-divider"></div>
+
+      <button type="button" class="fmenu-item" id="fmenu-open-settings" role="menuitem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+        </svg>
+        <span>Gemini API &amp; Absender</span>
+      </button>
+
+      <button type="button" class="fmenu-item danger" id="fmenu-reset" role="menuitem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18"/>
+          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+        </svg>
+        <span>Alles zurücksetzen</span>
+      </button>
+    </div>
+
     <!-- =========================================================
-         SIGNATURE FLOATING GLASS BOTTOM DOCK (Exakt wie im Screenshot!)
-         3 Icons: Home (Schreiben) · Grid (Steuerelemente) · Chat (Ergebnis)
-         Aktiver Tab in leuchtender blauer Pill!
+         SIGNATURE FLOATING GLASS BOTTOM DOCK
+         Menü (3 Linien ☰) · Home · Steuerelemente · Ergebnis · Design
          ========================================================= -->
     <nav class="floating-dock" role="tablist" aria-label="Hauptnavigation">
+      <button type="button" class="dock-btn dock-action" id="btn-menu-pill" aria-haspopup="menu" aria-expanded="false" aria-controls="floating-menu" aria-label="Menü öffnen" title="Menü (Strg/⌘+M)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="4" y1="6.5" x2="20" y2="6.5"/>
+          <line x1="4" y1="12" x2="20" y2="12"/>
+          <line x1="4" y1="17.5" x2="20" y2="17.5"/>
+        </svg>
+      </button>
+
       <button type="button" class="dock-btn active" id="dock-home" data-view-btn="home" role="tab" aria-selected="true" aria-label="Schreiben" title="Schreiben">
         <svg viewBox="0 0 24 24" fill="currentColor">
           <path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.689-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z"/>
@@ -456,6 +438,16 @@
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
         </svg>
         <span class="dock-dot" id="dock-ready-dot" hidden></span>
+      </button>
+
+      <button type="button" class="dock-btn dock-action" id="btn-theme" aria-label="Hell- / Dunkelmodus wechseln" title="Design wechseln">
+        <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" hidden>
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
       </button>
     </nav>
   </div>
@@ -522,7 +514,7 @@
   <!-- Toast (top-center) -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="textEngine.js?v=202613"></script>
-  <script src="app.js?v=202613"></script>
+  <script src="textEngine.js?v=202615"></script>
+  <script src="app.js?v=202615"></script>
 </body>
 </html>

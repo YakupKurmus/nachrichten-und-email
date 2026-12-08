@@ -241,30 +241,54 @@ button, input, textarea, select {
 .avatar-circle-btn:active { transform: scale(0.96); }
 .avatar-circle-btn svg { width: 19px; height: 19px; }
 
-/* Floating Popover Dropdown Menü direkt unter dem Pill (1:1 wie im Screenshot!) */
+/* Floating Glass Popover Menü direkt über dem Bottom Dock */
 .menu-backdrop {
   position: fixed;
   inset: 0;
   z-index: 65;
-  background: rgba(3, 7, 18, 0.16);
+  background: rgba(3, 7, 18, 0.24);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 .floating-menu {
-  position: absolute;
-  top: calc(100% + 10px);
-  left: 0;
-  width: 282px;
-  max-width: calc(100vw - 28px);
-  border-radius: 22px;
+  position: fixed;
+  bottom: calc(max(16px, env(safe-area-inset-bottom) + 6px) + 74px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(312px, calc(100vw - 28px));
+  max-height: calc(100dvh - 140px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 24px;
   border: 1px solid var(--border-strong);
   background: var(--glass-menu);
   backdrop-filter: saturate(200%) blur(34px);
   -webkit-backdrop-filter: saturate(200%) blur(34px);
   box-shadow: var(--shadow-menu);
-  padding: 6px;
+  padding: 8px;
   z-index: 70;
-  animation: popIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
-  transform-origin: top left;
+  animation: popUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: bottom center;
+}
+
+@keyframes popUp {
+  from { opacity: 0; transform: translate(-50%, 10px) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.fmenu-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 8px;
+}
+
+.fmenu-brand-label {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
 }
 
 @keyframes popIn {
@@ -346,7 +370,7 @@ button, input, textarea, select {
   width: 100%;
   max-width: 780px;
   margin: 0 auto;
-  padding: 6px 16px 16px;
+  padding: calc(max(18px, env(safe-area-inset-top) + 8px)) 16px 16px;
   display: flex;
   flex-direction: column;
 }
@@ -397,6 +421,13 @@ body[data-view="result"] .view-result { display: flex; flex-direction: column; }
 }
 
 .hero-chip:hover { border-color: var(--blue-bright); }
+.hero-chip-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
 .hero-chip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hero-chip svg { width: 14px; height: 14px; color: var(--blue-bright); flex-shrink: 0; }
 
@@ -1255,23 +1286,24 @@ body[data-view="result"] .view-result { display: flex; flex-direction: column; }
   border: none;
   background: transparent;
   color: var(--text);
-  width: 84px;
+  width: 58px;
   height: 50px;
   border-radius: 9999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  opacity: 0.78;
+  opacity: 0.8;
   transition: background 0.2s ease, opacity 0.16s ease, transform 0.14s ease, box-shadow 0.2s ease;
 }
 
 .dock-btn:hover { opacity: 1; }
-.dock-btn:active { transform: scale(0.95); }
-.dock-btn svg { width: 22px; height: 22px; }
+.dock-btn:active { transform: scale(0.94); }
+.dock-btn svg { width: 21px; height: 21px; }
 
-/* Leuchtende blaue Pill für den aktiven Tab (wie die rote Pill im Screenshot!) */
-.dock-btn.active {
+/* Leuchtende blaue Pill für aktiven Tab oder geöffnetes Menü */
+.dock-btn.active,
+.dock-btn[aria-expanded="true"] {
   background: var(--blue-grad);
   color: #ffffff;
   opacity: 1;
@@ -1281,7 +1313,7 @@ body[data-view="result"] .view-result { display: flex; flex-direction: column; }
 .dock-dot {
   position: absolute;
   top: 11px;
-  right: 24px;
+  right: 14px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -1521,10 +1553,8 @@ body[data-view="result"] .view-result { display: flex; flex-direction: column; }
 
   .glass-card { padding: 22px; }
 
-  .variant-tabs {
-    width: auto;
-    display: inline-grid;
-  }
+  .dock-btn { width: 68px; }
+  .dock-dot { right: 19px; }
 
   .glass-sheet {
     bottom: 24px;
@@ -1534,6 +1564,7 @@ body[data-view="result"] .view-result { display: flex; flex-direction: column; }
 }
 
 @media (max-width: 360px) {
-  .dock-btn { width: 72px; }
+  .dock-btn { width: 52px; }
+  .dock-dot { right: 11px; }
   .tone-popover { right: -64px; }
 }
