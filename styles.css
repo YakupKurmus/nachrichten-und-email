@@ -912,7 +912,27 @@ body[data-view="result"] .view-result { display: flex; flex-direction: column; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .card-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .card-head .glass-seg {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .card-head .gseg-btn {
+    padding: 0 8px;
+    font-size: 13px;
+    text-align: center;
+  }
 }
 
 .card-title {
@@ -1028,8 +1048,15 @@ body[data-view="result"] .view-result { display: flex; flex-direction: column; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px 12px;
   min-height: 44px;
+}
+
+.inline-ctrl .mini-pill {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ctrl-label {
