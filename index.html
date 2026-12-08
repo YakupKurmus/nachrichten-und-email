@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
   <title>TextFlow — Nachrichten &amp; E-Mail Studio</title>
-  <link rel="stylesheet" href="styles.css?v=202612" />
+  <link rel="stylesheet" href="styles.css?v=202613" />
 </head>
 <body data-view="home">
   <!-- Ambient Lovable Blue Glow Hintergrund -->
@@ -151,20 +151,19 @@
             <span id="dictation-interim">Höre zu (Deutsch)…</span>
           </div>
 
-          <textarea
+          <div
             id="input-text"
-            name="draft_message_content"
             class="lovable-textarea"
-            rows="4"
-            maxlength="5000"
-            autocomplete="off"
+            contenteditable="plaintext-only"
+            role="textbox"
+            aria-multiline="true"
+            aria-label="Text eingeben"
+            spellcheck="true"
             autocorrect="on"
             autocapitalize="sentences"
-            data-form-type="other"
-            data-lpignore="true"
-            placeholder="Schreibe oder diktiere deinen Text…"
-            aria-label="Text eingeben"
-          ></textarea>
+            enterkeyhint="enter"
+            data-placeholder="Schreibe oder diktiere deinen Text…"
+          ></div>
 
           <!-- Untere Steuerleiste IN der Composer-Box: [+] links | [Tonalität ⌄] [🎙] [✨] rechts -->
           <div class="composer-bar">
@@ -255,8 +254,8 @@
           <!-- E-Mail Felder -->
           <div class="ctrl-group" id="ctrl-email-fields">
             <div class="field-block">
-              <label for="input-email" class="field-label">Empfänger E-Mail</label>
-              <input id="input-email" name="recipient_addr_field" type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="name@beispiel.de" class="glass-input" />
+              <label for="input-email" class="field-label">Empfänger-Adresse</label>
+              <input id="input-email" name="dest_addr_x" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Adresse eingeben (optional)" class="glass-input" />
             </div>
 
             <div class="field-block">
@@ -523,7 +522,7 @@
   <!-- Toast (top-center) -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="textEngine.js?v=202612"></script>
-  <script src="app.js?v=202612"></script>
+  <script src="textEngine.js?v=202613"></script>
+  <script src="app.js?v=202613"></script>
 </body>
 </html>

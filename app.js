@@ -167,6 +167,9 @@
      Init & Persistence
      ========================================================================== */
   function init() {
+    if (el.inputText && el.inputText.contentEditable !== 'plaintext-only') {
+      el.inputText.contentEditable = 'true';
+    }
     loadPrefs();
     loadDrafts();
     renderTones();
@@ -178,6 +181,19 @@
     el.glassSheet.inert = true;
     setView('home');
     syncUI();
+  }
+
+  function getComposerText() {
+    if (!el.inputText) return '';
+    let txt = (el.inputText.innerText || '').replace(/\r\n/g, '\n');
+    if (txt === '\n') txt = '';
+    return txt;
+  }
+
+  function setComposerText(val) {
+    if (!el.inputText) return;
+    const clean = String(val || '').slice(0, 5000);
+    el.inputText.textContent = clean;
   }
 
   function loadPrefs() {
@@ -318,7 +334,7 @@
 
         el.inputRecipient.value = state.recipientName;
         el.inputSubject.value = state.customSubject;
-        el.inputText.value = state.rawText;
+        setComposerText(state.rawText);
 
         renderTones();
         syncUI();
@@ -360,7 +376,7 @@
         el.inputRecipient.value = state.recipientName;
         el.inputEmail.value = state.recipientEmail;
         el.inputSubject.value = state.customSubject;
-        el.inputText.value = state.rawText;
+        setComposerText(state.rawText);
 
         renderTones();
         renderLanguages();
@@ -411,16 +427,29 @@
     el.btnTheme.addEventListener('click', toggleTheme);
     el.heroStatusChip.addEventListener('click', () => setView('controls'));
 
-    // Composer
-    el.inputText.addEventListener('input', (e) => {
-      state.rawText = e.target.value.slice(0, 5000);
-      if (e.target.value.length > 5000) e.target.value = state.rawText;
-      autoGrowComposer();
+    // Composer (contenteditable plaintext-only -> verhindert iOS Kontakt-Autofill zuverlässig)
+    el.inputText.addEventListener('input', () => {
+      let val = getComposerText();
+      if (!val.length && el.inputText.innerHTML !== '') {
+        el.inputText.innerHTML = '';
+      }
+      if (val.length > 5000) {
+        val = val.slice(0, 5000);
+        setComposerText(val);
+      }
+      state.rawText = val;
       syncUI();
       if (!state.rawText.trim()) {
         state.result = null;
         renderResult();
       }
+    });
+
+    el.inputText.addEventListener('paste', (e) => {
+      if (el.inputText.contentEditable === 'plaintext-only') return;
+      e.preventDefault();
+      const plain = (e.clipboardData || window.clipboardData)?.getData('text/plain') || '';
+      if (plain) document.execCommand('insertText', false, plain);
     });
 
     el.btnComposerPlus.addEventListener('click', () => {
@@ -432,8 +461,7 @@
       state.rawText = '';
       state.result = null;
       state.attempt = 0;
-      el.inputText.value = '';
-      autoGrowComposer();
+      setComposerText('');
       syncUI();
       renderResult();
       el.inputText.focus();
@@ -708,9 +736,10 @@
       ? `Was geht dir durch<br/>den Kopf, ${esc(senderClean)}?`
       : (isEmail ? 'Was möchtest du<br/>heute schreiben?' : 'Welche Nachricht<br/>möchtest du senden?');
 
-    el.inputText.placeholder = isEmail
-      ? 'Schreibe oder diktiere deine E-Mail-Stichpunkte…'
-      : 'Schreibe oder diktiere deine Nachricht…';
+    el.inputText.setAttribute(
+      'data-placeholder',
+      isEmail ? 'Schreibe oder diktiere deine Stichpunkte…' : 'Schreibe oder diktiere deine Nachricht…'
+    );
 
     el.btnClear.hidden = !state.rawText.length;
     el.charCounter.textContent = `${state.rawText.length} / 5000 Zeichen`;
@@ -759,10 +788,7 @@
     el.dockReadyDot.hidden = !hasResult;
   }
 
-  function autoGrowComposer() {
-    el.inputText.style.height = 'auto';
-    el.inputText.style.height = `${Math.min(Math.max(el.inputText.scrollHeight, 108), 260)}px`;
-  }
+  function autoGrowComposer() {}
 
   function autoResize(ta) {
     if (!ta) return;
@@ -1072,7 +1098,7 @@
     el.inputEmail.value = '';
     el.inputRecipient.value = '';
     el.inputSubject.value = '';
-    el.inputText.value = '';
+    setComposerText('');
     autoGrowComposer();
 
     renderTones();
@@ -1125,7 +1151,7 @@
       }
       const combined = (dictationBase + finalChunk + interim).trim().slice(0, 5000);
       state.rawText = combined;
-      el.inputText.value = combined;
+      setComposerText(combined);
       autoGrowComposer();
       el.dictationInterim.textContent = interim.trim() || 'Höre zu (Deutsch)…';
       syncUI();

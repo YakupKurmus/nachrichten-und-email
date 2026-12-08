@@ -457,18 +457,26 @@ body[data-view="result"] .view-result { display: flex; flex-direction: column; }
   width: 100%;
   min-height: 108px;
   max-height: 38vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   border: none;
   background: transparent;
   color: var(--text);
   font-size: 16.5px;
   line-height: 1.55;
   padding: 4px 4px 2px;
-  resize: none;
+  white-space: pre-wrap;
+  word-break: break-word;
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
   outline: none;
 }
 
-.lovable-textarea::placeholder {
+.lovable-textarea:empty::before {
+  content: attr(data-placeholder);
   color: var(--text-soft);
+  pointer-events: none;
 }
 
 /* Untere Steuerleiste IN der Composer-Box: [+] | [Tonalität ⌄] [🎙] [✨] */
