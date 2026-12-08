@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-theme="dark">
+<html lang="de" data-theme="dark" data-palette="blau">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
   <title>TextFlow — Nachrichten &amp; E-Mail Studio</title>
-  <link rel="stylesheet" href="styles.css?v=202615" />
+  <link rel="stylesheet" href="styles.css?v=202616" />
 </head>
 <body data-view="home">
   <!-- Ambient Lovable Blue Glow Hintergrund -->
@@ -30,11 +30,6 @@
       <!-- VIEW 1: SCHREIBEN (Lovable Hero + Glass Composer mit +, Tonalität ⌄, 🎙, Senden) -->
       <section class="stage-view view-home" id="view-home" aria-label="Text schreiben">
         <div class="hero-header">
-          <button type="button" class="hero-chip" id="hero-status-chip">
-            <img src="app-icon.png" alt="" class="hero-chip-icon" width="20" height="20" />
-            <span id="hero-chip-text">E-Mail · Sie · Formell / Höflich</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </button>
           <h1 class="hero-title" id="hero-title">Was möchtest du<br/>heute schreiben?</h1>
         </div>
 
@@ -368,6 +363,17 @@
         <span>Steuerelemente &amp; Anrede</span>
       </button>
 
+      <button type="button" class="fmenu-item" id="fmenu-open-design" role="menuitem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+          <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+          <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+          <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+        </svg>
+        <span id="fmenu-design-label">Design · Blautöne</span>
+      </button>
+
       <button type="button" class="fmenu-item" id="fmenu-open-translate" role="menuitem">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"/>
@@ -469,6 +475,19 @@
     </div>
 
     <div class="sheet-body">
+      <!-- Sheet Tab: Design (10 Farbwelten + Hell/Dunkel) -->
+      <div class="sheet-section" id="sheet-design" hidden>
+        <div class="inline-ctrl">
+          <span class="ctrl-label">Darstellung</span>
+          <div class="glass-seg" role="radiogroup" aria-label="Hell- oder Dunkelmodus">
+            <button type="button" class="gseg-btn active" id="design-dark" data-theme-choice="dark">Dunkel</button>
+            <button type="button" class="gseg-btn" id="design-light" data-theme-choice="light">Hell</button>
+          </div>
+        </div>
+        <div class="sheet-subhead">Farbdesign wählen</div>
+        <div class="design-grid" id="design-grid" role="radiogroup" aria-label="Farbdesign wählen"></div>
+      </div>
+
       <!-- Sheet Tab: Übersetzen (12 Sprachen) -->
       <div class="sheet-section" id="sheet-translate" hidden>
         <div class="lang-grid" id="lang-grid" role="radiogroup" aria-label="Zielsprache wählen"></div>
@@ -514,7 +533,7 @@
   <!-- Toast (top-center) -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="textEngine.js?v=202615"></script>
-  <script src="app.js?v=202615"></script>
+  <script src="textEngine.js?v=202616"></script>
+  <script src="app.js?v=202616"></script>
 </body>
 </html>

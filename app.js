@@ -9,6 +9,19 @@
 
   const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 
+  const PALETTES = [
+    { id: 'blau', label: 'Blautöne', swatch: 'linear-gradient(135deg, #2563eb, #38bdf8)', darkMeta: '#050914', lightMeta: '#eef5ff' },
+    { id: 'grau', label: 'Grautöne', swatch: 'linear-gradient(135deg, #475569, #cbd5e1)', darkMeta: '#0a0c10', lightMeta: '#f1f3f6' },
+    { id: 'lila', label: 'Lilatöne', swatch: 'linear-gradient(135deg, #9333ea, #d8b4fe)', darkMeta: '#10081c', lightMeta: '#f7f2ff' },
+    { id: 'violett', label: 'Violetttöne', swatch: 'linear-gradient(135deg, #5b21b6, #818cf8)', darkMeta: '#0b071c', lightMeta: '#f3f1ff' },
+    { id: 'gruen', label: 'Grüntöne', swatch: 'linear-gradient(135deg, #059669, #34d399)', darkMeta: '#04120c', lightMeta: '#effdf6' },
+    { id: 'tuerkis', label: 'Türkistöne', swatch: 'linear-gradient(135deg, #0d9488, #2dd4bf)', darkMeta: '#041216', lightMeta: '#eefdfa' },
+    { id: 'orange', label: 'Orangetöne', swatch: 'linear-gradient(135deg, #ea580c, #fbbf24)', darkMeta: '#160a04', lightMeta: '#fff7ed' },
+    { id: 'braun', label: 'Brauntöne', swatch: 'linear-gradient(135deg, #8b4c24, #d99b66)', darkMeta: '#130c08', lightMeta: '#faf4ef' },
+    { id: 'olive', label: 'Olivetöne', swatch: 'linear-gradient(135deg, #5c7520, #b5d15c)', darkMeta: '#0d1107', lightMeta: '#f6f8ef' },
+    { id: 'beige', label: 'Beigetöne', swatch: 'linear-gradient(135deg, #9c7e54, #ecd4b2)', darkMeta: '#15120d', lightMeta: '#faf6ef' }
+  ];
+
   const state = {
     view: 'home', // 'home' | 'controls' | 'result'
     mode: 'email', // 'email' | 'message'
@@ -25,6 +38,7 @@
     senderName: '',
     geminiApiKey: '',
     theme: 'dark',
+    palette: 'blau',
     loading: false,
     result: null, // { subject, body } | null
     attempt: 0,
@@ -33,7 +47,7 @@
     isRecording: false,
     menuOpen: false,
     tonePopOpen: false,
-    sheetType: null, // 'translate' | 'templates' | 'settings' | null
+    sheetType: null, // 'design' | 'translate' | 'templates' | 'settings' | null
     drafts: []
   };
 
@@ -50,6 +64,8 @@
     fmenuModeEmail: $('fmenu-mode-email'),
     fmenuModeMessage: $('fmenu-mode-message'),
     fmenuOpenControls: $('fmenu-open-controls'),
+    fmenuOpenDesign: $('fmenu-open-design'),
+    fmenuDesignLabel: $('fmenu-design-label'),
     fmenuOpenTranslate: $('fmenu-open-translate'),
     fmenuLangLabel: $('fmenu-lang-label'),
     fmenuOpenTemplates: $('fmenu-open-templates'),
@@ -60,8 +76,6 @@
     iconMoon: $('icon-moon'),
 
     // View 1: Home Composer
-    heroStatusChip: $('hero-status-chip'),
-    heroChipText: $('hero-chip-text'),
     heroTitle: $('hero-title'),
     dictationLive: $('dictation-live'),
     dictationInterim: $('dictation-interim'),
@@ -141,6 +155,10 @@
     glassSheet: $('glass-sheet'),
     sheetTitle: $('sheet-title'),
     btnSheetClose: $('btn-sheet-close'),
+    sheetDesign: $('sheet-design'),
+    designDark: $('design-dark'),
+    designLight: $('design-light'),
+    designGrid: $('design-grid'),
     sheetTranslate: $('sheet-translate'),
     sheetTemplates: $('sheet-templates'),
     sheetSettings: $('sheet-settings'),
@@ -173,10 +191,12 @@
     loadPrefs();
     loadDrafts();
     renderTones();
+    renderDesigns();
     renderLanguages();
     renderTemplates();
     renderDrafts();
     bindEvents();
+    applyPalette(state.palette);
     applyTheme(state.theme);
     el.glassSheet.inert = true;
     setView('home');
@@ -206,6 +226,9 @@
       if (v3.theme === 'light' || v3.theme === 'dark') {
         state.theme = v3.theme;
       }
+      if (v3.palette && PALETTES.some((p) => p.id === v3.palette)) {
+        state.palette = v3.palette;
+      }
       if (merged.senderName) {
         state.senderName = merged.senderName;
         el.inputSender.value = merged.senderName;
@@ -221,6 +244,7 @@
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify({
         theme: state.theme,
+        palette: state.palette,
         senderName: state.senderName,
         geminiApiKey: state.geminiApiKey
       }));
@@ -278,6 +302,27 @@
         btn.addEventListener('click', () => toggleTone(t.id));
         container.appendChild(btn);
       });
+    });
+  }
+
+  function renderDesigns() {
+    el.designGrid.innerHTML = '';
+    PALETTES.forEach((p) => {
+      const active = state.palette === p.id;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `design-card${active ? ' active' : ''}`;
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', String(active));
+      btn.innerHTML = `<span class="design-swatch" style="background:${p.swatch}"></span><span class="design-name">${p.label}</span><svg class="design-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+      btn.addEventListener('click', () => {
+        applyPalette(p.id);
+        savePrefs();
+        renderDesigns();
+        syncUI();
+        showToast(`Design: ${p.label}`);
+      });
+      el.designGrid.appendChild(btn);
     });
   }
 
@@ -419,13 +464,15 @@
     el.fmenuModeEmail.addEventListener('click', () => { switchMode('email'); closeMenu(); });
     el.fmenuModeMessage.addEventListener('click', () => { switchMode('message'); closeMenu(); });
     el.fmenuOpenControls.addEventListener('click', () => { closeMenu(); setView('controls'); });
+    el.fmenuOpenDesign.addEventListener('click', () => { closeMenu(); openSheet('design'); });
     el.fmenuOpenTranslate.addEventListener('click', () => { closeMenu(); openSheet('translate'); });
     el.fmenuOpenTemplates.addEventListener('click', () => { closeMenu(); openSheet('templates'); });
     el.fmenuOpenSettings.addEventListener('click', () => { closeMenu(); openSheet('settings'); });
     el.fmenuReset.addEventListener('click', () => { closeMenu(); resetAll(); });
 
     el.btnTheme.addEventListener('click', toggleTheme);
-    el.heroStatusChip.addEventListener('click', () => setView('controls'));
+    el.designDark.addEventListener('click', () => { applyTheme('dark'); savePrefs(); });
+    el.designLight.addEventListener('click', () => { applyTheme('light'); savePrefs(); });
 
     // Composer (contenteditable plaintext-only -> verhindert iOS Kontakt-Autofill zuverlässig)
     el.inputText.addEventListener('input', () => {
@@ -671,11 +718,13 @@
   function openSheet(type) {
     state.sheetType = type;
     const titles = {
+      design: 'Design & Farbwelt',
       translate: 'Sprache wählen (12 Sprachen)',
       templates: 'Vorlagen & Entwürfe',
       settings: 'Gemini API & Absender'
     };
     el.sheetTitle.textContent = titles[type] || 'Optionen';
+    el.sheetDesign.hidden = type !== 'design';
     el.sheetTranslate.hidden = type !== 'translate';
     el.sheetTemplates.hidden = type !== 'templates';
     el.sheetSettings.hidden = type !== 'settings';
@@ -716,8 +765,10 @@
     const hasGemini = Boolean(state.geminiApiKey);
     const hasResult = Boolean(state.result && state.result.body);
 
+    const activePalette = PALETTES.find((p) => p.id === state.palette) || PALETTES[0];
     el.menuPillLabel.textContent = isEmail ? 'TextFlow · E-Mail' : 'TextFlow · Nachricht';
     el.fmenuAiLabel.textContent = hasGemini ? 'KI-Engine: Gemini KI' : 'KI-Engine: Lokal';
+    el.fmenuDesignLabel.textContent = `Design · ${activePalette.label}`;
     el.fmenuLangLabel.textContent = `Übersetzen · ${lang.label}`;
     el.fmenuModeEmail.classList.toggle('active', isEmail);
     el.fmenuModeEmail.setAttribute('aria-checked', String(isEmail));
@@ -729,7 +780,6 @@
     const toneSummary = state.tones.length > 1 ? `${shortTone} +${state.tones.length - 1}` : shortTone;
 
     el.composerToneLabel.textContent = toneSummary;
-    el.heroChipText.textContent = `${isEmail ? 'E-Mail' : 'Nachricht'} · ${state.formality === 'sie' ? 'Sie' : 'Du'} · ${toneSummary}${isTranslated ? ` · ${lang.flag}` : ''}`;
 
     const senderClean = state.senderName.trim();
     el.heroTitle.innerHTML = senderClean
@@ -1189,15 +1239,28 @@
   /* ==========================================================================
      Theme & Toast
      ========================================================================== */
+  function applyPalette(paletteId) {
+    const pal = PALETTES.find((p) => p.id === paletteId) || PALETTES[0];
+    state.palette = pal.id;
+    document.documentElement.setAttribute('data-palette', pal.id);
+    updateMetaThemeColor();
+  }
+
+  function updateMetaThemeColor() {
+    if (!el.metaThemeColor) return;
+    const pal = PALETTES.find((p) => p.id === state.palette) || PALETTES[0];
+    el.metaThemeColor.setAttribute('content', state.theme === 'dark' ? pal.darkMeta : pal.lightMeta);
+  }
+
   function applyTheme(theme) {
     state.theme = theme;
     const isDark = theme === 'dark';
     document.documentElement.setAttribute('data-theme', theme);
     el.iconSun.hidden = !isDark;
     el.iconMoon.hidden = isDark;
-    if (el.metaThemeColor) {
-      el.metaThemeColor.setAttribute('content', isDark ? '#060b18' : '#eef5ff');
-    }
+    if (el.designDark) el.designDark.classList.toggle('active', isDark);
+    if (el.designLight) el.designLight.classList.toggle('active', !isDark);
+    updateMetaThemeColor();
   }
 
   function toggleTheme() {
