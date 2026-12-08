@@ -37,6 +37,7 @@
     targetLanguage: 'de', // Zielsprache für E-Mail/Nachricht
     sourceLanguage: 'de', // Ausgangssprache im Übersetzen-Modus (Von)
     translateTarget: 'en', // Zielsprache im Übersetzen-Modus (Nach)
+    dictationLanguage: 'auto', // 'auto' (folgt ausgewählter Sprache) oder Sprachcode
     langPickerSlot: 'target', // 'source' | 'target'
     senderName: '',
     geminiApiKey: '',
@@ -107,10 +108,12 @@
     btnDictate: $('btn-dictate'),
     iconMic: $('icon-mic'),
     iconMicOff: $('icon-mic-off'),
+    micLangBadge: $('mic-lang-badge'),
     btnGenerate: $('btn-generate'),
     ctaSparkles: $('cta-sparkles'),
     ctaSpinner: $('cta-spinner'),
     charCounter: $('char-counter'),
+    dictationLangSelect: $('dictation-lang-select'),
     btnQuickGenerate: $('btn-quick-generate'),
 
     // View 2: Steuerelemente
@@ -130,6 +133,7 @@
     ctrlLangSingle: $('ctrl-lang-single'),
     ctrlLangPair: $('ctrl-lang-pair'),
     ctrlOpenTranslatePair: $('ctrl-open-translate-pair'),
+    ctrlDictationLang: $('ctrl-dictation-lang'),
     quickLang: $('quick-lang'),
     chkProofread: $('chk-proofread'),
     chkEmojis: $('chk-emojis'),
@@ -272,6 +276,9 @@
       if (v3.translateTarget && window.TextEngine.LANGUAGES.some((l) => l.code === v3.translateTarget)) {
         state.translateTarget = v3.translateTarget;
       }
+      if (v3.dictationLanguage === 'auto' || (v3.dictationLanguage && window.TextEngine.LANGUAGES.some((l) => l.code === v3.dictationLanguage))) {
+        state.dictationLanguage = v3.dictationLanguage;
+      }
       if (state.sourceLanguage === state.translateTarget) {
         state.translateTarget = state.sourceLanguage === 'de' ? 'en' : 'de';
       }
@@ -286,7 +293,8 @@
         senderName: state.senderName,
         geminiApiKey: state.geminiApiKey,
         sourceLanguage: state.sourceLanguage,
-        translateTarget: state.translateTarget
+        translateTarget: state.translateTarget,
+        dictationLanguage: state.dictationLanguage
       }));
     } catch (_) {}
   }
@@ -378,6 +386,95 @@
     return getLangByCode(state.translateTarget);
   }
 
+  function getAutoDictationLang() {
+    return state.mode === 'translate'
+      ? getSourceLang()
+      : getLangByCode(state.targetLanguage);
+  }
+
+  function getDictationLang() {
+    if (state.mode === 'translate') {
+      return getSourceLang();
+    }
+    return state.dictationLanguage === 'auto'
+      ? getAutoDictationLang()
+      : getLangByCode(state.dictationLanguage);
+  }
+
+  function renderDictationLangSelects() {
+    const autoLang = getAutoDictationLang();
+    const isTranslateMode = state.mode === 'translate';
+    const currentVal = isTranslateMode ? state.sourceLanguage : state.dictationLanguage;
+    const sig = `${isTranslateMode ? 't' : 'w'}:${autoLang.code}:${currentVal}`;
+
+    [el.dictationLangSelect, el.ctrlDictationLang].forEach((sel, idx) => {
+      if (!sel) return;
+      if (sel.dataset.sig === sig) {
+        if (sel.value !== currentVal) sel.value = currentVal;
+        return;
+      }
+      sel.dataset.sig = sig;
+      const isCompact = idx === 0;
+      sel.innerHTML = '';
+
+      if (!isTranslateMode) {
+        const autoOpt = document.createElement('option');
+        autoOpt.value = 'auto';
+        autoOpt.textContent = isCompact
+          ? `${autoLang.flag} ${autoLang.label}`
+          : `Auto (${autoLang.flag} ${autoLang.label})`;
+        autoOpt.selected = currentVal === 'auto';
+        sel.appendChild(autoOpt);
+      }
+
+      window.TextEngine.LANGUAGES.forEach((l) => {
+        const opt = document.createElement('option');
+        opt.value = l.code;
+        opt.textContent = `${l.flag} ${l.label}`;
+        opt.selected = currentVal === l.code;
+        sel.appendChild(opt);
+      });
+    });
+  }
+
+  function setDictationLanguage(val) {
+    if (state.mode === 'translate') {
+      if (val && val !== 'auto' && val !== state.sourceLanguage) {
+        if (val === state.translateTarget) {
+          state.translateTarget = state.sourceLanguage;
+        }
+        state.sourceLanguage = val;
+        savePrefs();
+        renderLanguages();
+        syncUI();
+        const src = getSourceLang();
+        const tgt = getTranslateTargetLang();
+        showToast(`Diktieren & Von: ${src.flag} ${src.label} → ${tgt.flag} ${tgt.label}`);
+        restartDictationIfActive();
+      }
+      return;
+    }
+
+    state.dictationLanguage = val === 'auto' ? 'auto' : val;
+    savePrefs();
+    syncUI();
+    const dl = getDictationLang();
+    showToast(
+      state.dictationLanguage === 'auto'
+        ? `Diktier-Sprache: Auto (${dl.flag} ${dl.label})`
+        : `Diktier-Sprache: ${dl.flag} ${dl.label}`
+    );
+    restartDictationIfActive();
+  }
+
+  function restartDictationIfActive() {
+    if (!state.isRecording) return;
+    stopDictation();
+    setTimeout(() => {
+      startDictation();
+    }, 120);
+  }
+
   function setLangPickerSlot(slot) {
     state.langPickerSlot = slot === 'source' ? 'source' : 'target';
     renderLanguages();
@@ -460,6 +557,7 @@
     const src = getSourceLang();
     const tgt = getTranslateTargetLang();
     showToast(`${src.flag} ${src.label} → ${tgt.flag} ${tgt.label}`);
+    restartDictationIfActive();
 
     if (state.mode === 'translate' && state.rawText.trim() && state.result) {
       generateResult({ regenerate: false, openResultTab: false });
@@ -476,6 +574,7 @@
     const src = getSourceLang();
     const tgt = getTranslateTargetLang();
     showToast(`Getauscht: ${src.flag} ${src.label} → ${tgt.flag} ${tgt.label}`);
+    restartDictationIfActive();
     if (state.mode === 'translate' && state.rawText.trim() && state.result) {
       generateResult({ regenerate: false, openResultTab: false });
     }
@@ -493,6 +592,7 @@
     syncUI();
     const lang = getLangByCode(code);
     showToast(code === 'de' ? 'Sprache: Deutsch' : `Zielsprache: ${lang.flag} ${lang.label}`);
+    restartDictationIfActive();
     if (fromSheet) closeSheet();
     if (state.mode !== 'translate' && state.rawText.trim() && state.result) {
       generateResult({ regenerate: false, openResultTab: false });
@@ -695,6 +795,12 @@
     }));
 
     el.btnDictate.addEventListener('click', toggleDictation);
+    if (el.dictationLangSelect) {
+      el.dictationLangSelect.addEventListener('change', (e) => setDictationLanguage(e.target.value));
+    }
+    if (el.ctrlDictationLang) {
+      el.ctrlDictationLang.addEventListener('change', (e) => setDictationLanguage(e.target.value));
+    }
     el.btnGenerate.addEventListener('click', () => generateResult({ regenerate: false, openResultTab: true }));
     el.btnQuickGenerate.addEventListener('click', () => generateResult({ regenerate: false, openResultTab: true }));
 
@@ -929,6 +1035,7 @@
     else if (mode === 'email') state.formality = 'sie';
     syncUI();
     renderResult();
+    restartDictationIfActive();
     if (mode === 'translate') {
       const src = getSourceLang();
       const tgt = getTranslateTargetLang();
@@ -1005,6 +1112,14 @@
         ? `Text auf ${srcLang.label} eingeben oder diktieren…`
         : (isEmail ? 'Schreibe oder diktiere deine Stichpunkte…' : 'Schreibe oder diktiere deine Nachricht…')
     );
+
+    const dictLang = getDictationLang();
+    el.inputText.setAttribute('lang', dictLang.code);
+    el.inputText.setAttribute('dir', dictLang.rtl ? 'rtl' : 'ltr');
+    if (el.micLangBadge) el.micLangBadge.textContent = dictLang.code.toUpperCase();
+    el.btnDictate.title = `Auf ${dictLang.label} diktieren (Strg/⌘+D)`;
+    el.btnDictate.setAttribute('aria-label', `Auf ${dictLang.label} diktieren`);
+    renderDictationLangSelects();
 
     if (el.btnQuickGenerate) {
       el.btnQuickGenerate.textContent = isTranslateMode ? 'Text übersetzen →' : 'Text formulieren →';
@@ -1416,7 +1531,7 @@
   }
 
   /* ==========================================================================
-     Dictation (Web Speech API, de-DE)
+     Dictation (Web Speech API — folgt automatisch der ausgewählten Sprache)
      ========================================================================== */
   function toggleDictation() {
     if (state.isRecording) stopDictation();
@@ -1430,51 +1545,68 @@
       return;
     }
 
-    const dictLang = state.mode === 'translate' ? getSourceLang() : getLangByCode('de');
-    recognition = new SR();
-    recognition.lang = dictLang.speech || 'de-DE';
-    recognition.continuous = true;
-    recognition.interimResults = true;
+    const dictLang = getDictationLang();
+    const rec = new SR();
+    recognition = rec;
+    rec.lang = dictLang.speech || 'de-DE';
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
 
     dictationBase = state.rawText.trim() ? `${state.rawText.trim()} ` : '';
-    let finalChunk = '';
 
-    recognition.onstart = () => {
+    rec.onstart = () => {
+      if (recognition !== rec) return;
       state.isRecording = true;
       el.btnDictate.classList.add('listening');
       el.btnDictate.setAttribute('aria-pressed', 'true');
       el.iconMic.hidden = true;
       el.iconMicOff.hidden = false;
       el.dictationLive.hidden = false;
-      el.dictationInterim.textContent = `Höre zu (${dictLang.label})…`;
+      el.dictationInterim.textContent = `${dictLang.flag} Höre zu (${dictLang.label})…`;
     };
 
-    recognition.onresult = (e) => {
-      let interim = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const t = e.results[i][0].transcript;
-        if (e.results[i].isFinal) finalChunk += `${t.trim()} `;
-        else interim += t;
+    rec.onresult = (e) => {
+      if (recognition !== rec) return;
+      let finalText = '';
+      let interimText = '';
+      for (let i = 0; i < e.results.length; i++) {
+        const alt = e.results[i] && e.results[i][0];
+        const t = alt && alt.transcript ? alt.transcript : '';
+        if (e.results[i].isFinal) finalText += `${t.trim()} `;
+        else interimText += t;
       }
-      const combined = (dictationBase + finalChunk + interim).trim().slice(0, 5000);
+      const combined = (dictationBase + finalText + interimText).trim().slice(0, 5000);
       state.rawText = combined;
       setComposerText(combined);
       autoGrowComposer();
-      el.dictationInterim.textContent = interim.trim() || `Höre zu (${dictLang.label})…`;
+      el.dictationInterim.textContent = interimText.trim() || `${dictLang.flag} Höre zu (${dictLang.label})…`;
       syncUI();
     };
 
-    recognition.onerror = (e) => {
-      if (e.error === 'not-allowed') showToast('Bitte Mikrofonzugriff erlauben.');
+    rec.onerror = (e) => {
+      if (recognition !== rec) return;
+      const errMap = {
+        'not-allowed': 'Bitte Mikrofonzugriff erlauben.',
+        'service-not-allowed': 'Spracherkennung im Browser nicht erlaubt.',
+        'language-not-supported': `Diktieren auf ${dictLang.label} wird von diesem Gerät nicht unterstützt.`,
+        'audio-capture': 'Kein Mikrofon gefunden.',
+        'network': 'Netzwerkfehler bei der Spracherkennung.',
+        'no-speech': `Keine Sprache erkannt (${dictLang.label}).`
+      };
+      if (e && e.error && errMap[e.error]) {
+        showToast(errMap[e.error], 3500);
+      }
       stopDictation();
     };
 
-    recognition.onend = () => {
+    rec.onend = () => {
+      if (recognition !== rec) return;
       if (state.isRecording) stopDictation();
     };
 
     try {
-      recognition.start();
+      rec.start();
     } catch (_) {
       stopDictation();
     }

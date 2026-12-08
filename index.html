@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
   <title>TextFlow — Nachrichten &amp; E-Mail Studio</title>
-  <link rel="stylesheet" href="styles.css?v=202622" />
+  <link rel="stylesheet" href="styles.css?v=202623" />
 </head>
 <body data-view="home">
   <!-- Ambient Lovable Blue Glow Hintergrund -->
@@ -131,8 +131,8 @@
                 </button>
               </div>
 
-              <!-- Mikrofon / Diktieren (exakt wie das Mic-Icon im Screenshot!) -->
-              <button type="button" class="cbar-icon-btn" id="btn-dictate" aria-pressed="false" title="Text diktieren (Strg/⌘+D)" aria-label="Text diktieren">
+              <!-- Mikrofon / Diktieren (mit Sprach-Badge für aktive Diktiersprache) -->
+              <button type="button" class="cbar-icon-btn mic-btn" id="btn-dictate" aria-pressed="false" title="Text diktieren (Strg/⌘+D)" aria-label="Text diktieren">
                 <svg id="icon-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
                   <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
@@ -145,6 +145,7 @@
                   <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/>
                   <line x1="12" y1="19" x2="12" y2="22"/>
                 </svg>
+                <span class="mic-lang-badge" id="mic-lang-badge" aria-hidden="true">DE</span>
               </button>
 
               <!-- Rechts: Hauptaktion (Text neu formulieren) -->
@@ -160,7 +161,13 @@
 
         <!-- Dezente Quick-Meta-Zeile unter der Composer-Box -->
         <div class="composer-subrow">
-          <span class="char-counter" id="char-counter">0 / 5000 Zeichen</span>
+          <div class="subrow-left">
+            <span class="char-counter" id="char-counter">0 / 5000 Zeichen</span>
+            <label class="dict-lang-chip" for="dictation-lang-select" title="Diktier-Sprache wählen">
+              <span class="dict-lang-icon" aria-hidden="true">🎙️</span>
+              <select id="dictation-lang-select" class="dict-lang-select" aria-label="Diktier-Sprache wählen"></select>
+            </label>
+          </div>
           <button type="button" class="subrow-link" id="btn-quick-generate">Text formulieren →</button>
         </div>
       </section>
@@ -225,6 +232,12 @@
           <div class="inline-ctrl" id="ctrl-lang-pair" hidden>
             <span class="ctrl-label">Sprachpaar</span>
             <button type="button" class="mini-pill" id="ctrl-open-translate-pair">🇩🇪 Deutsch → 🇬🇧 Englisch</button>
+          </div>
+
+          <!-- Diktier-Sprache -->
+          <div class="inline-ctrl">
+            <label for="ctrl-dictation-lang" class="ctrl-label">Diktier-Sprache</label>
+            <select id="ctrl-dictation-lang" class="glass-select" aria-label="Diktier-Sprache wählen"></select>
           </div>
 
           <!-- Schalter: Rechtschreibung & Emojis -->
@@ -627,6 +640,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="textEngine.js?v=202622"></script>
-  <script src="app.js?v=202622"></script>
+  <script src="app.js?v=202623"></script>
 </body>
 </html>
