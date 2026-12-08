@@ -175,6 +175,7 @@
     renderDrafts();
     bindEvents();
     applyTheme(state.theme);
+    el.glassSheet.inert = true;
     setView('home');
     syncUI();
   }
@@ -586,6 +587,11 @@
     closeMenu();
     closeTonePopover();
 
+    ['home', 'controls', 'result'].forEach((v) => {
+      const sec = $(`view-${v}`);
+      if (sec) sec.inert = v !== view;
+    });
+
     document.querySelectorAll('[data-view-btn]').forEach((btn) => {
       const on = btn.dataset.viewBtn === view;
       btn.classList.toggle('active', on);
@@ -647,12 +653,14 @@
     el.sheetSettings.hidden = type !== 'settings';
     el.sheetBackdrop.hidden = false;
     el.glassSheet.hidden = false;
+    el.glassSheet.inert = false;
   }
 
   function closeSheet() {
     state.sheetType = null;
     el.sheetBackdrop.hidden = true;
     el.glassSheet.hidden = true;
+    el.glassSheet.inert = true;
   }
 
   /* ==========================================================================
