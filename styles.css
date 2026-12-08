@@ -63,9 +63,9 @@
 
   --glass-pill: rgba(255, 255, 255, 0.46);
   --glass-menu: rgba(248, 252, 255, 0.58);
-  --glass-composer: rgba(255, 255, 255, 0.48);
+  --glass-composer: #ffffff;
   --glass-card: rgba(255, 255, 255, 0.44);
-  --glass-input: rgba(255, 255, 255, 0.38);
+  --glass-input: #ffffff;
   --glass-subtle: rgba(255, 255, 255, 0.36);
   --glass-hover: rgba(37, 99, 235, 0.12);
   --glass-dock: rgba(255, 255, 255, 0.46);
@@ -1239,6 +1239,10 @@ body[data-view="result"] .view-result { display: flex; flex-direction: column; }
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+[data-theme="light"] .blue-chat-bubble {
+  background: #ffffff;
 }
 
 .bubble-ta { min-height: 92px; }
