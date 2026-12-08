@@ -77,6 +77,8 @@
 
     // View 1: Home Composer
     heroTitle: $('hero-title'),
+    homeModeMessage: $('home-mode-message'),
+    homeModeEmail: $('home-mode-email'),
     dictationLive: $('dictation-live'),
     dictationInterim: $('dictation-interim'),
     inputText: $('input-text'),
@@ -465,6 +467,8 @@
     el.fmenuAi.addEventListener('click', () => { closeMenu(); openSheet('settings'); });
     el.fmenuModeEmail.addEventListener('click', () => { switchMode('email'); closeMenu(); });
     el.fmenuModeMessage.addEventListener('click', () => { switchMode('message'); closeMenu(); });
+    if (el.homeModeEmail) el.homeModeEmail.addEventListener('click', () => switchMode('email'));
+    if (el.homeModeMessage) el.homeModeMessage.addEventListener('click', () => switchMode('message'));
     el.fmenuOpenControls.addEventListener('click', () => { closeMenu(); setView('controls'); });
     el.fmenuOpenDesign.addEventListener('click', () => { closeMenu(); openSheet('design'); });
     el.fmenuOpenTranslate.addEventListener('click', () => { closeMenu(); openSheet('translate'); });
@@ -781,6 +785,15 @@
     el.fmenuModeEmail.setAttribute('aria-checked', String(isEmail));
     el.fmenuModeMessage.classList.toggle('active', !isEmail);
     el.fmenuModeMessage.setAttribute('aria-checked', String(!isEmail));
+
+    if (el.homeModeEmail) {
+      el.homeModeEmail.classList.toggle('active', isEmail);
+      el.homeModeEmail.setAttribute('aria-checked', String(isEmail));
+    }
+    if (el.homeModeMessage) {
+      el.homeModeMessage.classList.toggle('active', !isEmail);
+      el.homeModeMessage.setAttribute('aria-checked', String(!isEmail));
+    }
 
     const primaryTone = window.TextEngine.TONES.find((t) => t.id === state.tones[0])?.label || 'Freundlich';
     const shortTone = primaryTone.split('/')[0].split('&')[0].trim();

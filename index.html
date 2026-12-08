@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
   <title>TextFlow — Nachrichten &amp; E-Mail Studio</title>
-  <link rel="stylesheet" href="styles.css?v=202620" />
+  <link rel="stylesheet" href="styles.css?v=202621" />
 </head>
 <body data-view="home">
   <!-- Ambient Lovable Blue Glow Hintergrund -->
@@ -31,6 +31,23 @@
       <section class="stage-view view-home" id="view-home" aria-label="Text schreiben">
         <div class="hero-header">
           <h1 class="hero-title" id="hero-title">Was möchtest du<br/>heute schreiben?</h1>
+
+          <!-- Schnell-Umschalter: Nachricht ↔ E-Mail -->
+          <div class="home-mode-switch" role="radiogroup" aria-label="Modus schnell umschalten">
+            <button type="button" class="hms-btn" id="home-mode-message" data-mode="message" role="radio" aria-checked="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
+              </svg>
+              <span>Nachricht</span>
+            </button>
+            <button type="button" class="hms-btn active" id="home-mode-email" data-mode="email" role="radio" aria-checked="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+              <span>E-Mail</span>
+            </button>
+          </div>
         </div>
 
         <!-- Die ikonische schwebende Lovable Composer-Box (exakt wie im Screenshot!) -->
@@ -535,6 +552,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="textEngine.js?v=202616"></script>
-  <script src="app.js?v=202620"></script>
+  <script src="app.js?v=202621"></script>
 </body>
 </html>

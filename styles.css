@@ -444,6 +444,62 @@ body[data-view="result"] .view-result { display: flex; flex-direction: column; }
   color: var(--text);
 }
 
+/* Schnell-Umschalter: Nachricht ↔ E-Mail (Liquid Glass Pill) */
+.home-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  margin-top: 4px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-strong);
+  background: var(--glass-pill);
+  backdrop-filter: saturate(190%) blur(24px);
+  -webkit-backdrop-filter: saturate(190%) blur(24px);
+  box-shadow: 0 8px 24px rgba(2, 8, 23, 0.16), inset 0 1px 0 var(--glass-highlight);
+}
+
+.hms-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+
+.hms-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.hms-btn:hover:not(.active) {
+  color: var(--text);
+  background: var(--glass-hover);
+}
+
+.hms-btn:active {
+  transform: scale(0.96);
+}
+
+.hms-btn.active {
+  background: var(--blue-grad);
+  color: #ffffff;
+  box-shadow: var(--shadow-blue);
+}
+
 /* Die ikonische schwebende Composer-Card aus dem Screenshot */
 .lovable-composer {
   position: relative;
